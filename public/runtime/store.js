@@ -14,9 +14,13 @@
  */
 (function(){
   var CFG = window.WEHELP_CONFIG || {};
-  var REMOTE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
+  // platform: LIVE DEMO (config demo: true): no team sign-in; each room code is its own session ("Demo room ABCD")
+  // shared by every device that joins it, on a demo-only Supabase project. Without a room the demo stays on this device.
+  var DEMO = !!CFG.demo, ROOM = CFG.demoRoom || null, SITE = DEMO && ROOM ? 'Demo room ' + ROOM : null;
+  var REMOTE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase) && (!DEMO || !!ROOM);
   // platform: own keys (dreams-platform:…) so it never shares browser data with the pilot on the same site
-  var KEY = REMOTE ? 'dreams-platform:wehelp-cache:v1' : 'dreams-platform:wehelp-data:v1', OUTBOX_KEY = 'dreams-platform:wehelp-outbox:v1', ME_KEY = 'dreams-platform:wehelp-me:v1';
+  var SFX = DEMO ? ':demo-' + (ROOM || 'none') : '';
+  var KEY = (REMOTE ? 'dreams-platform:wehelp-cache:v1' : 'dreams-platform:wehelp-data:v1') + SFX, OUTBOX_KEY = 'dreams-platform:wehelp-outbox:v1' + SFX, ME_KEY = 'dreams-platform:wehelp-me:v1' + (DEMO ? ':demo' : '');
   var SESSION_DATE = CFG.sessionDate || '2026-12-01';
 
   // Fictional demo roster. Real names are loaded before the day into the team's backend, never into this repo.
@@ -122,7 +126,7 @@
     var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dreams-platform:wehelp-auth' } });
     var outbox = []; try{ outbox = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); }catch(e){}
     var st = { online: navigator.onLine, flushing: false, lastSync: null, error: null, user: null, member: null, loaded: false };
-    var version = 0, retryT = null, refreshT = null, realtime = null;
+    var version = 0, retryT = null, refreshT = null, realtime = null, seeded = false;
 
     function saveOutbox(){ try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); }catch(e){} }
     function setStatus(p){ for(var k in p) st[k] = p[k]; emit('status'); }
@@ -260,16 +264,22 @@
           data = d; persist(); setStatus({ online: true, loaded: true, lastSync: nowISO() });
           if(changed) emit('remote');
           subscribe(sess.id);
+          // demo: a new room gets the 8 fictional children (a second device joining at the same moment is a no-op)
+          if(DEMO && !d.students.length && !seeded){ seeded = true; Store.update(function(x){ x.students = DEMO_NAMES.map(function(n, i){ return blankStudent(i + 1, n); }); x.demo = true; }); }
         });
       }).catch(function(e){ if(isNetworkError(e)) setStatus({ online: false }); else setStatus({ error: e.message }); });
     }
     function stripTs(d){ var c = clone(d); delete c.updated_at; return c; }
     function scheduleRefresh(ms){ clearTimeout(refreshT); refreshT = setTimeout(refresh, ms); }
     function ensureSession(){
-      return sb.from('sessions').select('*').eq('date', SESSION_DATE).limit(1).then(function(r){
+      var q = sb.from('sessions').select('*').eq('date', SESSION_DATE); if(SITE) q = q.eq('site', SITE);
+      return q.limit(1).then(function(r){
         if(r.error) throw r.error;
         if(r.data && r.data[0]) return r.data[0];
-        return sb.from('sessions').insert({ date: SESSION_DATE }).select().single().then(function(r2){ if(r2.error) throw r2.error; return r2.data; });
+        var row = SITE ? { date: SESSION_DATE, site: SITE, demo: true } : { date: SESSION_DATE };
+        return sb.from('sessions').insert(row).select().single().then(function(r2){
+          if(r2.error && r2.error.code === '23505') return ensureSession();   // another device created the room first
+          if(r2.error) throw r2.error; return r2.data; });
       });
     }
     function subscribe(sessionId){
@@ -294,8 +304,13 @@
         if(m && m.role !== 'board'){ flush(); return refresh(); }
       }, function(){ setStatus({ online: false }); });
     }
+    if(DEMO){
+      // demo: no accounts. The demo project's access rules let the public key use the demo tables (fictional data only).
+      st.user = { id: 'demo' };
+      Store.ready = Promise.resolve().then(function(){ setStatus({ user: st.user }); flush(); return refresh(); }).catch(function(){}).then(function(){ setStatus({ ready: true }); });
+    } else
     Store.ready = sb.auth.getSession().then(function(r){ return afterAuth(r.data && r.data.session ? r.data.session.user : null); }).catch(function(){}).then(function(){ setStatus({ ready: true }); });
-    sb.auth.onAuthStateChange(function(ev, session){ if(ev === 'SIGNED_OUT'){ setStatus({ user: null, member: null }); } if(ev === 'TOKEN_REFRESHED' && session){ try{ sb.realtime.setAuth(session.access_token); }catch(e){} } });
+    if(!DEMO) sb.auth.onAuthStateChange(function(ev, session){ if(ev === 'SIGNED_OUT'){ setStatus({ user: null, member: null }); } if(ev === 'TOKEN_REFRESHED' && session){ try{ sb.realtime.setAuth(session.access_token); }catch(e){} } });
     Store.needsSignIn = function(){ return !st.user; };
     Store.signIn = function(email, password){
       return sb.auth.signInWithPassword({ email: email, password: password }).then(function(r){ if(r.error) throw r.error; return afterAuth(r.data.user); });
@@ -306,7 +321,9 @@
       Store.setMe(null);
       return sb.auth.signOut().then(function(){ return true; });
     };
-    Store.member = function(){ return st.member; };
+    Store.member = function(){ return DEMO ? (Store.me() || { name: 'Guest', role: 'lead' }) : st.member; };
+    if(DEMO){ Store.needsSignIn = function(){ return false; }; Store.signOut = function(){ Store.setMe(null); return Promise.resolve(true); }; }
+    Store.room = ROOM;
     Store.client = sb;
 
     window.addEventListener('online', function(){ setStatus({ online: true }); flush(); scheduleRefresh(300); });
@@ -331,10 +348,11 @@
     if(j === lastJSON && !wasOff) return; lastJSON = j; boardState = m.state;
     boardSubs.forEach(function(fn){ fn(boardState); });
   }
-  if(chan) chan.onmessage = function(e){ onBoardMsg(e.data || {}); };
+  // demo: a board in another tab here may belong to another room, so only the room's channel counts
+  if(chan && !DEMO) chan.onmessage = function(e){ onBoardMsg(e.data || {}); };
   function boardChannel(){
     if(!REMOTE || rt || !Store.status().signedIn) return rt;
-    rt = Sync.client.channel('board-' + SESSION_DATE, { config: { private: true, broadcast: { self: false } } })
+    rt = Sync.client.channel(DEMO ? 'board-demo-' + ROOM : 'board-' + SESSION_DATE, { config: { private: !DEMO, broadcast: { self: false } } })
       .on('broadcast', { event: 'state' }, function(m){ onBoardMsg({ type: 'state', state: m.payload }); })
       .subscribe(function(s){ if(s === 'SUBSCRIBED') rt.send({ type: 'broadcast', event: 'hello', payload: {} }); });
     return rt;
@@ -343,8 +361,10 @@
   Store.board = {
     send: function(cmd){
       var args = [].slice.call(arguments, 1), msg = { type: 'cmd', cmd: cmd, args: args };
-      if(chan) chan.postMessage(msg);
-      var c = boardChannel(); if(c) c.send({ type: 'broadcast', event: 'cmd', payload: msg });
+      var c = boardChannel();
+      // demo: the room channel reaches every board, including one in another tab here, so the tab link would deliver twice
+      if(chan && !(DEMO && c)) chan.postMessage(msg);
+      if(c) c.send({ type: 'broadcast', event: 'cmd', payload: msg });
     },
     state: function(){ return boardState; },
     connected: function(){ return !!boardState && Date.now() - boardSeen < 15000; },

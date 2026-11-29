@@ -652,3 +652,6 @@ header{grid-template-columns:auto 1fr auto auto}
 .speak:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 .speak.talking{animation:pulse .7s ease-in-out infinite}
 .panel[data-box="wall"] .pep-head,.panel[data-box="pep"] .pep-head{display:none}
+
+/* platform: view-only mirror (Live view): no clicks, no keyboard, no cursor */
+html.mirror #viewport{pointer-events:none;cursor:default}

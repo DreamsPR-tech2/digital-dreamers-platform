@@ -2,31 +2,40 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { St, summary, useRuntime, type Me } from '@/lib/runtime';
+import { demoRoom, isDemo, isEmbed, St, summary, useRuntime, type Me } from '@/lib/runtime';
 import { Ico, Shapes, toast, Toaster, Wordmark } from './ui';
 
-/* Two roles. The lesson lead controls the board. Assess (the assistant) sees everything and records children,
- * but can't control the board. Synced accounts with any other team role (teacher, tech) count as Assess. */
+/* Two team roles. The lesson lead controls the board. Assess (the assistant) sees everything and records children,
+ * but can't control the board. Synced accounts with any other team role (teacher, tech) count as Assess.
+ * Observer (a visitor such as the Secretary) is view-only: the Live view, Tomorrow and Big 5, no buttons that record. */
 export const ROLES: { id: Me['role']; label: string; home: string; d: string }[] = [
   { id: 'lead', label: 'Lesson lead', home: '/lesson/', d: 'Controls the board: attendance, date, Brain Break, the game, words, letters, reader, sequencing' },
   { id: 'screener', label: 'Assess', home: '/assess/', d: 'Sees everything; records by part, primary screen, stop check and second screen. Can’t control the board' },
+  { id: 'observer', label: 'Observer', home: '/observer/', d: 'View only: the live view of the lesson, tomorrow’s plan and the Big 5. Records nothing' },
 ];
-export const roleLabel = (role?: string | null) => (role === 'lead' ? 'Lesson lead' : 'Assess');
-export const homeOf = (m: Me | null) => (m?.role === 'lead' ? '/lesson/' : '/assess/');
+export const roleLabel = (role?: string | null) => (role === 'lead' ? 'Lesson lead' : role === 'observer' ? 'Observer' : 'Assess');
+export const homeOf = (m: Me | null) => (m?.role === 'lead' ? '/lesson/' : m?.role === 'observer' ? '/observer/' : '/assess/');
 /** True for the lesson lead (in synced mode, from the team list). */
 export function canControlBoard() {
   const st = St(), m = st.mode === 'synced' ? st.member?.() : st.me();
   return m?.role === 'lead';
 }
+/** True for a view-only observer account. */
+export function isObserver() {
+  const st = St(), m = st.mode === 'synced' ? st.member?.() : st.me();
+  return m?.role === 'observer';
+}
 export const NOT_LEAD = 'Only the lesson lead can control the board. You can see everything here, and record children in Assess.';
 /** Use before any board command: shows the message and returns false for anyone but the lesson lead. */
 export function leadOnly() { if (canControlBoard()) return true; toast(NOT_LEAD); return false; }
 
-type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'class' | 'big5' | 'setup' | 'signin';
+type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'observer' | 'class' | 'big5' | 'setup' | 'signin' | 'demo' | 'remote';
 const NAV: (readonly [Tab, string] | 'sep')[] = [
   ['today', 'Today'], 'sep', ['lesson', 'Lesson'], ['assess', 'Assess'], 'sep',
-  ['results', 'Results'], ['tomorrow', 'Tomorrow'], 'sep', ['class', 'Class'], ['big5', 'Big 5'],
+  ['results', 'Results'], ['tomorrow', 'Tomorrow'], ['observer', 'Live view'], 'sep', ['class', 'Class'], ['big5', 'Big 5'],
 ];
+/** What an observer can open. Everything else sends them to the Live view. */
+const OBSERVER_TABS: Tab[] = ['observer', 'tomorrow', 'big5', 'setup', 'signin', 'demo', 'remote'];
 
 function SyncPill() {
   const { status } = useRuntime();
@@ -42,7 +51,7 @@ function SyncPill() {
 }
 
 /** Page frame. `gate`: the page needs a signed-in person (all lesson pages do). */
-export default function Shell({ tab, children, gate = true }: { tab: Tab; children: ReactNode; gate?: boolean }) {
+export default function Shell({ tab, children, gate = true, bare = false }: { tab: Tab; children: ReactNode; gate?: boolean; bare?: boolean }) {
   const rt = useRuntime(), router = useRouter(), path = usePathname();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -52,37 +61,45 @@ export default function Shell({ tab, children, gate = true }: { tab: Tab; childr
   const member = synced ? st?.member?.() ?? null : null;
   const me = synced ? member : st?.me() ?? null;
   const needSignIn = ok && gate && (synced ? (!status?.signedIn || !member || member.role === 'board') : !me);
-  useEffect(() => { if (needSignIn && !path.startsWith('/signin')) router.replace('/signin/'); }, [needSignIn, path, router]);
+  const embed = mounted && isEmbed();   // shown inside the Live view: no header, read only
+  let demoViewer = false; if (mounted && isDemo()) { try { demoViewer = sessionStorage.getItem('dreams-demo:view') === 'observer'; } catch { /* ignore */ } }
+  const viewer = (!!me && me.role === 'observer') || demoViewer, blocked = ok && !needSignIn && viewer && !OBSERVER_TABS.includes(tab) && !(embed && tab === 'lesson');
+  useEffect(() => { if (needSignIn && !path.startsWith('/signin')) router.replace(isDemo() ? '/demo/' : '/signin/'); }, [needSignIn, path, router]);
+  useEffect(() => { if (blocked) router.replace('/observer/'); }, [blocked, router]);
 
   let body: ReactNode = children;
   if (!ok) body = <p className="empty">Loading…</p>;
   else if (synced && !status?.ready) body = <p className="empty">Signing in…</p>;
   else if (needSignIn) body = <p className="empty">Opening sign-in…</p>;
+  else if (blocked) body = <p className="empty">Opening the live view…</p>;
   else if (gate && synced && !st!.get().session.id) body = <p className="empty">Loading the lesson…</p>;
 
   const re = ok && !needSignIn ? summary().students.filter(r => r.complete && r.rescreen_needed && !r.rescreen_done).length : 0; // second screens still waiting
   const demo = ok && st!.get().demo;
+  if (embed) return <main className="main embed">{body}</main>;
+  if (bare) return <><main className="main bare">{body}</main><Toaster /></>;   // phone remote: its own compact header
   return (
     <>
       <header className="hdr noprint">
         <div className="in">
           <Link href="/today/" className="brand" aria-label="DREAMS home"><Shapes /><Wordmark /></Link>
           <nav className="nav" aria-label="Sections">
-            {NAV.map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
+            {NAV.filter(n => !viewer || (n !== 'sep' && OBSERVER_TABS.includes(n[0]))).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
               <Link key={n[0]} href={`/${n[0]}/`} className={tab === n[0] ? 'on' : ''}>
                 {n[0] === 'lesson' && rt.connected ? <span className="live" title="Board connected" /> : null}
                 {n[1]}{n[0] === 'assess' && re ? <span className="badge" title="Second screen waiting">{re}</span> : null}
               </Link>)}
           </nav>
           <div className="hright">
+            {ok && isDemo() ? <Link href="/demo/" className="roomchip" title="Demo room: invite other devices">{demoRoom() ? <>Room <b>{demoRoom()}</b></> : 'Start a demo'}</Link> : null}
             {ok ? <SyncPill /> : null}
             <Link href="/signin/" className="me">{me ? <>{me.name} <small>· {roleLabel(me.role)}</small></> : 'Sign in'}</Link>
-            <Link href="/setup/" className={'icnbtn' + (tab === 'setup' ? ' on' : '')} aria-label="Setup"><Ico n="gear" s={20} /></Link>
+            {viewer ? null : <Link href="/setup/" className={'icnbtn' + (tab === 'setup' ? ' on' : '')} aria-label="Setup"><Ico n="gear" s={20} /></Link>}
           </div>
         </div>
-        {demo ? <div className="demobar">Demo roster · all 8 children and their data are fictional. Load the real roster in Setup before class.</div> : null}
+        {demo ? <div className="demobar">{isDemo() ? 'Live demo · all 8 children and their data are fictional.' : 'Demo roster · all 8 children and their data are fictional. Load the real roster in Setup before class.'}</div> : null}
       </header>
-      <main className="main">{body}</main>
+      <main className={'main' + (tab === 'observer' ? ' wide' : '')}>{body}</main>
       <footer className="foot noprint">DREAMS Inclusive Early Learning Framework™ · All Access Academics, LLC · The board never shows scores; only first names at “Who is here?”.</footer>
       <Toaster />
     </>

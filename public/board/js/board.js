@@ -42,12 +42,18 @@
   if(state.dateStep===undefined) state.dateStep = state.dateShown ? 4 : 0;   // saved before piece-by-piece dates
   if(state.game.spinning){ state.game.spinning = false; state.game.place = state.game.pending; state.game.pending = null; }   // reloaded mid-spin
   var chan = null; try{ chan = new BroadcastChannel('dreams-platform-board'); }catch(e){}
+  // platform: ?mirror=1 is a view-only copy of the board (the Live view). It shows whatever the real board announces,
+  // never saves, never announces, and ignores commands, keys and clicks.
+  var MIRROR = /[?&]mirror=1/.test(location.search);
+  if(MIRROR) document.documentElement.classList.add('mirror');
   function snapshot(){ var g = state.game;
     return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, open:typeof pres!=='undefined' && pres.mode!=='overview', date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
       here:state.here, total:state.total, bb:state.bb, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
       level:state.level, page:state.page, seq:{placed:state.seq.placed, checked:state.seq.checked}}; }
-  function announce(){ var snap = snapshot(); if(chan) chan.postMessage({type:'state', state:snap}); try{ window.dispatchEvent(new CustomEvent('wehelp-board-state', {detail:snap})); }catch(e){} }
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} announce(); }
+  function announce(){ if(MIRROR) return; var snap = snapshot(); snap.full = fullState(); if(chan) chan.postMessage({type:'state', state:snap}); try{ window.dispatchEvent(new CustomEvent('wehelp-board-state', {detail:snap})); }catch(e){} }
+  function save(){ if(MIRROR) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} announce(); }
+  // everything a mirror needs to draw the same board (the level log and helper notes stay on the board)
+  function fullState(){ var f = JSON.parse(JSON.stringify(state)); delete f.levelLog; delete f.notes; return f; }
 
   // ---------- icons ----------
   var PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="2"/><path d="M21 16l-5.5-5.5L5 20"/></svg>';
@@ -537,6 +543,7 @@
     return false;
   }
   document.addEventListener('keydown', function(e){
+    if(MIRROR) return;
     if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || e.metaKey || e.ctrlKey) return;
     var k = e.key, kl = k.toLowerCase();
     if(k==='Enter'){ e.preventDefault(); if(!e.repeat) expand(); return; }
@@ -572,14 +579,29 @@
     gamePhase:gamePhase, spin:spin, setPlace:setPlace, signal:signal,
     setWord:setWord, setLetter:setLetter, say:say, sayCurrent:sayCurrent, setFlow:setFlow,
     setLevel:setLevel, turn:turn, reset:reset, seqCheck:seqCheck, seqUndo:seqUndo, seqNew:seqNew,
-    announce:function(){ announce(); }, getState:function(){ return JSON.parse(JSON.stringify(state)); } };
+    announce:function(){ announce(); }, mirror:function(s){ if(MIRROR) mirror(s); }, getState:function(){ return JSON.parse(JSON.stringify(state)); } };
   window.board = API;
-  addEventListener('message', function(e){ var d = e.data||{}; if(d.type==='wehelp' && typeof API[d.cmd]==='function' && d.cmd!=='getState') API[d.cmd].apply(null, d.args||[]); });
+  // mirror: take the real board's state, draw it, and open or close the full-size box to match
+  var mirrorT = null;
+  function mirror(s){
+    if(!s || !s.full) return;
+    var f = s.full; for(var k in f) state[k] = f[k]; state.notes = false;
+    render();
+    var want = !!s.open, el = panels[state.cur-1];
+    clearTimeout(mirrorT);
+    if(want && pres.mode==='overview') expand();
+    else if(!want && pres.mode==='expanded') collapse(false);
+    else if(want && pres.mode==='expanded' && pres.el!==el){ collapse(false); mirrorT = setTimeout(function(){ if(pres.mode==='overview') expand(); }, PD+500); }
+  }
+  addEventListener('message', function(e){ var d = e.data||{}; if(MIRROR) return; if(d.type==='wehelp' && typeof API[d.cmd]==='function' && d.cmd!=='getState') API[d.cmd].apply(null, d.args||[]); });
   // teacher portal link (same device, other tab); board-link.js adds Supabase realtime across devices
-  if(chan){ chan.onmessage = function(e){ var d = e.data||{};
+  var DEMO_SITE = !!(window.WEHELP_CONFIG||{}).demo;   // live demo: rooms talk over their own channel (board-link.js), never the tab link
+  if(chan && MIRROR){ if(!DEMO_SITE){ chan.onmessage = function(e){ var d = e.data||{}; if(d.type==='state') mirror(d.state); }; chan.postMessage({type:'hello'}); } }
+  else if(chan && !DEMO_SITE){ chan.onmessage = function(e){ var d = e.data||{};
     if(d.type==='cmd' && typeof API[d.cmd]==='function' && d.cmd!=='getState') API[d.cmd].apply(null, d.args||[]);
     if(d.type==='hello') announce(); };
     setInterval(announce, 5000); }
+  if(DEMO_SITE && !MIRROR) setInterval(announce, 5000);   // the room's channel still hears the board every 5 s
 
   render();
 })();

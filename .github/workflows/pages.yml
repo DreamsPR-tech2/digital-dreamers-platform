@@ -1,5 +1,5 @@
 # Builds the static site (Next.js export) and publishes it to GitHub Pages on every push to main.
-# Live at https://dreamspr-tech2.github.io/digital-dreamers-platform/
+# Live at https://dreamspr-tech2.github.io/digital-dreamers-platform/ (the live demo: https://dreamspr-tech2.github.io/dreams-live-demo/)
 name: Deploy to GitHub Pages
 on:
   push:
@@ -22,10 +22,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The live demo site (repository dreams-live-demo) uses the demo settings and the demo Supabase project.
+      - if: github.event.repository.name == 'dreams-live-demo'
+        run: |
+          sed -e "s#__DEMO_SUPABASE_URL__#${{ vars.DEMO_SUPABASE_URL }}#" -e "s#__DEMO_SUPABASE_ANON_KEY__#${{ vars.DEMO_SUPABASE_ANON_KEY }}#" public/runtime/config.demo.js > public/runtime/config.js
+          if grep -q '__DEMO_' public/runtime/config.js; then echo 'Set the DEMO_SUPABASE_URL and DEMO_SUPABASE_ANON_KEY repository variables'; exit 1; fi
       - run: npm test
       - run: npm run build
         env:
-          NEXT_PUBLIC_BASE_PATH: /digital-dreamers-platform
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_TELEMETRY_DISABLED: 1
       - run: touch out/.nojekyll
       - uses: actions/configure-pages@v5

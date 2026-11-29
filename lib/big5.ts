@@ -13,12 +13,12 @@ export interface Indicator { id: string; text: string }
 export interface Domain { id: DomainId; name: string; es: string; color: string; elof: string; ind: Indicator[] }
 
 export const BIG5: Domain[] = [
-  { id: 'bk', name: 'Background Knowledge', es: 'Conocimiento previo', color: '#2E86D1', elof: 'P-ATL 1 · P-SE 3 · P-LC 1', ind: [
+  { id: 'bk', name: 'Background Knowledge', es: 'Conocimiento previo', color: '#2E86D1', elof: 'P-ATL 2 · P-LC 1 · P-LC 6 · P-LIT 5', ind: [
     { id: 'bk1', text: 'Responds to their name and the daily greeting' },
     { id: 'bk2', text: 'Names or points to helpers or friends at school and in the community' },
     { id: 'bk3', text: 'Connects the story to their own life (“me too”, points to something of theirs)' },
     { id: 'bk4', text: 'Follows the daily routine with the visual schedule' }] },
-  { id: 'ol', name: 'Oral Language & Vocabulary', es: 'Lenguaje oral y vocabulario', color: '#E63946', elof: 'P-LC 1 · P-LC 2 · P-LC 5 · P-LC 6', ind: [
+  { id: 'ol', name: 'Oral Language & Vocabulary', es: 'Lenguaje oral y vocabulario', color: '#E63946', elof: 'P-LC 2 · P-LC 5 · P-LC 6 · P-LIT 5', ind: [
     { id: 'ol1', text: 'Understands a two-step direction' },
     { id: 'ol2', text: 'Uses 2–3 word phrases in any language or mode' },
     { id: 'ol3', text: 'Shows or names the unit’s key words' },
@@ -28,12 +28,12 @@ export const BIG5: Domain[] = [
     { id: 'pa2', text: 'Recognises two rhyming words' },
     { id: 'pa3', text: 'Isolates the initial sound of a word' },
     { id: 'pa4', text: 'Joins in sound games, songs and chants' }] },
-  { id: 'ak', name: 'Alphabet Knowledge & Early Writing', es: 'Conocimiento del alfabeto', color: '#00BFAE', elof: 'P-LIT 4 · P-LIT 5 · P-LIT 6', ind: [
+  { id: 'ak', name: 'Alphabet Knowledge & Early Writing', es: 'Conocimiento del alfabeto', color: '#00BFAE', elof: 'P-LIT 3 · P-LIT 6', ind: [
     { id: 'ak1', text: 'Recognises the first letter of their name' },
     { id: 'ak2', text: 'Names or points to three or more letters' },
     { id: 'ak3', text: 'Links a letter to its sound' },
     { id: 'ak4', text: 'Makes marks, strokes or letters to write' }] },
-  { id: 'cp', name: 'Comprehension & Print Concepts', es: 'Comprensión y lo impreso', color: '#7B61FF', elof: 'P-LIT 2 · P-LIT 3', ind: [
+  { id: 'cp', name: 'Comprehension & Print Concepts', es: 'Comprensión y lo impreso', color: '#7B61FF', elof: 'P-LIT 2 · P-LIT 4 · P-LIT 5', ind: [
     { id: 'cp1', text: 'Holds the book and turns pages front to back' },
     { id: 'cp2', text: 'Points to where to read (text, not picture)' },
     { id: 'cp3', text: 'Answers who or what about the story (any mode)' },

@@ -6,6 +6,7 @@ import { CHILDREN, childByName } from '../lib/children.ts';
 import { BIG5, todayEvidence, readiness, groupOf, series, todayIndependence } from '../lib/big5.ts';
 import { generatePlan, nextSchoolDay } from '../lib/plan.ts';
 import { fillAll } from '../lib/sample.ts';
+import { ELOF, IND_ELOF } from '../lib/elof.ts';
 
 const require = createRequire(import.meta.url);
 const S = require('../lib/wehelp/scoring.js');
@@ -82,7 +83,16 @@ test('tomorrow’s plan explains every change and presets the board', () => {
   assert.equal(P.board.level, 2);
   assert.equal(P.board.word, 1);                 // DO is the most-missed Power Word
   assert.equal(P.board.letter, 0);               // /h/ sound game → start on H
-  for (const lines of Object.values(P.boxes)) for (const l of lines) if (l.kind !== 'same') assert.ok(l.why, `no reason for: ${l.text}`);
+  // every line says why; every change also shows how the data got there (recorded → Big 5 / ELOF → rule)
+  for (const lines of Object.values(P.boxes)) for (const l of lines) {
+    assert.ok(l.why, `no reason for: ${l.text}`);
+    if (l.kind !== 'same') assert.ok(l.trail?.saw && l.trail.means && l.trail.rule, `no data trail for: ${l.text}`);
+  }
+  for (const lines of Object.values(P.kid)) for (const l of lines) assert.ok(l.why, `no reason for child line: ${l.text}`);
+  // the plan without data is one line per box, the same for everyone
+  assert.deepEqual(Object.keys(P.generic).sort(), CONTENT.boxes.map(b => b.id).sort());
+  assert.ok(P.stats.points > 40 && P.stats.decisions > 3 && P.stats.individual > 0, JSON.stringify(P.stats));
+  assert.ok(P.boardWhy.word.includes('DO') && P.boardWhy.level.includes('Level 2'));
   assert.ok(P.boxes.wall.some(l => l.kind === 'chg' && /DO \(5\)/.test(l.text)));
   assert.ok(P.boxes.comp.some(l => /Second screen still open/.test(l.text)));
   assert.ok(P.focus && BIG5.some(b => b.id === P.focus!.dom));
@@ -91,4 +101,52 @@ test('tomorrow’s plan explains every change and presets the board', () => {
 
 test('next school day skips the weekend', () => {
   assert.equal(nextSchoolDay('2026-12-04'), '2026-12-07');
+});
+
+test('every Big 5 indicator maps to an ELOF goal, and each domain lists exactly its indicators’ goals', () => {
+  for (const d of BIG5) {
+    const codes = new Set(d.ind.flatMap(i => IND_ELOF[i.id] || []));
+    d.ind.forEach(i => assert.ok(IND_ELOF[i.id]?.length, `${i.id} has no ELOF goal`));
+    codes.forEach(c => assert.ok(ELOF[c], `${c} has no goal statement`));
+    assert.deepEqual(d.elof.split(' · ').sort(), [...codes].sort(), d.name);
+  }
+});
+
+test('live feed: each change becomes one event with its iPad and its Big 5 / ELOF alignment', async () => {
+  const { dataEvents, boardEvents, coverage } = await import('../lib/feed.ts');
+  const C = { ...CONTENT, places: [{ en: 'School' }] };
+  const before: any[] = [{ id: 'a', name: 'Ana', obs: {}, stop: [] }, { id: 'b', name: 'Beto', obs: {}, stop: [] }];
+  const after: any[] = [
+    { id: 'a', name: 'Ana', present: true, obs: { wall: 'ok' }, stop: ['Y'], a3: 1, a3_status: 'correct', recorded_by: 'Cari' },
+    { id: 'b', name: 'Beto', obs: {}, stop: [] }];
+  const dev = (w: string) => (w === 'Lizbeth' ? 'lead' : 'assess') as any;
+  const E = dataEvents(before, after, C, '2026-12-01T15:00:00Z', dev);
+  assert.equal(E.length, 4, E.map(e => e.what).join(' | '));
+  assert.ok(E.every(e => e.child === 'Ana' && e.who === 'Cari' && e.device === 'assess'));
+  assert.ok(E.find(e => /^5 wall/.test(e.what))!.align.includes('ELOF P-LC 6'));
+  assert.ok(E.find(e => /item 5/.test(e.what))!.align.includes('ELOF P-LC 2'));
+  assert.equal(E.find(e => /STOP 1/.test(e.what))!.dom, 'reg');
+  assert.deepEqual(dataEvents(after, after, C, '', dev), []);   // no change, no event
+  const B = boardEvents({ cur: 4, signal: 'go' }, { cur: 5, signal: 'stop' }, C, '2026-12-01T15:01:00Z');
+  assert.ok(B.some(e => e.what === 'Board moved to 5 wall' && e.align.includes('P-LC 6')));
+  assert.ok(B.some(e => /STOP called/.test(e.what)));
+  const cv = coverage(after);
+  assert.equal(cv.doms.find(d => d.id === 'ol')!.kids, 1);
+  assert.equal(cv.goals['P-LC 6'], 1);
+});
+
+test('live demo: a new room starts mid-lesson with believable, consistent data', async () => {
+  const { seedMidLesson, isBlank } = await import('../lib/demoSeed.ts');
+  const d: any = { students: CHILDREN.map((c, i) => ({ id: 'id' + i, no: i + 1, name: c.name, zero_notes: {}, stop: [] })),
+    stop: { watched: [], turn: 1, turns: 5 }, levelLog: [], activity: { brainBreaks: [], draws: [], stops: [] } };
+  assert.equal(isBlank(d), true);
+  seedMidLesson(d, '2026-12-01T15:30:00.000Z');
+  assert.equal(isBlank(d), false);
+  assert.equal(d.students.filter((s: any) => s.present).length, 7);
+  assert.equal(d.students.find((s: any) => s.name === 'Elías').present, false);
+  const sm = S.classSummary(d.students.map(rec));
+  assert.equal(sm.screened, 5);                       // five finished, Luna halfway
+  assert.equal(d.activity.stops.length, 4);
+  assert.equal(d.students.filter((s: any) => s.obs?.wall).length, 4);   // part 5 still being recorded
+  assert.ok(d.students.every((s: any) => !s.obs || Object.keys(s.obs).every(k => ['intro', 'today', 'ready', 'move', 'wall'].includes(k))));
 });

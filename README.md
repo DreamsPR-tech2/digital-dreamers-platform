@@ -24,7 +24,8 @@ The board is at `/board/board.html` (add `?date=2026-12-01` to rehearse).
 | Lesson | lesson lead | Drives the classroom board + **class panel**: every child, every box, recorded live (✓ ◐ ○) |
 | Assess | assistant (screener) · classroom teacher | One tab, four parts, in this order: **By part** (default; every child × every board part: ✓ ◐ ○ buttons for the part on the board now, a dropdown for finished parts, blank for later parts; same data as the Lesson class panel) · **Primary screen** (the 9-point screen: items 3–7, item 3 by tapping the Power Words the child shows (0–5), items 4–7 scored 0–1 from what the screener records (count, steps, sound, words of “We help.”, mode, support), No response / Not administered on every item, item 8 bonus not scored, 5-second wait, mode, engagement, teacher level override) · **Stop check** (follows the lesson: shows what the board is doing, jumps to each new STOP; Yes/No per stop; add or remove stops) · **Second screen** (flagged children and items, start → end) |
 | Results | tech / everyone | Totals, levels, stop check, Big 5 evidence by domain, game log, reader-level log, CSV (no names) |
-| Tomorrow | lesson lead | Plan for the next school day, box by box, each change with its reason; groups; per-child focus; family note; **Set up the board for tomorrow** |
+| Tomorrow | lesson lead | Plan for the next school day, box by box. Every line has a short **Why** and, on each change, **How the data got us here** (recorded → Big 5 / ELOF → rule). **Plan without data / with today’s data** toggle; “How this plan is built”; groups; per-child lines with reasons; family note; **Set up the board for tomorrow** |
+| Live view | visitor (observer) · anyone | For the Secretary’s own computer: the lead iPad’s board part now, what that part teaches and the ELOF goal it meets, each child’s evidence, a live feed of every tap by iPad, Big 5 and ELOF coverage so far, and tomorrow’s plan as it builds |
 | Class · Child | everyone | Profiles, supports, readiness group, Big 5 Sep → Dec, last four lessons, checklist with where each mark came from |
 | Big 5 | everyone | Class × domain levels, indicator counts, how each lesson activity feeds the Big 5 |
 | Setup | tech | Session date, roster, Supabase sync, clear scores, demo roster |
@@ -100,15 +101,54 @@ per-child fields (no database change needed):
 - `obs`: one observation per board box: `ok` (independent) · `sup` (with support) · `no` (not yet).
 - `b5`: the teacher's own Big 5 checklist marks from the child record (these win over automatic evidence).
 
-Tomorrow's saved plan is kept on the iPad that saved it (`localStorage`, `dreams-plan:v1:<date>`).
+Tomorrow's saved plan is kept on the iPad that saved it (`localStorage`, `dreams-plan:v2:<date>`; v1 plans from before the explained plan are ignored).
+The Live view keeps its feed on the viewing computer (`dreams-observer:feed:v1:<date>`), so a reload keeps the history.
 
 ## Roles
-Two roles, chosen at sign-in (in synced mode they come from the Supabase team list):
+Two team roles and a view-only visitor role, chosen at sign-in (in synced mode they come from the Supabase team list):
 - **Lesson lead** (`lead`): controls the board from the Lesson screen and Tomorrow’s “Set up the board”.
 - **Assess** (`screener`; any other team role counts as Assess): sees everything and records children (Assess tab,
   the class panel, who stopped). Tapping a board control shows a message instead of changing the board.
+- **Observer** (`observer`, migration `20261128000000_observer.sql`): view only. Sees Live view, Tomorrow and Big 5;
+  every other page sends them to Live view. The database lets an observer read the same rows as the team and listen on
+  the board channel, but never write a row or send a board command.
 
-## Rules
+## Secretary's live view (Dec 1): setup checklist
+Do this before class, once. Everything happens in the Supabase dashboard of the team's project.
+1. **Apply the migration.** SQL Editor → New query → paste all of `supabase/migrations/20261128000000_observer.sql` → Run.
+   It only adds the observer role; team accounts keep exactly what they had.
+2. **Create the account.** Authentication → Users → Add user → Create new user. Use an email and a strong password
+   for the visitor and tick *Auto Confirm User*. Keep the password out of chat and email; hand it over in person or
+   with a password manager.
+3. **Put it on the team list as an observer.** SQL Editor:
+   ```sql
+   insert into public.members (user_id, name, role)
+   select id, 'Secretary', 'observer' from auth.users where email = '<the email from step 2>';
+   ```
+4. **Connect their computer.** On the Secretary’s laptop, open the platform, pick any name and role, go to Setup →
+   Sync, paste the project URL and anon key → Connect this device. Then sign in with the observer account. It opens
+   on Live view.
+5. **Check it.** With the board open on the TV and an iPad signed in, move the board to another part: Live view shows
+   the change within a few seconds (the board announces itself every 5 seconds), and each tap on an Assess iPad shows
+   in the feed. Try a tap on Tomorrow on the laptop: there are no record or board buttons.
+6. **After the visit**, remove access: `delete from public.members where name = 'Secretary';` (or delete the user).
+
+Rehearsal without Supabase: open Live view in a second tab on the same device as the Lesson page.
+
+## Live demo (separate site: dreams-live-demo)
+A public demo for visitors, separate from the Dec 1 site and its data. Same code; the demo site's deploy copies
+`public/runtime/config.demo.js` over `config.js` (`demo: true`), which switches on rooms:
+- **/demo/** starts a room (a 4-character code, optionally already mid-lesson) or joins one, and shows a link and
+  QR code for each device: the **board** (`board.html?room=`), the **phone remote** (`/remote/?room=`) and the
+  **Secretary view** (`/observer/?room=`). Each room is its own lesson with the 8 fictional children; rooms never mix.
+- No accounts. The demo uses its **own Supabase project** (schema: `supabase/demo/demo_setup.sql`, open to the public
+  key because it only ever holds fictional demo rooms). Never point the demo at the team project, or the team site at
+  the demo project. The board link uses a public channel per room (`board-demo-<code>`).
+- Demo-only behaviour is guarded by `WEHELP_CONFIG.demo` in `store.js`, `board-link.js` and `board.js`; the Dec 1
+  site runs exactly as before.
+- Deploy: repository `dreams-live-demo` with repository variables `DEMO_SUPABASE_URL` and `DEMO_SUPABASE_ANON_KEY`
+  (`.github/workflows/pages.yml` fills them in). Old rooms: `select public.clear_old_demo_rooms();` in the demo project.
+
 - **Naming:** "Big 5" always means Head Start's five domains. The five lesson words (help, do, see, go, stop) are
   **Power Words**. The pilot files call them "Big 5 words"; the platform rewrites that wording when it displays it.
 - **Big 5 evidence** (`lib/big5.ts`): primary screen item 3 → Oral Language (key words; 5 words observed, 3–4 emerging),
@@ -120,13 +160,21 @@ Two roles, chosen at sign-in (in synced mode they come from the Supabase team li
 - **Group standard** (unchanged from the Nov 10 demo): readiness = 70% Big 5 composite + 30% last-four-lesson
   independence. Advanced ≥ 68 · Progressing 45–67 · Beginning < 45.
 - **Tomorrow's plan** (`lib/plan.ts`): built from the primary screen flags, stop check, box observations and attendance.
-  Every changed or new line states its reason.
+  Every line states its reason (`why`); every change also carries a data trail (`trail`: what was recorded, what it
+  shows in the Big 5 and the ELOF, the rule). `generic` is the same lesson with no data, for the comparison.
+- **ELOF alignment** (`lib/elof.ts`): each Big 5 indicator maps to the Head Start ELOF preschool goal(s) it gives
+  evidence for, with the goal's own wording. Each domain's ELOF list is exactly its indicators' goals (tested).
+  Nov 28: corrected two domain lists (Alphabet & Writing was P-LIT 4–6, now P-LIT 3 · P-LIT 6; Comprehension & Print
+  was P-LIT 2–3, now P-LIT 2 · P-LIT 4 · P-LIT 5) and Background Knowledge (was P-ATL 1 · P-SE 3 · P-LC 1). Brain
+  Break and the stop check show as ATL self-regulation until the exact goal number is confirmed.
+- **Live feed** (`lib/feed.ts`): each change in the shared data or on the board becomes one event, with the iPad
+  (from the team list: lead → Lead iPad, everyone else → Assess iPad) and its Big 5 / ELOF alignment.
 - Children whose names match no profile (a real roster) get no invented history: only what is recorded live.
 
 ## Layout
 - `app/`: one folder per page (Next.js App Router, static export)
 - `components/`: shell, class panel, chart, small UI pieces
-- `lib/`: `runtime.tsx` (typed bridge to the pilot runtime), `children.ts`, `big5.ts`, `plan.ts`, `sample.ts` (demo responses)
+- `lib/`: `runtime.tsx` (typed bridge to the pilot runtime), `children.ts`, `big5.ts`, `elof.ts`, `plan.ts`, `feed.ts`, `sample.ts` (demo responses)
 - `public/runtime/`, `public/board/`: the pilot runtime and board (see above)
 - `supabase/`: the pilot's migrations and local dev setup
 - `tests/`: `platform.test.ts` and the pilot's `scoring.test.js`
@@ -136,3 +184,5 @@ Two roles, chosen at sign-in (in synced mode they come from the Supabase team li
 - Official DREAMS logo files (PNG/SVG, plus the “¡Atrévete a Soñar!” and long-name lockups). The headers still draw the logo in CSS until they arrive.
 - Indicator wording and the primary screen → Big 5 mapping to confirm with Kristen & Cari.
 - Saved plans to sync across iPads (today they stay on the iPad that saved them).
+- Confirm with Kristen & Cari: the indicator → ELOF goal map in `lib/elof.ts`, and the ELOF self-regulation goal number for Brain Break / stop check.
+- Observer access rules: run `tests/supabase-rls.mjs` against the local stack after `node supabase/dev-users.mjs` (adds a `visitor` observer).

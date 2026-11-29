@@ -38,6 +38,24 @@ ok('board receives command over private channel: ' + JSON.stringify(got), got?.c
 const anonGot = await new Promise(res => { const t = setTimeout(() => res('no access'), 5000);
   anonC.channel('board-2026-12-01', { config: { private: true } }).subscribe((st, err) => { if (st === 'SUBSCRIBED') { clearTimeout(t); res('subscribed'); } if (st === 'CHANNEL_ERROR') { clearTimeout(t); res('denied'); } }); });
 ok('signed-out cannot join board channel: ' + anonGot, anonGot !== 'subscribed');
+// observer (view only): reads everything, writes nothing, can listen on the board channel but not send
+const obs = await as('visitor');
+const o1 = await obs.from('students').select('*').eq('session_id', s.id); ok('observer can read students', !o1.error && o1.data.length >= 1);
+const o2 = await obs.from('students').insert({ session_id: s.id, student_no: 9, first_name: 'Obs' }); ok('observer cannot add students', !!o2.error);
+const o3 = await obs.from('students').update({ a1: 1 }).eq('session_id', s.id).select(); ok('observer cannot change scores', !!o3.error || o3.data.length === 0);
+const o4 = await obs.from('stop_marks').insert({ student_id: o1.data?.[0]?.id, session_id: s.id, turn: 1, value: 'Y' }); ok('observer cannot add stop marks', !!o4.error);
+const o5 = await obs.from('level_log').insert({ session_id: s.id, level: 1, source: 'obs' }); ok('observer cannot write the level log', !!o5.error);
+const o6 = await obs.from('sessions').update({ teacher: 'x' }).eq('id', s.id).select(); ok('observer cannot change the session', !!o6.error || o6.data.length === 0);
+const obsSent = await new Promise(async res => {
+  const t = setTimeout(() => res('not delivered'), 6000);
+  await board.realtime.setAuth(); await obs.realtime.setAuth();
+  const rb = board.channel('board-2026-12-01', { config: { private: true } }).on('broadcast', { event: 'cmd' }, m => { if (m.payload?.cmd === 'obs-test') { clearTimeout(t); res('delivered'); } });
+  rb.subscribe(st => { if (st === 'SUBSCRIBED') {
+    const ro = obs.channel('board-2026-12-01', { config: { private: true } });
+    ro.subscribe(s2 => { if (s2 === 'SUBSCRIBED') ro.send({ type: 'broadcast', event: 'cmd', payload: { cmd: 'obs-test', args: [] } }); });
+  } });
+});
+ok('observer cannot send board commands: ' + obsSent, obsSent !== 'delivered');
 // clean up test rows
 await cari.from('students').delete().eq('session_id', s.id);
 console.log(out.join('\n')); process.exit(0);

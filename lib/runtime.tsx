@@ -10,7 +10,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 import { BASE } from './base';
 export { BASE };
-export const boardUrl = () => `${BASE}/board/board.html`;
+/** Live demo build (config demo: true): rooms instead of team sign-in. The room code rides along on links to other devices. */
+export const isDemo = () => typeof window !== 'undefined' && !!window.WEHELP_CONFIG?.demo;
+export const demoRoom = (): string | null => (typeof window !== 'undefined' ? window.WEHELP_CONFIG?.demoRoom ?? null : null);
+/** `path` with this demo room added (no change outside the demo). */
+export const withRoom = (path: string, room = demoRoom()) => (isDemo() && room ? path + (path.includes('?') ? '&' : '?') + 'room=' + room : path);
+export const boardUrl = () => withRoom(`${BASE}/board/board.html`);
 export const boardImg = (p?: string | null) => (p ? `${BASE}/board/${p}` : '');
 
 export type Mark = 'Y' | 'N' | null;
@@ -52,7 +57,7 @@ export interface BoardState {
   here: number; total: number; names?: string[]; bb: string | null; phase: string; place: number | null; signal: string | null; spinning: boolean;
   round: number[]; level: number | null; page: number; seq: { placed: number[]; checked: boolean };
 }
-export interface Me { name: string; role: 'lead' | 'screener' | 'teacher' | 'tech' | 'board' }
+export interface Me { name: string; role: 'lead' | 'screener' | 'teacher' | 'tech' | 'board' | 'observer' }
 export interface SyncStatus {
   mode: 'local' | 'synced'; ready?: boolean; online?: boolean; pending?: number; error?: string | null; lastSync?: string | null;
   signedIn?: boolean; member?: Me | null; loaded?: boolean;
@@ -79,7 +84,7 @@ export interface StoreApi {
   me(): Me | null; setMe(m: Me | null): void; student(id: string): Student | undefined; toRec(s: Student): Record<string, unknown>;
   now(): string; reset(keepRoster: boolean): void; replaceRoster(rows: [number, string][]): void; status(): SyncStatus;
   ready: Promise<unknown>; needsSignIn?(): boolean; signIn?(e: string, p: string): Promise<unknown>; signOut(): Promise<boolean | void>;
-  member?(): Me | null;
+  member?(): Me | null; client?: { from(t: string): { select(c: string): PromiseLike<{ data: unknown[] | null; error: unknown }> } };
   board: { send(cmd: string, ...args: unknown[]): void; state(): BoardState | null; connected(): boolean; subscribe(fn: (s: BoardState) => void): void; ping(): void };
 }
 export interface ScoringApi {
@@ -98,7 +103,7 @@ export type Content = any; // window.WEHELP from board-content.js (boxes, brainB
 declare global {
   interface Window {
     WeHelpStore: StoreApi; WeHelpScoring: ScoringApi; WEHELP: Content; WEHELP_ITEMS: ScreenItem[];
-    WEHELP_CARDS: Record<string, { img: string | null; color: string; glyph: string }>; WEHELP_CONFIG: { supabaseUrl: string; supabaseAnonKey: string; sessionDate: string };
+    WEHELP_CARDS: Record<string, { img: string | null; color: string; glyph: string }>; WEHELP_CONFIG: { supabaseUrl: string; supabaseAnonKey: string; sessionDate: string; demo?: boolean; demoRoom?: string | null };
   }
 }
 
@@ -119,12 +124,17 @@ export const given = (v: unknown) => v !== null && v !== undefined && v !== '';
 interface Rt { ready: boolean; v: number; board: BoardState | null; connected: boolean; status: SyncStatus | null }
 const Ctx = createContext<Rt>({ ready: false, v: 0, board: null, connected: false, status: null });
 
+/** ?embed=1: a page shown inside the Live view as a view-only mirror (the lead iPad's screen). It never writes data or
+ * sends a board command, whoever is signed in on this device. */
+export const isEmbed = () => typeof window !== 'undefined' && /[?&]embed=1/.test(window.location.search);
+
 let wired = false;
 const listeners = new Set<() => void>();
 function wire() {
   if (wired || typeof window === 'undefined' || !window.WeHelpStore) return;
   wired = true;
   const St = window.WeHelpStore, bump = () => listeners.forEach(f => f());
+  if (isEmbed()) { St.update = () => {}; St.board.send = () => {}; }
   St.subscribe(() => bump());
   St.board.subscribe(() => bump());
   St.board.ping();

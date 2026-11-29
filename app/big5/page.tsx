@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Shell from '@/components/Shell';
+import Shell, { isObserver } from '@/components/Shell';
 import { C, students, useRuntime } from '@/lib/runtime';
 import { childByName } from '@/lib/children';
 import { BIG5, BOX_OBS, currentStatus, domainScore, INDICATOR, levelOf, LEVELS, QC_B5, STATUS_ICON, todayEvidence, type B5Status } from '@/lib/big5';
@@ -26,7 +26,7 @@ function Big5() {
       <div className="card pad stack sm">
         <div className="spread"><h3>Class · level by domain</h3><span className="tiny muted">Initial (Sept.) checkpoint + evidence from every lesson since · tap a child to open their checklist</span></div>
         <div style={{ overflowX: 'auto' }}><table className="b5grid"><thead><tr><th>Child</th>{BIG5.map(d => <th key={d.id}><span className="sw" style={{ background: d.color }} /> {d.name}</th>)}</tr></thead>
-          <tbody>{rows.map(({ s, ch, ev }) => <tr key={s.id} style={{ cursor: 'pointer' }} onClick={() => router.push(`/child/?id=${s.id}`)}>
+          <tbody>{rows.map(({ s, ch, ev }) => <tr key={s.id} style={{ cursor: isObserver() ? 'default' : 'pointer' }} onClick={() => { if (!isObserver()) router.push(`/child/?id=${s.id}`); }}>
             <td className="nm"><span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}><Avatar name={s.name} /><b style={{ color: 'var(--navy)' }}>{s.name}</b></span></td>
             {BIG5.map(d => { const v = domainScore(ch, ev, d.id), lv = levelOf(v), today = d.ind.some(i => ev[i.id]);
               return <td key={d.id} className={lv === null ? 'lvcn' : 'lvc' + lv} title={today ? 'Includes evidence from today' : ''}>{lv === null ? '—' : LEVELS[lv]}{today ? ' •' : ''}<div className="tiny" style={{ fontWeight: 600, opacity: .75 }}>{v ?? ''}</div></td>; })}</tr>)}</tbody></table></div>

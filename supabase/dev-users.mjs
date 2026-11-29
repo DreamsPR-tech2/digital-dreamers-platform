@@ -8,7 +8,7 @@ if (!url || !service || !/127\.0\.0\.1|localhost/.test(url)) { console.error('Lo
 const H = { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json' };
 const people = [
   ['lizbeth', 'Lizbeth', 'lead'], ['cari', 'Cari', 'screener'], ['teacher', 'Classroom teacher', 'teacher'],
-  ['madeline', 'Madeline', 'tech'], ['board', 'Classroom board', 'board'],
+  ['madeline', 'Madeline', 'tech'], ['board', 'Classroom board', 'board'], ['visitor', 'Visitor', 'observer'],
 ];
 const out = {};
 for (const [slug, name, role] of people) {

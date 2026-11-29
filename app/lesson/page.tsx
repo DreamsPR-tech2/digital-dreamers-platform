@@ -224,7 +224,7 @@ function LessonBody() {
           <a className="btn navy" href={boardUrl()} target="dreams-platform-board"><Ico n="board" s={17} c="#fff" /> Open board</a></div>
       </div>
       {lead ? null : <p className="note viewonly"><b>You’re signed in as Assess.</b> You can see everything the lesson lead does here, but only the lesson lead controls the board. Record children in <Link href="/assess/">Assess</Link>.</p>}
-      {conn ? null : <p className="note">Open the board on the classroom TV computer. {St().mode === 'synced' ? 'Sign it in with the board account; it then follows this iPad from any device.' : 'In this-device mode it must be another tab of this same browser.'}</p>}
+      {conn ? null : <p className="note boardhint">Open the board on the classroom TV computer. {St().mode === 'synced' ? 'Sign it in with the board account; it then follows this iPad from any device.' : 'In this-device mode it must be another tab of this same browser.'}</p>}
       <div className="stack" style={{ gap: 14 }} onClickCapture={guardBoard}>
       <div className="boxes">{c.boxes.map((b: { id: string; n: number; title: string; color: string }) => {
         const n = list.filter(s => s.obs?.[b.id]).length, p = list.length ? Math.round((n / list.filter(s => s.present !== false).length || 0) * 100) : 0;

@@ -6,6 +6,32 @@
 (function(){
   var CFG = window.WEHELP_CONFIG || {};
   if(!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase && window.board)) return;
+  // platform: LIVE DEMO: no sign-in. The board (and a mirror of it) joins the room's public channel "board-demo-<room>".
+  if(CFG.demo){
+    var MIR = /[?&]mirror=1/.test(location.search), room = CFG.demoRoom, dc = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: false } });
+    var badge = function(on, text){ if(MIR) return; var b = document.getElementById('demoRoomBadge');
+      if(!b){ b = document.createElement('div'); b.id = 'demoRoomBadge'; b.style.cssText = 'position:fixed;right:12px;top:6px;z-index:50;font:700 12px Nunito,system-ui,sans-serif;color:#fff;opacity:.8;display:flex;gap:6px;align-items:center'; document.body.appendChild(b); }
+      b.innerHTML = '<i style="width:9px;height:9px;border-radius:50%;background:' + (on ? '#3FA35B' : '#8A94A3') + ';display:inline-block"></i>' + text; };
+    if(!room){ badge(false, 'No demo room: open the board from the demo start page'); return; }
+    var dch = dc.channel('board-demo-' + room, { config: { broadcast: { self: false } } });
+    if(MIR) dch.on('broadcast', { event: 'state' }, function(m){ window.board.mirror(m.payload); });
+    else {
+      dch.on('broadcast', { event: 'cmd' }, function(m){ var d = m.payload || {}; var fn = window.board[d.cmd]; if(typeof fn === 'function' && d.cmd !== 'getState') fn.apply(null, d.args || []); })
+         .on('broadcast', { event: 'hello' }, function(){ window.board.announce(); });
+      window.addEventListener('wehelp-board-state', function(e){ dch.send({ type: 'broadcast', event: 'state', payload: e.detail }); });
+    }
+    dch.subscribe(function(st){ badge(st === 'SUBSCRIBED', st === 'SUBSCRIBED' ? 'Demo room ' + room : 'Connecting…'); if(st === 'SUBSCRIBED'){ if(MIR) dch.send({ type: 'broadcast', event: 'hello', payload: {} }); else window.board.announce(); } });
+    return;
+  }
+  // platform: a mirror (Live view) listens with the viewer's own sign-in from the portal, and never sends
+  if(/[?&]mirror=1/.test(location.search)){
+    var mc = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dreams-platform:wehelp-auth' } });
+    mc.auth.getSession().then(function(r){ if(!(r.data && r.data.session)) return;
+      try{ mc.realtime.setAuth(); }catch(e){}
+      mc.channel('board-' + (CFG.sessionDate || ''), { config: { private: true, broadcast: { self: false } } })
+        .on('broadcast', { event: 'state' }, function(m){ window.board.mirror(m.payload); }).subscribe(); });
+    return;
+  }
   var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dreams-platform:wehelp-board-auth' } });
   var ch = null, last = null, dot = null;
 

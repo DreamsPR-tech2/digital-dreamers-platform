@@ -10,7 +10,7 @@ import { C, result, setField, St, students, summary, useRuntime, type Student } 
 import { flagText } from '@/lib/runtime';
 import { childByName, PAST_LESSONS } from '@/lib/children';
 import { BIG5, BOX_OBS, currentStatus, domainScore, groupOf, lastFour, levelOf, LEVELS, readiness, series, STATUS_ICON, STATUS_LABEL, todayEvidence, type B5Status, type DomainId } from '@/lib/big5';
-import { generatePlan } from '@/lib/plan';
+import { generatePlan, type KidLine } from '@/lib/plan';
 import { Avatar, GroupPill, LevelPill } from '@/components/ui';
 
 export default function Page() { return <Shell tab="class"><Suspense fallback={null}><Child /></Suspense></Shell>; }
@@ -29,7 +29,7 @@ function Child() {
   return <Record s={s} focus={plan?.kid[s.id] || []} />;
 }
 
-function Record({ s, focus }: { s: Student; focus: string[] }) {
+function Record({ s, focus }: { s: Student; focus: KidLine[] }) {
   const c = childByName(s.name), r = result(s), ev = todayEvidence(s), cur = currentStatus(c, ev), sc = readiness(c, s), g = groupOf(sc);
   const boxes = C().boxes as { id: string; n: number; title: string; color: string }[];
   const data = Object.fromEntries(BIG5.map(d => [d.id, series(c, ev, d.id)])) as Record<DomainId, (number | null)[]>;
@@ -53,7 +53,7 @@ function Record({ s, focus }: { s: Student; focus: string[] }) {
         <div className="card pad stack sm"><h3>Supports &amp; accommodations</h3>
           {c ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{c.supports.map(x => <li key={x}>{x}</li>)}</ul> : <p className="small muted">—</p>}</div>
         <div className="card pad stack sm" style={{ borderTop: '4px solid var(--red)' }}><h3>For tomorrow</h3>
-          {focus.length ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{focus.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="small muted">Same routine as today.</p>}
+          {focus.length ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{focus.map((x, i) => <li key={i}>{x.text}<span className="tiny muted" style={{ display: 'block' }}>Why: {x.why}</span></li>)}</ul> : <p className="small muted">Same routine as today.</p>}
           {c ? <p className="small" style={{ marginTop: 4 }}><b>Family note:</b> {c.family}</p> : null}</div>
       </div>
 

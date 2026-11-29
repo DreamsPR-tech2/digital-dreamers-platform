@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Shell from '@/components/Shell';
+import Shell, { isObserver } from '@/components/Shell';
 import { St, students, useRuntime } from '@/lib/runtime';
 import { toast } from '@/components/ui';
 
@@ -27,6 +27,10 @@ function Connection() {
 }
 
 function Setup() {
+  if (isObserver()) return <div className="stack" style={{ maxWidth: 860 }}><h1 style={{ fontSize: '1.6em' }}>Setup</h1><Connection /></div>;
+  return <TeamSetup />;
+}
+function TeamSetup() {
   const d = St().get();
   const [roster, setRoster] = useState(() => students().map(s => `${s.no}, ${s.name}`).join('\n'));
   const save = () => {
