@@ -405,8 +405,22 @@
   // Word wall / Letters: one item at a time
   function setWord(i){ state.word = clampI(i, C.words.length); renderWall(); save(); }
   function setLetter(i){ state.letter = clampI(i, C.letters.length); renderLetters(); save(); }
-  // Say a word aloud in English on the board computer (speech built into the browser; no audio files needed)
+  // Say a word aloud in English on the board computer. The Power Words and the letter cards play recorded clips
+  // (audio/*.m4a, one clear voice on every computer; built-in voices drop the final p, so "help" sounded like "hell").
+  // Anything else, or a clip that can't play, uses the speech built into the browser.
+  var CLIPS = { 'help':'help', 'do':'do', 'see':'see', 'go':'go', 'stop':'stop', 'h. help':'h-help', 'd. do':'d-do', 's. see':'s-see', 'g. go':'g-go' }, clipAudio = null;
+  function talking(on){ $$('.speak').forEach(function(b){ b.classList.toggle('talking', on); }); }
   function say(text){
+    var clip = CLIPS[String(text || '').trim().toLowerCase()];
+    if(clip){ try{
+      if(window.speechSynthesis) speechSynthesis.cancel(); if(clipAudio) clipAudio.pause();
+      var a = clipAudio = new Audio('audio/' + clip + '.m4a'); talking(true);
+      a.onended = function(){ talking(false); }; a.onerror = function(){ talking(false); speak(text); };
+      var pr = a.play(); if(pr && pr.catch) pr.catch(function(){ talking(false); speak(text); });
+      return; }catch(e){} }
+    speak(text);
+  }
+  function speak(text){
     try{ var sp = window.speechSynthesis; if(!sp || !text) return;
       sp.cancel(); var u = new SpeechSynthesisUtterance(String(text)); u.lang = 'en-US'; u.rate = .8;
       var vs = sp.getVoices().filter(function(v){ return /^en[-_]US/i.test(v.lang); });
