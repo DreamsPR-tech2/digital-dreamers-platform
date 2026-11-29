@@ -72,7 +72,7 @@ function Demo() {
           <button type="button" className="btn pri big" onClick={() => go(`/demo/?room=${newCode()}${mid ? '&start=mid' : ''}`)}>Start a new room</button>
           <div className="teachopt">
             <b>Just want to look around?</b>
-            <span className="small">Open the whole platform as the teacher, in a lesson already under way: today’s overview, the lesson, assessments, results, tomorrow’s plan, the Big 5 and the live view.</span>
+            <span className="small">Open the whole platform as the teacher, in a lesson already under way: today’s overview, the lesson, assessments, results, tomorrow’s plan and the Big 5.</span>
             <button type="button" className="btn navy" onClick={() => { asTeacher(); go(`/demo/?room=${newCode()}&start=mid&then=teacher`); }}>Explore the platform as the teacher</button>
           </div>
           <form className="joinrow" onSubmit={join}>
@@ -111,7 +111,7 @@ function Demo() {
       </div>
       <div className="card pad teachbar">
         <div><h3>The full platform, as the teacher</h3>
-          <p className="small">Everything the teacher sees in this room: today’s overview, the iPad lesson, assessments, results, tomorrow’s plan, each child, the Big 5 and the live view.</p></div>
+          <p className="small">Everything the teacher sees in this room: today’s overview, the iPad lesson, assessments, results, tomorrow’s plan, each child and the Big 5.</p></div>
         <button type="button" className="btn navy big" onClick={() => { asTeacher(); window.open(withRoom(`${BASE}/today/`), 'dreams-demo-teacher'); }}>Open as the teacher</button>
       </div>
       <div className="card pad stack sm">

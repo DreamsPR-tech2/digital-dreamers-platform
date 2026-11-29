@@ -32,6 +32,7 @@ export function leadOnly() { if (canControlBoard()) return true; toast(NOT_LEAD)
 type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'observer' | 'class' | 'big5' | 'setup' | 'signin' | 'demo' | 'remote';
 const NAV: (readonly [Tab, string] | 'sep')[] = [
   ['today', 'Today'], 'sep', ['lesson', 'Lesson'], ['assess', 'Assess'], 'sep',
+  // Live view is the visitor's (Secretary's) screen: shown to an observer only, never in the teacher's menu
   ['results', 'Results'], ['tomorrow', 'Tomorrow'], ['observer', 'Live view'], 'sep', ['class', 'Class'], ['big5', 'Big 5'],
 ];
 /** What an observer can open. Everything else sends them to the Live view. */
@@ -84,7 +85,7 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
         <div className="in">
           <Link href="/today/" className="brand" aria-label="DREAMS home"><Shapes /><Wordmark /></Link>
           <nav className="nav" aria-label="Sections">
-            {NAV.filter(n => !viewer || (n !== 'sep' && OBSERVER_TABS.includes(n[0]))).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
+            {NAV.filter(n => (viewer ? n !== 'sep' && OBSERVER_TABS.includes(n[0]) : n === 'sep' || n[0] !== 'observer')).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
               <Link key={n[0]} href={`/${n[0]}/`} className={tab === n[0] ? 'on' : ''}>
                 {n[0] === 'lesson' && rt.connected ? <span className="live" title="Board connected" /> : null}
                 {n[1]}{n[0] === 'assess' && re ? <span className="badge" title="Second screen waiting">{re}</span> : null}
