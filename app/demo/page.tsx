@@ -15,6 +15,11 @@ import { toast } from '@/components/ui';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O or 1/I/L
 const newCode = () => { const a = new Uint32Array(4); crypto.getRandomValues(a); return [...a].map(n => ALPHABET[n % ALPHABET.length]).join(''); };
 const go = (path: string) => { window.location.href = BASE + path; };   // full load: the room is read when the page starts
+/** Sign this browser in as the lesson lead (the teacher), so every page and control of the platform is open. */
+function asTeacher() {
+  const m = St().me(); St().setMe({ name: m?.name && m.role !== 'observer' ? m.name : 'Teacher', role: 'lead' });
+  try { sessionStorage.removeItem('dreams-demo:view'); } catch { /* storage blocked */ }
+}
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="demo" gate={false}>{rt.ready ? <Demo /> : null}</Shell>; }
 
@@ -39,6 +44,7 @@ function Demo() {
     if (!room || !loaded || list.length < 8) return;
     const q = new URLSearchParams(location.search); if (q.get('start') !== 'mid') return;
     if (isBlank(St().get())) { St().update(d => seedMidLesson(d, St().now())); markBoardPending(); toast('Room ready: a lesson already under way'); }
+    if (q.get('then') === 'teacher') { asTeacher(); window.location.replace(withRoom(`${BASE}/today/`)); return; }
     history.replaceState(null, '', withRoom(`${BASE}/demo/`));
   }, [room, loaded, list.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -64,6 +70,11 @@ function Demo() {
           <label className="check"><input type="checkbox" checked={mid} onChange={e => setMid(e.target.checked)} />
             <span><b>Start mid-lesson</b><small>25 minutes in, with real-looking data already recorded. Untick to start from the first part.</small></span></label>
           <button type="button" className="btn pri big" onClick={() => go(`/demo/?room=${newCode()}${mid ? '&start=mid' : ''}`)}>Start a new room</button>
+          <div className="teachopt">
+            <b>Just want to look around?</b>
+            <span className="small">Open the whole platform as the teacher, in a lesson already under way: today’s overview, the lesson, assessments, results, tomorrow’s plan, the Big 5 and the live view.</span>
+            <button type="button" className="btn navy" onClick={() => { asTeacher(); go(`/demo/?room=${newCode()}&start=mid&then=teacher`); }}>Explore the platform as the teacher</button>
+          </div>
           <form className="joinrow" onSubmit={join}>
             <label className="f grow">Or join a room<input type="text" value={code} onChange={e => setCode(e.target.value)} placeholder="Room code, e.g. K7Q2" autoCapitalize="characters" autoComplete="off" maxLength={8} /></label>
             <button type="submit" className="btn">Join</button>
@@ -97,6 +108,11 @@ function Demo() {
           <div className="row"><a className="btn pri" href={u} target={'dreams-demo-' + n}>Open here</a><button type="button" className="btn" onClick={() => copy(u)}>Copy link</button></div>
           <span className="tiny muted url">{u.replace(/^https?:\/\//, '')}</span>
         </div>)}
+      </div>
+      <div className="card pad teachbar">
+        <div><h3>The full platform, as the teacher</h3>
+          <p className="small">Everything the teacher sees in this room: today’s overview, the iPad lesson, assessments, results, tomorrow’s plan, each child, the Big 5 and the live view.</p></div>
+        <button type="button" className="btn navy big" onClick={() => { asTeacher(); window.open(withRoom(`${BASE}/today/`), 'dreams-demo-teacher'); }}>Open as the teacher</button>
       </div>
       <div className="card pad stack sm">
         <h3>Also in this room</h3>
