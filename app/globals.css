@@ -338,10 +338,10 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 .srow .nm { font-weight: 800; color: var(--navy); }
 .hist { display: flex; gap: 4px; }
 .hist span { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: .8125em; font-weight: 800; background: var(--no-soft); color: var(--ink-3); }
-.hist span.Y { background: var(--teal); color: #fff; } .hist span.N { background: var(--red); color: #fff; } .hist span.cur { outline: 2px solid var(--navy); outline-offset: 1px; }
+.hist span.Y { background: var(--ok); color: #fff; } .hist span.N { background: var(--ink-3); color: #fff; } .hist span.cur { outline: 2px solid var(--navy); outline-offset: 1px; }
 .yn { display: flex; gap: 6px; }
 .yn .btn { min-width: 76px; }
-.yn .y.on { background: var(--teal); color: #fff; border-color: var(--teal); } .yn .n.on { background: var(--red); color: #fff; border-color: var(--red); }
+.yn .y.on { background: var(--ok); color: #fff; border-color: var(--ok); } .yn .n.on { background: var(--ink-3); color: #fff; border-color: var(--ink-3); }
 .snote { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
 
 /* tables */
@@ -1019,5 +1019,5 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .switchrow { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .switchrow input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
 .tri.two { grid-template-columns: repeat(2, 1fr); }
-.tri.two button.no.on, .psel.no.ef-no { background: var(--red-d); border-color: var(--red-d); color: #fff; }
+/* executive function marks use the same colours as every other mark: ✓ --ok, ✗ / not yet --ink-3 (.tri button.no.on, .psel.no) */
 .parts.ef th.focus .phead { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--c8); }
