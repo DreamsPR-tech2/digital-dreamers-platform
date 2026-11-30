@@ -14,14 +14,14 @@ import { prdeFor, type PrdeStandard } from './standards.ts';
 
 export interface ExecStudent extends LiveStudent {
   id: string; no: number; name: string; present?: boolean; stop?: ('Y' | 'N' | null)[];
-  b8?: { items?: Record<string, { res?: string | null; sup?: string | null }> }; [k: string]: unknown;
+  b8?: { items?: Record<string, { score?: string }> }; [k: string]: unknown;
 }
 const given = (v: unknown) => v !== null && v !== undefined && v !== '';
 const SCREEN_KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'bonus'];
 const RE_KEYS = ['r1', 'r2', 'r3', 'r4', 'r5'];
 
 /** Comprehension check items recorded on a child (Y / N / NR). */
-export const b8Count = (s: ExecStudent) => Object.values(s.b8?.items || {}).filter(m => !!m?.res).length;
+export const b8Count = (s: ExecStudent) => Object.values(s.b8?.items || {}).filter(m => !!m?.score).length;
 /** Everything recorded on one child today, once each: the plan's own count plus the comprehension check items. */
 export const evidenceRecords = (s: ExecStudent) => dataPoints(s as Parameters<typeof dataPoints>[0]) + b8Count(s);
 /** A child counts as assessed once anything beyond attendance is recorded on them. */
@@ -36,14 +36,14 @@ export interface Checkpoint { id: string; label: string; n: number; of: number; 
 export interface CheckInput {
   students: ExecStudent[];
   results: { complete: boolean; recheck_selected: boolean; re_complete: boolean }[];   // same order as students
-  compDone: boolean[];                                                                  // all three story events tested
+  compDone: boolean[];                                                                  // all five comprehension items marked
   boxes: { id: string; n: number; title: string }[];
   cur: number;            // board part now (0 = not started; boxes.length + 1 = finished)
   stopsCalled: number;    // STOPs called in the game so far
-  stopWatched: number;    // children the teacher watches on the stop check (0 = not set: everyone here)
+  stopWatched: number;    // children the teacher watches on the executive function check (0 = not set: everyone here)
 }
-/** The assessment journey, in the order the repository runs it: the 1:1 primary screen runs alongside the lesson,
- * each part has its class-panel question, the stop check sits in part 4 (the game), the comprehension check in part 8,
+/** The assessment journey, in the order the repository runs it: the 1:1 initial screen runs alongside the lesson,
+ * each part has its class-panel question, the executive function check sits in part 4 (the game), the comprehension check in part 8,
  * and the recheck (the bottom three, the same screen again) comes at the end. */
 export function checkpoints(i: CheckInput): Checkpoint[] {
   const idx = i.students.map((s, k) => ({ s, k })).filter(x => x.s.present !== false);
@@ -53,14 +53,14 @@ export function checkpoints(i: CheckInput): Checkpoint[] {
     of > 0 && n >= of ? 'done' : live ? 'active' : any ? 'partial' : 'upcoming';
   const out: Checkpoint[] = [];
   const scrN = idx.filter(x => i.results[x.k]?.complete).length, scrAny = idx.some(x => started(x.s));
-  out.push({ id: 'screen', label: 'Primary screen', n: scrN, of: here, state: state(scrN, here, scrAny && scrN < here && cur > 0 && cur <= i.boxes.length, scrAny), note: '1:1, during the lesson' });
+  out.push({ id: 'screen', label: 'Initial screen', n: scrN, of: here, state: state(scrN, here, scrAny && scrN < here && cur > 0 && cur <= i.boxes.length, scrAny), note: '1:1, during the lesson' });
   for (const b of i.boxes) {
     const n = idx.filter(x => x.s.obs?.[b.id]).length;
     out.push({ id: b.id, label: b.title, part: b.n, n, of: here,
       state: b.n === cur ? (n >= here && here > 0 ? 'done' : 'active') : b.n < cur ? (n >= here && here > 0 ? 'done' : 'partial') : n ? 'partial' : 'upcoming' });
     if (b.id === 'move') {
       const of = i.stopWatched || here, sn = idx.filter(x => (x.s.stop || []).some(Boolean)).length;
-      out.push({ id: 'stop', label: 'Stop check', part: b.n, n: sn, of, state: state(sn, of, b.n === cur, sn > 0 || i.stopsCalled > 0),
+      out.push({ id: 'stop', label: 'Executive function', part: b.n, n: sn, of, state: state(sn, of, b.n === cur, sn > 0 || i.stopsCalled > 0),
         note: i.stopsCalled ? `${i.stopsCalled} STOP${i.stopsCalled === 1 ? '' : 's'} called` : 'during the game' });
     }
     if (b.id === 'comp') {
@@ -74,7 +74,7 @@ export function checkpoints(i: CheckInput): Checkpoint[] {
   return out;
 }
 
-/** Children here with evidence today, per ELOF goal (and self-regulation: Brain Break and stop check marks). */
+/** Children here with evidence today, per ELOF goal (and self-regulation: Brain Break and executive function check marks). */
 export function goalEvidence(students: ExecStudent[]) {
   const here = students.filter(s => s.present !== false), goals: Record<string, number> = {};
   for (const s of here) {
@@ -88,7 +88,7 @@ export function goalEvidence(students: ExecStudent[]) {
 export type StdRole = 'part' | 'screen' | 'check';
 export interface StdCard { code: string; framework: 'PRDE' | 'ELOF'; text: string; domain: string; role: StdRole; how: string; evidence: number | null; indicator?: string }
 /** Standards for the part on the board now. Taught: the part's own goal. Assessed: how the platform records it in this
- * part. Evidence: children here with evidence for it so far today. The 1:1 primary screen adds its goals while it runs. */
+ * part. Evidence: children here with evidence for it so far today. The 1:1 initial screen adds its goals while it runs. */
 export function standardsNow(part: string | null, opt: { screening: boolean; goals: Record<string, number> }): { prde: PrdeStandard[]; cards: StdCard[] } {
   const cards: StdCard[] = [], seen = new Set<string>();
   const push = (c: StdCard) => { if (!seen.has(c.code)) { seen.add(c.code); cards.push(c); } };
@@ -100,10 +100,10 @@ export function standardsNow(part: string | null, opt: { screening: boolean; goa
     else push({ code: REGULATION.code, framework: 'ELOF', text: REGULATION.text, domain: REGULATION.domain, role: 'part', how: `Class panel: “${m.question}”`, evidence: opt.goals[REGULATION.code] ?? 0,
       indicator: 'Outside the Big 5: self-regulation' });
   }
-  if (part === 'move') push({ code: REGULATION.code, framework: 'ELOF', text: REGULATION.text, domain: REGULATION.domain, role: 'check', how: 'Stop check: did they stop on STOP?',
+  if (part === 'move') push({ code: REGULATION.code, framework: 'ELOF', text: REGULATION.text, domain: REGULATION.domain, role: 'check', how: 'Executive function: did they stop on STOP?',
     evidence: opt.goals[REGULATION.code] ?? 0, indicator: 'Outside the Big 5: self-regulation' });
-  if (part === 'comp') { fromInd('cp4', 'check', 'Comprehension check: First · Next · Last'); fromInd('cp3', 'check', 'Comprehension check: who found it, where'); }
-  if (opt.screening) for (const k of ['a1', 'a3', 'a4', 'a5']) fromInd(QC_B5[k], 'screen', 'Primary screen, 1:1');
+  if (part === 'comp') { fromInd('cp4', 'check', 'Comprehension check: story event, sequencing'); fromInd('cp3', 'check', 'Comprehension check: character, lost object'); fromInd('ol4', 'check', 'Comprehension check: how someone helped'); }
+  if (opt.screening) for (const k of ['a1', 'a3', 'a4', 'a5']) fromInd(QC_B5[k], 'screen', 'Initial screen, 1:1');
   return { prde: prdeFor(part), cards };
 }
 
@@ -127,7 +127,7 @@ export function anonymize(text: string, students: { name: string; no: number }[]
   return t;
 }
 
-/** The primary screen (the precheck), given 1:1 while parts 1–4 run: results so far and the child being screened now.
+/** The initial screen (the precheck), given 1:1 while parts 1–4 run: results so far and the child being screened now.
  * Being screened now = screen opened (started_at) but not saved (finished_at); the most recently opened if several. */
 export interface PrecheckInput {
   students: (ExecStudent & { started_at?: string; finished_at?: string; screened_by?: string })[];

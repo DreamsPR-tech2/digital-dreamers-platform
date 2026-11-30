@@ -328,7 +328,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 .reco > div { padding: 9px 12px; background: var(--gold-soft); border-left: 4px solid var(--gold-b); border-radius: 8px; font-size: .92em; }
 .b5ev { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* stop check */
+/* executive function check */
 .stopcall { background: var(--red); color: #fff; font-weight: 800; border-radius: 12px; padding: 12px 16px; animation: pulse 1s ease-in-out 3; }
 @keyframes pulse { 50% { transform: scale(1.02); } }
 .turnbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -436,7 +436,7 @@ svg.chart text { font-family: var(--body); }
   body { background: #fff; }
   .card { box-shadow: none; }
 }
-/* Stop check follows the lesson: what the board is doing now */
+/* Executive function follows the lesson: what the board is doing now */
 .flowbar { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 14px; background: var(--no-soft); color: var(--navy); }
 .flowbar b { font-size: 1.05em; }
 .flowbar span { font-size: .86em; color: var(--ink-3); }
@@ -689,7 +689,7 @@ html.presenting .liveview { height: calc(100vh - 20px); border-radius: 14px; }
 .teachbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border: 2px solid var(--navy); }
 .teachbar p { max-width: 70ch; margin-top: 2px; }
 
-/* ---------- primary screen: the Dec 1 Pilot Screen (9-point tool, Nov 30) ---------- */
+/* ---------- initial screen: the Dec 1 Pilot Screen (9-point tool, Nov 30) ---------- */
 .p9 .p9-head h1 { color: var(--blue-d); text-align: center; font-size: 1.7em; }
 .p9 .p9-head .sub { text-align: center; font-weight: 700; color: var(--navy); margin-top: 2px; }
 .p9 .p9-head .sub2 { text-align: center; color: var(--ink-3); margin-bottom: 14px; }
@@ -736,18 +736,21 @@ html.presenting .liveview { height: calc(100vh - 20px); border-radius: 14px; }
 }
 @media print { .p9 .noprint, .p9 .scr-top .btn { display: none; } .p9-item { break-inside: avoid; } }
 
-/* ---------- Board 8 recording sheet (class packet p. 9) ---------- */
-.b8 h2 { font-size: 1.25em; color: var(--navy); }
-.b8 label, .b8grid > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.b8 label > b, .b8grid b { color: var(--blue-d); font-size: .875em; }
-.b8grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.b8tab td.b8cell { white-space: nowrap; text-align: center; }
-.b8b { min-width: 48px; min-height: 44px; margin: 2px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 800; color: var(--navy); }
-.b8b:disabled { opacity: .3; }
-.b8b.rY.on { background: var(--teal); border-color: var(--teal); color: #fff; } .b8b.rN.on { background: var(--red); border-color: var(--red); color: #fff; }
-.b8b.rNR.on { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
-.b8b.sI.on, .b8b.sP.on, .b8b.sM.on { background: var(--blue); border-color: var(--blue); color: #fff; }
-@media (max-width: 700px) { .b8grid { grid-template-columns: 1fr; } }
+/* ---------- Comprehension check (box 8), as in the Dec 1 Assessment Center ---------- */
+.cc h2 { font-size: 1.25em; color: var(--navy); }
+.cc-key p { margin-top: 6px; }
+.cc-item { border-bottom: 1px solid var(--line); padding: 6px 0; }
+.cc-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.cc-line strong { flex: 1; min-width: 160px; color: var(--navy); }
+.cc-b { min-width: 56px; min-height: 46px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 800; color: var(--navy); }
+.cc-b.s1.on { background: var(--teal-d); border-color: var(--teal-d); color: #fff; }
+.cc-b.s0.on { background: var(--red-d); border-color: var(--red-d); color: #fff; }
+.cc-b.sNS.on { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
+.cc-more summary { cursor: pointer; color: var(--blue-d); font-size: .875em; font-weight: 700; padding: 2px 0; }
+.cc-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+.cc-row input { flex: 1; min-width: 200px; }
+.cc select { padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; min-height: 44px; }
+.cc-score { font-size: 1.2em; } .cc-score b { font-size: 1.4em; color: var(--navy); }
 
 /* ---------- Box 8 on the iPad: drag the cards (CardSlots) ---------- */
 .cs { display: flex; flex-direction: column; gap: 10px; user-select: none; -webkit-user-select: none; }
@@ -847,7 +850,7 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .xd-sc-ev::before { content: ''; display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .16); margin-bottom: 4px; }
 .xd-sc-ev i { position: absolute; top: 6px; left: 0; height: 4px; border-radius: 4px; background: var(--teal); transition: width .6s ease; }
 
-/* concurrent precheck (parts 1–4): the primary screen running 1:1 beside the part's goal */
+/* concurrent precheck (parts 1–4): the initial screen running 1:1 beside the part's goal */
 .xd-std.with-pre { grid-template-columns: minmax(200px, 15%) minmax(0, 1fr) minmax(320px, 30%); }
 .xd-pre { --fl: #7FE6DB; position: relative; background: #fff; color: var(--navy); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; border-left: 5px solid var(--teal); }
 .xd-pre .xd-sc-k { color: var(--teal-d); }
@@ -995,3 +998,26 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
   .prow.phead .obsbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .prow.phead .obh { width: auto; }
 }
+
+/* ---------- Assess overview, export menu, settings switch ---------- */
+.ovgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.ovc { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; border: 1px solid var(--line); }
+.ovc:hover { border-color: var(--blue); }
+.ovc.live { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.ovfig { display: flex; align-items: baseline; gap: 10px; }
+.ovfig b { font-family: var(--display); font-size: 2.2em; line-height: 1; color: var(--navy); font-variant-numeric: tabular-nums; }
+.ovfig b small { font-size: .5em; color: var(--ink-3); }
+.ovfig span { font-size: .875em; color: var(--ink-3); font-weight: 700; }
+.ovc .meter { height: 8px; border-radius: 8px; background: var(--no-soft); overflow: hidden; }
+.ovc .meter i { display: block; height: 100%; background: var(--teal); border-radius: 8px; transition: width .4s; }
+.ovc.done .meter i { background: var(--ok); }
+.ovbody { display: flex; flex-direction: column; gap: 4px; }
+.ovtab tr.away { opacity: .55; }
+.exportmenu { position: relative; }
+.exportmenu > summary { list-style: none; } .exportmenu > summary::-webkit-details-marker { display: none; }
+.exportmenu > .card { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 260px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(16, 42, 94, .15); }
+.switchrow { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.switchrow input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+.tri.two { grid-template-columns: repeat(2, 1fr); }
+.tri.two button.no.on, .psel.no.ef-no { background: var(--red-d); border-color: var(--red-d); color: #fff; }
+.parts.ef th.focus .phead { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--c8); }

@@ -1,5 +1,5 @@
 'use client';
-/* Primary screen (assistant): the Dec 1 Pilot Screen, 9-point scoring and targeted recheck
+/* Initial screen (assistant): the Dec 1 Pilot Screen, 9-point scoring and targeted recheck
  * (LVBD_Dec1_Pilot_Screen_9pt.html, Nov 30 2026), one page per child, laid out as that tool:
  * info · legend · items 3–7 (one row per response: Correct / Incorrect / NR + Supported; mode and support type per item)
  * · item 8 bonus · scoring summary (total, starting reader level, responses scored; teacher-set level + reason)

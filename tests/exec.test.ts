@@ -9,7 +9,7 @@ const kid = (no: number, name: string, x: Partial<ExecStudent> = {}): ExecStuden
 const res = (complete = false, sel = false, re = false) => ({ complete, recheck_selected: sel, re_complete: re });
 
 test('evidence: attendance alone is not "assessed"; each record counts once', () => {
-  const a = kid(1, 'Luna', { present: true }), b = kid(2, 'Mateo', { present: true, obs: { intro: 'ok', today: 'sup' }, stop: ['Y', null], b8: { items: { first: { res: 'Y' }, who: { res: null } } } });
+  const a = kid(1, 'Luna', { present: true }), b = kid(2, 'Mateo', { present: true, obs: { intro: 'ok', today: 'sup' }, stop: ['Y', null], b8: { items: { C0: { score: '1' }, C1: { score: '' } } } });
   assert.equal(assessed(a), false);
   assert.equal(assessed(b), true);
   assert.equal(evidenceRecords(a), 1);
@@ -32,7 +32,7 @@ test('checkpoints: order, denominators of children here, states follow the board
   assert.equal(by.recheck.state, 'upcoming'); assert.equal(by.recheck.of, 0);
 });
 
-test('checkpoints: a passed part with missing children stays partial; the stop check counts watched children', () => {
+test('checkpoints: a passed part with missing children stays partial; the executive function check counts watched children', () => {
   const list = [kid(1, 'A', { present: true, obs: { intro: 'ok' }, stop: ['Y'] }), kid(2, 'B', { present: true })];
   const cps = checkpoints({ students: list, results: [res(), res()], compDone: [false, false], boxes: BOXES, cur: 5, stopsCalled: 2, stopWatched: 1 });
   const by = Object.fromEntries(cps.map(c => [c.id, c]));
@@ -41,7 +41,7 @@ test('checkpoints: a passed part with missing children stays partial; the stop c
   assert.match(by.stop.note!, /2 STOPs called/);
 });
 
-test('standards: the part’s own ELOF goal, the stop check in the game, screen goals only while screening; no PRDE invented', () => {
+test('standards: the part’s own ELOF goal, the executive function check in the game, screen goals only while screening; no PRDE invented', () => {
   assert.equal(Object.keys(PRDE_BY_PART).length, 0);
   const w = standardsNow('wall', { screening: false, goals: { 'P-LC 6': 3 } });
   assert.deepEqual(w.cards.map(c => [c.code, c.role]), [['P-LC 6', 'part']]);
@@ -70,10 +70,10 @@ test('trend: only children with a history profile; anonymize swaps names for cod
 test('live feed: a comprehension check item becomes one event, aligned to comprehension', async () => {
   const { dataEvents } = await import('../lib/feed.ts');
   const C = { boxes: BOXES, words: [], letters: [], brainBreaks: [] };
-  const a = { id: 's1', name: 'Luna', recorded_by: 'Cari' }, b = { ...a, b8: { items: { first: { res: 'Y', sup: 'P' } } } };
+  const a = { id: 's1', name: 'Luna', recorded_by: 'Cari' }, b = { ...a, b8: { items: { C3: { score: '1', support: 'Visual prompt' } } } };
   const ev = dataEvents([a], [b], C, '2026-12-01T10:00:00Z', () => 'assess');
   assert.equal(ev.length, 1);
-  assert.match(ev[0].what, /Comprehension check · First.*correct, with an extra cue/);
+  assert.match(ev[0].what, /Comprehension check · sequences story pictures: correct, visual prompt/);
   assert.equal(ev[0].dom, 'cp');
   assert.equal(dataEvents([b], [b], C, '2026-12-01T10:00:00Z', () => 'assess').length, 0);
 });
@@ -90,4 +90,18 @@ test('precheck: results so far over children here, and the child whose screen is
   assert.equal(p.done, 1); assert.equal(p.of, 3); assert.equal(p.levels[2], 1); assert.equal(p.avg, 6);
   assert.equal(p.now?.name, 'C');              // most recently opened, absent child ignored
   assert.equal(p.now?.items, 1);
+});
+
+test('lesson export: student numbers only, one row per record, NS kept as NS', async () => {
+  const { detailRows, toCsv, DETAIL_HEAD } = await import('../lib/export.ts');
+  const st = [{ no: 3, name: 'Luna', present: true, obs: { move: 'sup' }, stop: ['Y', null, 'N'], a2_mode: 'AAC', a2_support: 'model',
+    b8: { level: 2, sequence: 'Two pictures', items: { C0: { score: '1', mode: 'Pointing', support: 'Independent' }, C4: { score: 'NS', note: 'left early' } } } }];
+  const res = [{ items: [{ n: 3, score: 4, status: 'correct', done: true }, { n: 4, score: 1, status: 'correct', done: true }], re_items: [], rescreened: false }];
+  const rows = detailRows(st as never, res, { boxes: BOXES, compItems: [{ id: 'C0', label: 'Identifies a story character' }, { id: 'C4', label: 'Communicates how someone helped' }] });
+  const csv = toCsv([DETAIL_HEAD, ...rows]);
+  assert.ok(!csv.includes('Luna'));
+  assert.deepEqual(rows.map(r => r[1]), ['attendance', 'initial', 'initial', 'lesson part', 'executive function', 'executive function', 'comprehension', 'comprehension', 'comprehension', 'comprehension']);
+  assert.deepEqual(rows.find(r => r[2] === 'Item 4 · expressive vocabulary')!.slice(3, 6), ['1', 'AAC', 'Model']);
+  assert.deepEqual(rows.find(r => r[2] === 'STOP 3')!.slice(3), ['0', '', '', 'did not stop', '']);
+  assert.deepEqual(rows.find(r => r[2] === 'Communicates how someone helped')!.slice(3, 7), ['NS', '', '', 'left early']);
 });

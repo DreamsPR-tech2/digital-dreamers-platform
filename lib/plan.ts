@@ -11,7 +11,7 @@ import { childByName, type Child } from './children.ts';
 import { BIG5, DOMAIN, GROUP_LABEL, INDICATOR, domainOf, groupOf, readiness, todayDomainScore, todayEvidence, type DomainId, type Group, type LiveStudent } from './big5.ts';
 import { REGULATION, elofOf } from './elof.ts';
 
-/** Power Words a child did not show on primary screen item 3 (stored a1_words): all five on No response; none when
+/** Power Words a child did not show on initial screen item 3 (stored a1_words): all five on No response; none when
  * item 3 was not recorded or not administered. */
 export const POWER_WORDS = ['help', 'do', 'see', 'go', 'stop'];
 export function missedWords(s: { a1_status?: unknown; a1_words?: unknown }) {
@@ -126,9 +126,9 @@ export function generatePlan(inp: PlanInput): Plan {
   add('intro', 'Who is here? · calendar with the full weekday', 'same', keepWhy('intro', 'The greeting and the date open every lesson'), keepTrail('intro', 'bk1', '“Who is here?”'));
   const away = students.filter(s => s.present === false);
   if (away.length) { add('intro', `Welcome back ${names(away)}: one-minute Power Words catch-up with a partner`, 'new', `${away.length} not here today`,
-    { saw: `${names(away, 8)} marked not here at “Who is here?”`, means: 'No Power Words, no primary screen and no box marks for them yet, so the plan has nothing to adjust for them',
+    { saw: `${names(away, 8)} marked not here at “Who is here?”`, means: 'No Power Words, no initial screen and no box marks for them yet, so the plan has nothing to adjust for them',
       rule: 'A child who missed a lesson gets a short catch-up first, and is screened before the new part.' });
-    away.forEach(s => kid(s, 'Catch up on today: Power Words + primary screen', 'Not here today, so there’s no data on them yet')); }
+    away.forEach(s => kid(s, 'Catch up on today: Power Words + initial screen', 'Not here today, so there’s no data on them yet')); }
 
   /* 2 · Plan */
   add('today', 'Plan with the six pictures · point and say each part', 'same', keepWhy('today', 'The visual schedule is the daily routine'), keepTrail('today', 'bk4', 'Follows the plan'));
@@ -144,10 +144,10 @@ export function generatePlan(inp: PlanInput): Plan {
   const bbName = (id: string | null) => C.brainBreaks.find(b => b.id === id)?.en || id || '';
   if (readyK.length >= 3 || (sm.stop_percent !== null && sm.stop_percent < 50)) {
     P.board.bb = 'calm';
-    const why = readyK.length >= 3 ? `${of(readyK.length, here.length)} needed support to get ready` : `Stop check ${sm.stop_percent}% Yes`;
+    const why = readyK.length >= 3 ? `${of(readyK.length, here.length)} needed support to get ready` : `Executive function ${sm.stop_percent}% Yes`;
     P.boardWhy.bb = `Calm Breathing: ${why}`;
     add('ready', `Calm Breathing first${readyK.length ? ` · adult beside ${names(readyK)}` : ''}`, 'chg', why,
-      { saw: readyK.length >= 3 ? `${names(readyK, 8)} marked ◐ or ○ on getting their body ready` : `Stop check: ${sm.stop_yes} Yes, ${sm.stop_no} No`, means: REG,
+      { saw: readyK.length >= 3 ? `${names(readyK, 8)} marked ◐ or ○ on getting their body ready` : `Executive function: ${sm.stop_yes} Yes, ${sm.stop_no} No`, means: REG,
         rule: 'When 3 or more children need help getting ready, or under half stop on the signal, tomorrow starts with the calmest Brain Break.' });
     readyK.forEach(s => kid(s, 'Calm Breathing with an adult beside', `Box 3: ${s.obs!.ready === 'sup' ? 'got ready with support' : 'not ready yet'}`));
   } else {
@@ -159,17 +159,17 @@ export function generatePlan(inp: PlanInput): Plan {
 
   /* 4 · Move together */
   const helperK = students.filter(s => notOk(s, 'move'));
-  const stopTrail = (rule: string): Trail => ({ saw: `Stop check: ${sm.stop_yes} Yes, ${sm.stop_no} No across the STOPs called (${sm.stop_percent}% stopped)`, means: REG, rule });
+  const stopTrail = (rule: string): Trail => ({ saw: `Executive function: ${sm.stop_yes} Yes, ${sm.stop_no} No across the STOPs called (${sm.stop_percent}% stopped)`, means: REG, rule });
   if (sm.stop_percent !== null && sm.stop_percent < 50) {
-    add('move', 'Play the stop-and-go part again before adding a new skill', 'chg', `Stop check: ${sm.stop_yes} Yes of ${sm.stop_yes + sm.stop_no} (${sm.stop_percent}%)`,
+    add('move', 'Play the stop-and-go part again before adding a new skill', 'chg', `Executive function: ${sm.stop_yes} Yes of ${sm.stop_yes + sm.stop_no} (${sm.stop_percent}%)`,
       stopTrail('Under 50% stopping means the class isn’t ready for a new step: repeat stop-and-go first.'));
   } else if (sm.stop_percent !== null) {
-    add('move', 'Keep the routine: GO and STOP at all four places', 'same', `Stop check ${sm.stop_percent}% Yes`, stopTrail('50% or more stopping on the signal: the routine stays.'));
-  } else add('move', 'Let’s Explore Puerto Rico: GO and STOP at all four places', 'same', 'No stop check recorded today, so the game stays as planned');
+    add('move', 'Keep the routine: GO and STOP at all four places', 'same', `Executive function ${sm.stop_percent}% Yes`, stopTrail('50% or more stopping on the signal: the routine stays.'));
+  } else add('move', 'Let’s Explore Puerto Rico: GO and STOP at all four places', 'same', 'No executive function check recorded today, so the game stays as planned');
   const stopNo = students.filter(s => (s.stop || []).filter(v => v === 'N').length > (s.stop || []).filter(v => v === 'Y').length);
   if (stopNo.length) { add('move', `Model STOP with ${names(stopNo)} next to the leader`, 'chg', `${stopNo.length} had more No than Yes`,
-    { saw: `${names(stopNo, 8)}: more STOPs missed than made on the stop check`, means: REG, rule: 'A child who misses more STOPs than they make stands next to the adult who models STOP.' });
-    stopNo.forEach(s => { const st = (s.stop || []).filter(Boolean); kid(s, 'Stands next to the leader for STOP', `Stop check: stopped ${st.filter(v => v === 'Y').length} of ${st.length}`); }); }
+    { saw: `${names(stopNo, 8)}: more STOPs missed than made on the executive function check`, means: REG, rule: 'A child who misses more STOPs than they make stands next to the adult who models STOP.' });
+    stopNo.forEach(s => { const st = (s.stop || []).filter(Boolean); kid(s, 'Stands next to the leader for STOP', `Executive function: stopped ${st.filter(v => v === 'Y').length} of ${st.length}`); }); }
   if (helperK.length) add('move', `Show each place’s action first, then GO · partner for ${names(helperK)}`, 'chg', `${helperK.length} needed support to go and do the action`,
     { saw: `${names(helperK, 8)} marked ◐ or ○ on “Did they go to the place and do its action?”`, means: alignText('ol1'), rule: 'A child who needed support with the two steps (go, then do) gets the action modelled first and a partner to copy.' });
   helperK.forEach(s => kid(s, 'Partner to copy at the game; action modelled first', 'Box 4: needed support to go and do the action'));
@@ -181,21 +181,21 @@ export function generatePlan(inp: PlanInput): Plan {
   const pre = flagged('preteach_words');
   if (pre.length && missed.length) {
     const wi = C.words.findIndex(w => w.en === missed[0][0]); if (wi >= 0) P.board.word = wi;
-    P.boardWhy.word = `Starts on ${missed[0][0].toUpperCase()}: missed by ${missed[0][1]} on primary screen item 3`;
-    const trail: Trail = { saw: `Primary screen item 3 (show the Power Word card): missed ${missed.map(([w, n]) => `${w.toUpperCase()} by ${n}`).join(', ')}`,
+    P.boardWhy.word = `Starts on ${missed[0][0].toUpperCase()}: missed by ${missed[0][1]} on initial screen item 3`;
+    const trail: Trail = { saw: `Initial screen item 3 (show the Power Word card): missed ${missed.map(([w, n]) => `${w.toUpperCase()} by ${n}`).join(', ')}`,
       means: alignText('ol3'), rule: 'Words a child missed are pre-taught before the reader uses them; the wall starts on the word most children missed.' };
     add('wall', `Pre-teach before the reader: ${missed.map(([w, n]) => `${w.toUpperCase()} (${n})`).join(' · ')}`, 'chg', `${of(pre.length, sm.screened)} screened had a Power Word to pre-teach`, trail);
     add('wall', `Start the wall on ${missed[0][0].toUpperCase()}, then the rest as a quick review`, 'new', `${missed[0][0]} missed by ${missed[0][1]}`, trail);
     pre.forEach(s => { const m = missedWords(s); if (m.length) kid(s, 'Pre-teach ' + m.join(', '), `Item 3: showed ${5 - m.length} of 5 Power Words`); });
   } else add('wall', 'Five Power Words, one card at a time · say it, show it', 'same',
-    sm.screened ? `No Power Word to pre-teach for the ${sm.screened} screened` : keepWhy('wall', 'No primary screen yet, so the wall stays as planned'), keepTrail('wall', 'ol3', 'Power Words'));
+    sm.screened ? `No Power Word to pre-teach for the ${sm.screened} screened` : keepWhy('wall', 'No initial screen yet, so the wall stays as planned'), keepTrail('wall', 'ol3', 'Power Words'));
 
   /* 6 · Letters */
   const snd = flagged('sound_game'), letK = students.filter(s => notOk(s, 'pep'));
   if (snd.length) { P.board.letter = Math.max(0, C.letters.findIndex(l => l.L === 'H'));
     P.boardWhy.letter = `Starts on H: ${snd.length} did not make the /h/ sound`;
     add('pep', 'Quick /h/ sound game first: HELP or SEE? (2 minutes)', 'chg', `${of(snd.length, sm.screened)} did not produce the target sound`,
-      { saw: `Primary screen item 6 (target sound /h/): ${names(snd, 8)} did not produce it`, means: alignText('pa3'),
+      { saw: `Initial screen item 6 (target sound /h/): ${names(snd, 8)} did not produce it`, means: alignText('pa3'),
         rule: 'If any child misses the target sound, tomorrow opens Letters with a 2-minute sound game on it.' });
     snd.forEach(s => kid(s, '/h/ sound game', 'Item 6: did not make the /h/ sound yet')); }
   else add('pep', 'H · D · S · G with the word for each', 'same', sm.screened ? `Everyone screened made the /h/ sound` : keepWhy('pep', 'The letters follow the Power Words'), keepTrail('pep', 'ak3', 'Letters'));
@@ -205,22 +205,22 @@ export function generatePlan(inp: PlanInput): Plan {
 
   /* 7 · Read together */
   const L = sm.class_level;
-  P.boardWhy.level = L ? `Level ${L}: the class level on today’s primary screen` : 'Set from tomorrow’s primary screen';
-  if (L) add('read', `Reader Level ${L} for the whole class`, 'same', `Primary screen class level ${L} (L1 ${sm.level_counts[1]} · L2 ${sm.level_counts[2]} · L3 ${sm.level_counts[3]})`,
-    { saw: `Primary screen (9 points): ${sm.screened} screened · Level 1: ${sm.level_counts[1]} · Level 2: ${sm.level_counts[2]} · Level 3: ${sm.level_counts[3]}`,
-      means: 'The reader level matches what most of the class can read with the group', rule: 'The whole-class reader is the class level from the primary screen; children above or below get their own line.' });
-  else add('read', 'Reader level from tomorrow’s primary screen', 'same', 'No primary screen yet');
+  P.boardWhy.level = L ? `Level ${L}: the class level on today’s initial screen` : 'Set from tomorrow’s initial screen';
+  if (L) add('read', `Reader Level ${L} for the whole class`, 'same', `Initial screen class level ${L} (L1 ${sm.level_counts[1]} · L2 ${sm.level_counts[2]} · L3 ${sm.level_counts[3]})`,
+    { saw: `Initial screen (9 points): ${sm.screened} screened · Level 1: ${sm.level_counts[1]} · Level 2: ${sm.level_counts[2]} · Level 3: ${sm.level_counts[3]}`,
+      means: 'The reader level matches what most of the class can read with the group', rule: 'The whole-class reader is the class level from the initial screen; children above or below get their own line.' });
+  else add('read', 'Reader level from tomorrow’s initial screen', 'same', 'No initial screen yet');
   const model = flagged('needs_model');
   if (model.length) { add('read', `Partner echo, then fade support: ${names(model)}`, 'chg', `${model.length} understand but need a model`,
-    { saw: `Primary screen: ${names(model, 8)} scored only with a prompt or a model`, means: alignText('ol2'), rule: 'A child who understands but needs a model reads with a partner first, then on their own.' });
-    model.forEach(s => kid(s, 'Partner echo, then fade', 'Primary screen: got it with a model')); }
+    { saw: `Initial screen: ${names(model, 8)} scored only with a prompt or a model`, means: alignText('ol2'), rule: 'A child who understands but needs a model reads with a partner first, then on their own.' });
+    model.forEach(s => kid(s, 'Partner echo, then fade', 'Initial screen: got it with a model')); }
   const l1 = students.filter(s => res(s)?.start_level === 1), l3 = students.filter(s => res(s)?.start_level === 3);
   if (L && l1.length && L > 1) { add('read', `Re-read the Level 1 pages with an adult: ${names(l1)}`, 'new', `${l1.length} at Level 1`,
-    { saw: `Primary screen: ${names(l1, 8)} at Level 1, the class at Level ${L}`, means: 'The class reader is a step above them', rule: 'Children below the class level re-read their own level with an adult.' });
-    l1.forEach(s => kid(s, 'Level 1 pages with an adult', `Primary screen: Level 1 (class Level ${L})`)); }
+    { saw: `Initial screen: ${names(l1, 8)} at Level 1, the class at Level ${L}`, means: 'The class reader is a step above them', rule: 'Children below the class level re-read their own level with an adult.' });
+    l1.forEach(s => kid(s, 'Level 1 pages with an adult', `Initial screen: Level 1 (class Level ${L})`)); }
   if (L && l3.length && L < 3) { add('read', `${names(l3)} read the Level 3 story aloud to the group`, 'new', `${l3.length} at Level 3 · they lead`,
-    { saw: `Primary screen: ${names(l3, 8)} at Level 3, the class at Level ${L}`, means: 'They’re ready for more than the class reader', rule: 'Children above the class level read the harder story and lead.' });
-    l3.forEach(s => kid(s, 'Reads the Level 3 story to the group', `Primary screen: Level 3 (class Level ${L})`)); }
+    { saw: `Initial screen: ${names(l3, 8)} at Level 3, the class at Level ${L}`, means: 'They’re ready for more than the class reader', rule: 'Children above the class level read the harder story and lead.' });
+    l3.forEach(s => kid(s, 'Reads the Level 3 story to the group', `Initial screen: Level 3 (class Level ${L})`)); }
 
   /* 8 · Comprehension */
   add('comp', `Story retell with the 3 cards, then the Level ${L || 2} follow-up (${L === 1 ? 'who found the phone' : L === 3 ? 'explain how a detail shows who found it' : 'who and where'})`, 'same',
@@ -231,7 +231,7 @@ export function generatePlan(inp: PlanInput): Plan {
     ordK.forEach(s => kid(s, 'Called first for sequencing, First · Next cards', 'Box 8: needed support ordering the pictures')); }
   const reOpen = students.filter(s => res(s)?.rescreen_needed && !res(s)?.rescreen_done);
   if (reOpen.length) { add('comp', `Recheck still open: ${names(reOpen)} · finish at centers`, 'new', `${reOpen.length} of the bottom three not rechecked yet`,
-    { saw: `${names(reOpen, 8)} in the bottom three on the primary screen, recheck not finished`, means: 'The same screen given again shows whether today’s result holds before we decide what they need', rule: 'Open rechecks are finished the next day, at centers.' });
+    { saw: `${names(reOpen, 8)} in the bottom three on the initial screen, recheck not finished`, means: 'The same screen given again shows whether today’s result holds before we decide what they need', rule: 'Open rechecks are finished the next day, at centers.' });
     reOpen.forEach(s => kid(s, 'Recheck: the same screen again (items 3–7)', 'In the bottom three today, recheck not finished yet')); }
 
   // Big 5 focus: the lowest domain in today's evidence gets a 5-minute small group in the box that teaches it
@@ -252,7 +252,7 @@ export function generatePlan(inp: PlanInput): Plan {
   const top = missed[0]?.[0], w = C.words.find(x => x.en === top);
   P.family = w ? `At home: find “${w.en} / ${w.es}” in a picture book and act it out together.` : 'At home: name the helpers you see on the way home: teacher, cashier, firefighter, park ranger.';
   P.familyWhy = w ? `${w.en.toUpperCase()} was the Power Word missed most (${missed[0][1]} children)` : 'No Power Word was missed, so the note practises the unit’s theme';
-  P.basis = `${sm.screened} screened · ${here.length} here · stop check ${sm.stop_percent === null ? '–' : sm.stop_percent + '%'}`;
+  P.basis = `${sm.screened} screened · ${here.length} here · executive function check ${sm.stop_percent === null ? '–' : sm.stop_percent + '%'}`;
   P.stats.points = students.reduce((a, s) => a + dataPoints(s), 0);
   P.stats.decisions = Object.values(P.boxes).flat().filter(l => l.kind !== 'same').length;
   P.stats.individual = students.filter(s => P.kid[s.id].some(l => !l.why.startsWith('From their profile'))).length;

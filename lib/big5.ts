@@ -61,13 +61,17 @@ export const BOX_OBS: Record<string, { label: string; question: string; b5: stri
   read:  { label: 'Answers who or what about the reader', question: 'Did they answer who or what about the reader?', b5: 'cp3', short: 'Reader' },
   comp:  { label: 'Puts the story pictures in order', question: 'Did they put the story pictures in order?', b5: 'cp4', short: 'Order' },
 };
-/** Primary screen (9-point screen) items → Big 5 indicators. Keys are the stored fields:
+/** Initial screen (9-point screen) items → Big 5 indicators. Keys are the stored fields:
  * a1 = item 3 receptive vocabulary (0–5), a2 = item 4 expressive (0–1), a3 = item 5 two-step direction (0–1),
  * a4 = item 6 target sound (0–1), a5 = item 7 anchor sentence (0–1), bonus = item 8 (not scored). */
 export const QC_B5: Record<string, string> = { a1: 'ol3', a2: 'ol2', a3: 'ol1', a4: 'pa3', a5: 'ol2', bonus: 'ol2' };
 export const QC_ITEM: Record<string, number> = { a1: 3, a2: 4, a3: 5, a4: 6, a5: 7, bonus: 8 };
+/** Comprehension check items (Dec 1 Assessment Center) → Big 5 indicators. */
+export const COMP_B5: Record<string, string> = { C0: 'cp3', C1: 'cp3', C2: 'cp4', C3: 'cp4', C4: 'ol4' };
+export const COMP_LABEL: Record<string, string> = { C0: 'identifies a story character', C1: 'identifies the lost object', C2: 'recalls a story event',
+  C3: 'sequences story pictures', C4: 'communicates how someone helped' };
 export const OBS_TO_B5: Record<string, B5Status> = { ok: 'obs', sup: 'emg', no: 'not' };
-/** One primary-screen score → Big 5 status. Item 3: all 5 words observed, 3–4 emerging. Items 4–7: 1 point is
+/** One initial-screen score → Big 5 status. Item 3: all 5 words observed, 3–4 emerging. Items 4–7: 1 point is
  * observed, or emerging when the screener recorded that it needed a prompt or a model. */
 export function scoreToB5(k: string, v: number, support?: unknown): B5Status {
   if (k === 'a1' || k === 'r1') return v >= 5 ? 'obs' : v >= 3 ? 'emg' : 'not';
@@ -93,24 +97,20 @@ export function todayEvidence(s: LiveStudent): Record<string, Evidence> {
   for (const [box, v] of Object.entries(s.obs || {})) { const m = BOX_OBS[box]; if (m?.b5 && OBS_TO_B5[v]) add(m.b5, OBS_TO_B5[v], `Box · ${m.short}`); }
   const x = s as Record<string, unknown>;
   for (const [k, ind] of Object.entries(QC_B5)) {
-    if (k === 'bonus') { const b = BONUS_B5[String(x.bonus)]; if (b) add(ind, b, 'Primary screen · item 8 bonus'); continue; }
+    if (k === 'bonus') { const b = BONUS_B5[String(x.bonus)]; if (b) add(ind, b, 'Initial screen · item 8 bonus'); continue; }
     const rk = 'r' + k.slice(1), re = x[rk], useRe = given(re) && x[rk + '_status'] !== 'not_administered';
     const v = useRe ? re : x[k];
     if (given(v) && x[(useRe ? rk : k) + '_status'] !== 'not_administered')
-      add(ind, scoreToB5(k, v, x[(useRe ? rk : k) + '_support']), `Primary screen · item ${QC_ITEM[k]}${useRe ? ' (recheck)' : ''}`);
+      add(ind, scoreToB5(k, v, x[(useRe ? rk : k) + '_support']), `Initial screen · item ${QC_ITEM[k]}${useRe ? ' (recheck)' : ''}`);
   }
-  // Board 8 recording sheet (class packet p. 9): retell order → cp4, who/where → cp3. First individual attempt;
-  // Y + I observed, Y with an extra cue or a modeled answer emerging, N not yet. The English print word check stays out
-  // of the Big 5 (reported on its own, against a matching baseline only).
-  const b8 = x.b8 as { items?: Record<string, { res?: string | null; sup?: string | null }> } | undefined;
-  if (b8?.items) {
-    const st = (m?: { res?: string | null; sup?: string | null }): B5Status | null => !m?.res || m.res === 'NR' ? null : m.res === 'N' ? 'not' : (m.sup || 'I') === 'I' ? 'obs' : 'emg';
-    const ev = ['first', 'next', 'last'].map(k => b8.items![k]);
-    if (ev.every(m => m?.res)) {
-      const y = ev.filter(m => m!.res === 'Y'), yi = y.filter(m => (m!.sup || 'I') === 'I');
-      add('cp4', yi.length === 3 ? 'obs' : y.length === 3 ? 'emg' : 'not', 'Comprehension check · story order');
-    }
-    for (const k of ['who', 'where']) { const v = st(b8.items[k]); if (v) add('cp3', v, `Comprehension check · ${k} found the phone`); }
+  // Comprehension check (box 8, Dec 1 Assessment Center): 1 correct on their own → observed, 1 with a prompt, model or
+  // assistance → emerging, 0 → not yet, NS → not scored (never a 0). Item → Big 5 (to confirm with Kristen & Cari):
+  // character and lost object → cp3 (who or what), story event and sequencing → cp4 (retell / order), how someone helped → ol4.
+  const b8 = x.b8 as { items?: Record<string, { score?: string; support?: string }> } | undefined;
+  if (b8?.items) for (const [k, ind] of Object.entries(COMP_B5)) {
+    const m = b8.items[k]; if (!m || (m.score !== '1' && m.score !== '0')) continue;
+    const st: B5Status = m.score === '0' ? 'not' : !m.support || m.support === 'Independent' || m.support === 'Not applicable' ? 'obs' : 'emg';
+    add(ind, st, `Comprehension check · ${COMP_LABEL[k]}`);
   }
   // the teacher's own checklist mark (child record → Big 5) always wins over automatic evidence
   for (const [ind, st] of Object.entries(s.b5 || {})) if (INDICATOR[ind] && st) out[ind] = { ind, status: st, source: 'Teacher observation' };
@@ -143,7 +143,7 @@ export function domainScore(child: Child | null, ev: Record<string, Evidence>, d
 }
 export function composite(child: Child | null, ev: Record<string, Evidence>) { return avg(BIG5.map(d => domainScore(child, ev, d.id))); }
 
-/** Today's independence: share of box observations marked ✓ and primary screen items with full marks. */
+/** Today's independence: share of box observations marked ✓ and initial screen items with full marks. */
 export function todayIndependence(s: LiveStudent): number | null {
   let ok = 0, n = 0;
   for (const v of Object.values(s.obs || {})) { n++; if (v === 'ok') ok++; }

@@ -1,5 +1,5 @@
 'use client';
-/* Child record: profile & communication, supports, today live (boxes + primary screen + stop check), Big 5 checklist
+/* Child record: profile & communication, supports, today live (boxes + initial screen + executive function check), Big 5 checklist
  * with where each mark came from, progress Sep → Dec, last four lessons, and tomorrow's focus. */
 import Link from 'next/link';
 import { Suspense, useMemo } from 'react';
@@ -63,14 +63,14 @@ function Record({ s, focus }: { s: Student; focus: KidLine[] }) {
           return <div key={b.id} className="bx" style={{ ['--bc' as string]: `var(--${b.color})`, background: v === 'ok' ? 'var(--teal-soft)' : v === 'sup' ? 'var(--gold-soft)' : v === 'no' ? 'var(--no-soft)' : '#fff' }}>
             <i>{b.n}</i><b>{b.title}</b><span className="tiny muted">{v ? OBS_L[v] : 'Not recorded'}</span></div>; })}</div>
         <div className="row" style={{ gap: 8 }}>
-          <span className="small"><b>Primary screen:</b></span>
+          <span className="small"><b>Initial screen:</b></span>
           {r.complete ? <>{r.start_total !== null ? <span className="pill">{r.start_total}/9</span> : <span className="pill">Item {r.unscored.join(', ')} not scored</span>}
             {r.needs_teacher_level ? <span className="pill re">Teacher sets level</span> : <LevelPill L={r.start_level} />}
             {r.start_total === null ? null : r.target_met ? <span className="pill ok">Target met</span> : <span className="pill no">Target not yet</span>}
             {r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">Recheck done</span> : <span className="pill re">Recheck at the end</span>) : null}</>
             : <span className="pill wait">{r.scored ? `In progress · ${r.scored} of 9 scored` : 'Not screened'}</span>}
           <Link href={`/assess/primary/?id=${s.id}`} className="small">Open the screen →</Link>
-          {st.length ? <span className="small" style={{ marginLeft: 'auto' }}><b>Stop check:</b> Yes on {st.filter(v => v === 'Y').length} of {st.length}</span> : null}
+          {st.length ? <span className="small" style={{ marginLeft: 'auto' }}><b>Executive function:</b> Yes on {st.filter(v => v === 'Y').length} of {st.length}</span> : null}
         </div>
         {r.flags.length ? <div className="reco">{r.flags.map(f => <div key={f}>{flagText(f)}</div>)}</div> : null}
         {s.engagement_note || s.game_note ? <p className="small muted">{[s.engagement_note, s.game_note].filter(Boolean).map(n => `“${n}”`).join(' · ')}</p> : null}

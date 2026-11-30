@@ -10,7 +10,7 @@ import { Ico, Logo, toast, Toaster } from './ui';
  * Observer (a visitor such as the Secretary) is view-only: the Live view, Tomorrow and Big 5, no buttons that record. */
 export const ROLES: { id: Me['role']; label: string; home: string; d: string }[] = [
   { id: 'lead', label: 'Lesson lead', home: '/lesson/', d: 'Controls the board: attendance, date, Brain Break, the game, words, letters, reader, sequencing' },
-  { id: 'screener', label: 'Assess', home: '/assess/', d: 'Sees everything; records by part, primary screen, stop check, recheck and the comprehension check. Can’t control the board' },
+  { id: 'screener', label: 'Assess', home: '/assess/', d: 'Sees everything; records by part, initial screen, executive function check, recheck and the comprehension check. Can’t control the board' },
   { id: 'observer', label: 'Observer', home: '/observer/', d: 'View only: the live view of the lesson, tomorrow’s plan and the Big 5. Records nothing' },
 ];
 export const roleLabel = (role?: string | null) => (role === 'lead' ? 'Lesson lead' : role === 'observer' ? 'Observer' : 'Assess');

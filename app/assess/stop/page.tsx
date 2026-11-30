@@ -1,79 +1,85 @@
 'use client';
-/* Stop check (classroom teacher): the pilot portal's Stop check tab, same fields and rules. */
-import { useEffect, useRef, useState } from 'react';
+/* Executive function (Nov 30: was "Stop check"): every child × every STOP in “Let’s Explore Puerto Rico”, laid out like
+ * By part. 5 STOPs by default (more are added as the lead calls them, or with + Add a STOP). The column in focus (the
+ * latest STOP, or the one tapped) has buttons; the other columns are dropdowns.
+ * ✓ = stopped within about 3 seconds, in their own way · ✗ = kept going, or stopped only after a second cue or a touch ·
+ * blank = away or not seen (a blank is never a ✗). Separate from literacy; outside the Big 5.
+ * Same data as before (students.stop, Y / N per STOP), so the class summary, plan and CSV are unchanged. */
+import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import Shell from '@/components/Shell';
 import AssessNav from '@/components/AssessNav';
-import { C, setField, St, students, useRuntime, type Mark } from '@/lib/runtime';
-import { Avatar } from '@/components/ui';
+import { C, setField, St, students, summary, useRuntime, type Mark, type Student } from '@/lib/runtime';
 
 const HELP: [string, string][] = [['help_asked', 'Asked for help'], ['help_offered', 'Offered help'], ['support', 'Used support']];
+const DEFAULT_STOPS = 5;
 
-export default function Page() { const rt = useRuntime(); return <Shell tab="assess">{rt.ready ? <Stop /> : null}</Shell>; }
+export default function Page() { const rt = useRuntime(); return <Shell tab="assess">{rt.ready ? <Ef /> : null}</Shell>; }
 
-function Stop() {
-  const rt = useRuntime(), d = St().get(), list = students(), w = d.stop.watched, turn = d.stop.turn, turns = d.stop.turns, stops = d.activity.stops;
-  const watched = list.filter(s => w.includes(s.id));
-  // The number of stops follows the game (one per STOP the lesson lead calls); the teacher can add or remove stops.
-  const [manual, setManual] = useState(false);
-  const anyMarks = list.some(s => (s.stop || []).some(Boolean));
-  const started = stops.length > 0 || anyMarks || manual;
-  const removeLast = () => {
-    const marked = list.some(s => (s.stop || [])[turns - 1]);
-    if (marked && !confirm(`Remove stop ${turns}? Its Yes/No marks are cleared.`)) return;
-    St().update(x => { x.stop.turns = Math.max(1, x.stop.turns - 1); x.stop.turn = Math.min(x.stop.turn, x.stop.turns);
-      x.students.forEach(s => { if ((s.stop || []).length > x.stop.turns) s.stop = (s.stop || []).slice(0, x.stop.turns); }); });
-  };
-  // Follow the lesson lead: what is on the board right now, and jump to each new STOP as it is called.
-  const c = C(), bs = rt.board, conn = rt.connected, onGame = conn && bs && c.boxes[(bs.cur || 1) - 1]?.id === 'move';
-  const live = !!(onGame && bs?.signal === 'stop'), latest = stops.length;
-  const seenStops = useRef(latest);
-  useEffect(() => { // a new STOP was called: show it, even if this iPad was looking at an earlier stop
-    if (latest > seenStops.current && d.stop.turn !== latest) St().update(x => { x.stop.turn = Math.min(latest, x.stop.turns); });
-    seenStops.current = latest;
+function mark(s: Student, i: number, v: Mark) {
+  setField(s.id, x => { const st = (x.stop || []).slice(); while (st.length <= i) st.push(null); st[i] = v; while (st.length && !st[st.length - 1]) st.pop(); x.stop = st; });
+}
+
+function Ef() {
+  const rt = useRuntime(), d = St().get(), list = students(), sm = summary(), c = C(), stops = d.activity.stops;
+  const N = Math.max(d.stop.turns || 0, DEFAULT_STOPS, stops.length), focus = Math.min(Math.max(d.stop.turn || 1, 1), N);
+  const latest = stops.length, seen = useRef(latest);
+  useEffect(() => { // a new STOP was called: focus its column
+    if (latest > seen.current && d.stop.turn !== latest) St().update(x => { x.stop.turn = latest; });
+    seen.current = latest;
   }, [latest, d.stop.turn]);
-  const place = bs?.place != null ? c.places[bs.place] : null;
-  const status = !conn ? { cls: '', t: 'Board not open', s: 'Stops still appear here when the lesson lead presses STOP on the Lesson screen.' }
-    : !onGame ? { cls: '', t: `The board is on part ${bs?.cur} · ${c.boxes[(bs?.cur || 1) - 1]?.title}`, s: 'The game is part 4. Pick the children to watch now; each STOP will open here.' }
-    : bs?.phase === 'intro' ? { cls: 'go', t: 'Game starting: showing the four places', s: 'Get ready to watch your children.' }
-    : bs?.spinning ? { cls: 'go', t: 'Spinning the wheel…', s: 'GO comes next.' }
-    : live ? { cls: 'stop', t: `STOP${place ? ' at ' + place.landmark : ''}: mark stop ${latest} now`, s: 'Did each child freeze within about 3 seconds, in their own way?' }
-    : bs?.signal === 'go' ? { cls: 'go', t: `GO${place ? ': going to ' + place.landmark : ''}`, s: 'Everyone is moving. Watch your children; STOP comes next.' }
+  const bs = rt.board, conn = rt.connected, onGame = conn && bs && c.boxes[(bs.cur || 1) - 1]?.id === 'move';
+  const live = !!(onGame && bs?.signal === 'stop'), place = bs?.place != null ? c.places[bs.place] : null;
+  const status = !conn ? { cls: '', t: 'Board not open', s: 'Each STOP the lesson lead calls still opens its column here.' }
+    : !onGame ? { cls: '', t: `The board is on part ${bs?.cur} · ${c.boxes[(bs?.cur || 1) - 1]?.title}`, s: 'The game is part 4. Each STOP will open its column here.' }
+    : live ? { cls: 'stop', t: `STOP ${latest}${place ? ' at ' + place.landmark : ''}: mark it now`, s: 'Did each child freeze within about 3 seconds, in their own way?' }
+    : bs?.signal === 'go' ? { cls: 'go', t: `GO${place ? ': going to ' + place.landmark : ''}`, s: 'Everyone is moving. STOP comes next.' }
     : { cls: 'go', t: 'Game on', s: 'Waiting for GO.' };
-  let yes = 0, no = 0, moreYes = 0, seen = 0;
-  watched.forEach(s => { let y = 0, n = 0; (s.stop || []).forEach(v => { if (v === 'Y') y++; if (v === 'N') n++; }); yes += y; no += n; if (y + n) { seen++; if (y > n) moreYes++; } });
-  const pct = window.WeHelpScoring.stopPercent(yes, no);
-  const at = stops.find(x => x.n === turn), atP = at && C().places.find((p: { id: string }) => p.id === at.place);
-  const mark = (id: string, val: Mark) => setField(id, x => { const st = (x.stop || []).slice(); while (st.length < turn) st.push(null); st[turn - 1] = st[turn - 1] === val ? null : val; x.stop = st; });
+  const here = list.filter(s => s.present !== false), atFocus = here.filter(s => (s.stop || [])[focus - 1]).length;
+  const setFocus = (n: number) => St().update(x => { x.stop.turn = n; x.stop.turns = Math.max(x.stop.turns || 0, n, DEFAULT_STOPS); });
+  const placeOf = (n: number) => { const at = stops.find(x => x.n === n); return at ? c.places.find((p: { id: string }) => p.id === at.place)?.landmark : null; };
   return (
     <div className="stack">
       <AssessNav current="stop" />
-      <div className="spread"><p className="muted small">During “Let’s Explore Puerto Rico” · executive function (outside the Big 5). The same marks can be made on the Lesson screen right after each STOP.</p>
-        <span className="pill">{yes + no ? `Yes on ${yes} of ${yes + no} marks · ${pct}%` : 'Nothing marked yet'}</span></div>
-      <p className="note">Each time the leader says “Stop!”: did the child freeze within about 3 seconds, in their own way? <b>Yes</b> = stopped. <b>No</b> = kept going, or stopped only after a second cue or a touch. Leave it blank if they were away or you could not see. A blank is not a No.</p>
+      <div className={'qcard' + (live ? ' live' : '')} style={{ ['--bc' as string]: 'var(--c8)' }}>
+        <div className="qtop"><span className="n">{focus}</span>
+          <span className="grow"><small>Executive function · STOP {focus}{placeOf(focus) ? ` · ${placeOf(focus)}` : ''}{latest ? ` · ${latest} called in the game` : ''}</small>
+            <b>Did each child stop on the cue?</b></span>
+          <span className="pill blue">{atFocus} of {here.length} marked</span>
+          {latest && focus !== latest ? <button type="button" className="btn red" onClick={() => setFocus(latest)}>Back to the latest STOP ({latest})</button> : null}</div>
+        <div className="legend"><span><b>✓</b>Stopped within ~3 s, in their own way</span><span><b>✗</b>Kept going, or needed a second cue or a touch</span>
+          <span className="muted">Blank = away or not seen, never ✗. Never stop necessary mobility or involuntary movement; never physically stop a child for scoring.</span></div>
+      </div>
       <div className={'flowbar ' + status.cls} role="status" aria-live="polite"><b>{status.t}</b><span>{status.s}</span></div>
-      <details className="card pad" open={!watched.length}><summary><b>Children to watch</b> <span className="muted small">({watched.length} chosen · 4–5 is enough)</span></summary>
-        <div className="chips" style={{ marginTop: 10 }}>{list.map(s => <button key={s.id} type="button" className={'chip' + (w.includes(s.id) ? ' on' : '')}
-          onClick={() => St().update(x => { const i = x.stop.watched.indexOf(s.id); if (i >= 0) x.stop.watched.splice(i, 1); else x.stop.watched.push(s.id); })}>{s.name}{s.present === false ? ' · not here' : ''}</button>)}</div></details>
-      {watched.length && !started ? <div className="card pad stack sm"><b>No stops yet.</b><p className="small muted">Each time the lesson lead presses STOP in the game, a stop is added here (and on the Lesson screen), so you mark as many stops as the class plays.</p>
-        <div className="row"><button type="button" className="btn" onClick={() => { St().update(x => { x.stop.turns = 1; x.stop.turn = 1; }); setManual(true); }}>Mark without the game: start stop 1</button></div></div> : null}
-      {watched.length && started ? <>
-        <div className="turnbar"><button type="button" className="btn" onClick={() => St().update(x => { x.stop.turn = Math.max(1, x.stop.turn - 1); })}>←</button>
-          <span className="t">Stop {turn} of {turns}{atP ? ' · ' + atP.landmark : ''}</span>
-          <button type="button" className="btn" onClick={() => St().update(x => { x.stop.turn = Math.min(x.stop.turns, x.stop.turn + 1); })}>Next stop →</button>
-          <button type="button" className="btn ghost" onClick={() => St().update(x => { x.stop.turns = Math.min(20, x.stop.turns + 1); x.stop.turn = x.stop.turns; })}>+ Add a stop</button>
-          {turns > 1 ? <button type="button" className="btn ghost" onClick={removeLast}>Remove stop {turns}</button> : null}</div>
-        {latest && turn !== latest ? <button type="button" className="btn warn" onClick={() => St().update(x => { x.stop.turn = Math.min(latest, x.stop.turns); })}>Back to the latest stop ({latest})</button> : null}
-        <div className="stopgrid">{watched.map(s => { const st = s.stop || [], v = st[turn - 1];
-          return <div key={s.id} className={'srow' + (live && turn === latest && !v ? ' due' : '')}>
-            <span className="row" style={{ gap: 8 }}><Avatar name={s.name} /><span className="nm">{s.name}</span></span>
-            <div className="hist">{Array.from({ length: turns }, (_, i) => <span key={i} className={(st[i] || '') + (i === turn - 1 ? ' cur' : '')}>{st[i] || i + 1}</span>)}</div>
-            <div className="yn"><button type="button" className={'btn y' + (v === 'Y' ? ' on' : '')} onClick={() => mark(s.id, 'Y')}>Yes · stopped</button><button type="button" className={'btn n' + (v === 'N' ? ' on' : '')} onClick={() => mark(s.id, 'N')}>No · kept going</button></div>
-            <div className="snote"><div className="chips">{HELP.map(([k, l]) => <button key={k} type="button" className={'chip' + (s[k] ? ' on' : '')} onClick={() => setField(s.id, x => { if (x[k]) delete x[k]; else x[k] = St().now(); })}>{l}</button>)}
-              <button type="button" className={'chip' + (s.game_engaged === true ? ' on' : '')} onClick={() => setField(s.id, x => { if (x.game_engaged === true) delete x.game_engaged; else x.game_engaged = true; })}>Engaged</button></div>
-              <input type="text" defaultValue={s.game_note || ''} placeholder="Note (children never see this)" onChange={e => { const val = e.target.value; setField(s.id, x => { x.game_note = val; }); }} /></div>
-          </div>; })}</div>
-        <div className="card pad"><b>Class summary</b> · Children with more Yes than No: <b>{moreYes} of {seen}</b> watched
-          {seen ? <p className="small" style={{ marginTop: 6 }}>{moreYes * 2 >= seen ? 'Mostly Yes: keep the routine and move on.' : 'Mostly No: play the stop-and-go part again tomorrow before adding a new skill.'} One session shows today’s response, not lasting gains.</p> : null}</div>
-      </> : null}
+      <div className="card pad" style={{ overflowX: 'auto' }}>
+        <table className="parts ef">
+          <thead><tr><th className="nmh">Child</th>
+            {Array.from({ length: N }, (_, i) => i + 1).map(n => <th key={n} className={n === focus ? 'focus' : n <= latest ? 'done' : ''}>
+              <button type="button" className="phead" aria-pressed={n === focus} onClick={() => setFocus(n)}>
+                <span className="n" style={{ background: n <= latest ? 'var(--c8)' : 'var(--ink-3)' }}>{n}</span><span className="t">STOP {n}</span>
+                {n === latest && live ? <span className="nowtag">Now</span> : null}</button></th>)}
+            <th><button type="button" className="btn ghost sm" onClick={() => St().update(x => { x.stop.turns = Math.min(20, N + 1); x.stop.turn = N + 1; })}>+ Add a STOP</button></th></tr></thead>
+          <tbody>{list.map(s => { const st = s.stop || [], away = s.present === false, y = st.filter(v => v === 'Y').length, m = st.filter(Boolean).length;
+            return <tr key={s.id}><td className="nm"><Link href={`/child/?id=${s.id}`}>{s.name}</Link>{away ? <small>not here</small> : null}</td>
+              {Array.from({ length: N }, (_, i) => { const v = st[i] || null;
+                return <td key={i} className={'cell' + (i + 1 === focus ? ' fcol' : '')}>{i + 1 === focus
+                  ? <div className="tri two" role="group" aria-label={`${s.name}, STOP ${i + 1}`}>
+                      <button type="button" className={'ok' + (v === 'Y' ? ' on' : '')} aria-pressed={v === 'Y'} title="Stopped" disabled={away} onClick={() => mark(s, i, v === 'Y' ? null : 'Y')}>✓</button>
+                      <button type="button" className={'no' + (v === 'N' ? ' on' : '')} aria-pressed={v === 'N'} title="Did not stop" disabled={away} onClick={() => mark(s, i, v === 'N' ? null : 'N')}>✗</button></div>
+                  : <label className={'psel ' + (v === 'Y' ? 'ok' : v === 'N' ? 'no' : '') + (away ? ' away' : '')}>
+                      <span aria-hidden="true">{v === 'Y' ? '✓' : v === 'N' ? '✗' : '—'}</span><i aria-hidden="true">▾</i>
+                      <select value={v || ''} disabled={away} aria-label={`${s.name}, STOP ${i + 1}`} onChange={e => mark(s, i, (e.target.value || null) as Mark)}>
+                        <option value="">— Not marked</option><option value="Y">✓ Stopped</option><option value="N">✗ Did not stop</option></select></label>}</td>; })}
+              <td className="tot">{m ? `${y}/${m}` : ''}</td></tr>; })}</tbody>
+        </table>
+      </div>
+      <div className="card pad"><b>Class summary</b> · {sm.stop_yes + sm.stop_no ? <>Stopped on cue on <b>{sm.stop_yes} of {sm.stop_yes + sm.stop_no}</b> marks ({sm.stop_percent}%).{' '}
+        {(sm.stop_percent ?? 0) >= 50 ? 'Mostly stopped: keep the routine and move on.' : 'Mostly not yet: play the stop-and-go part again tomorrow before adding a new skill.'} One session shows today’s response, not lasting gains.</> : 'Nothing marked yet.'}</div>
+      <details className="card pad"><summary><b>Notes for each child</b> <span className="muted small">(help asked or offered, supports, engagement)</span></summary>
+        <div className="stack sm" style={{ marginTop: 10 }}>{list.filter(s => s.present !== false).map(s => <div key={s.id} className="row" style={{ gap: 8 }}>
+          <b style={{ minWidth: 110 }}>{s.name}</b>
+          <div className="chips">{HELP.map(([k, l]) => <button key={k} type="button" className={'chip' + (s[k] ? ' on' : '')} onClick={() => setField(s.id, x => { if (x[k]) delete x[k]; else x[k] = St().now(); })}>{l}</button>)}
+            <button type="button" className={'chip' + (s.game_engaged === true ? ' on' : '')} onClick={() => setField(s.id, x => { if (x.game_engaged === true) delete x.game_engaged; else x.game_engaged = true; })}>Engaged</button></div>
+          <input type="text" className="grow" defaultValue={s.game_note || ''} placeholder="Note (children never see this)" onChange={e => { const val = e.target.value; setField(s.id, x => { x.game_note = val; }); }} /></div>)}</div></details>
     </div>);
 }

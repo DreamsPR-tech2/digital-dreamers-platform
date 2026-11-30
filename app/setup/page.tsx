@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Shell, { isObserver } from '@/components/Shell';
 import { St, students, useRuntime } from '@/lib/runtime';
 import { toast } from '@/components/ui';
+import { setSetting, useSettings } from '@/lib/settings';
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="setup">{rt.ready ? <Setup /> : null}</Shell>; }
 
@@ -48,10 +49,20 @@ function TeamSetup() {
       <div className="card pad stack sm"><h3>Roster</h3><p className="small muted">One child per line: number, then first name. Scores stay with a child as long as the number and name don’t change. Children whose names match a platform profile show their history; anyone else starts fresh from today.</p>
         <textarea rows={10} value={roster} onChange={e => setRoster(e.target.value)} />
         <div className="row"><button type="button" className="btn pri" onClick={save}>Save roster</button></div></div>
+      <AssessSettings />
       <Connection />
       <div className="card pad stack sm"><h3>Scores</h3><p className="small muted">{St().mode === 'synced' ? 'Clearing scores affects every device. The reader level log is kept.' : 'Everything is saved in this browser only.'}</p>
         <div className="row">
           <button type="button" className="btn" onClick={() => { if (confirm('Clear every score, observation, note and stop-check mark? The roster stays. This can’t be undone.')) { St().reset(true); toast('Scores cleared'); } }}>Clear all scores (keep roster)</button>
           <button type="button" className="btn ghost" onClick={() => { if (confirm('Replace the roster and all scores with the 8 fictional demo children?')) { St().reset(false); setRoster(students().map(s => `${s.no}, ${s.name}`).join('\n')); toast('Demo roster loaded'); } }}>Load demo roster</button></div></div>
+    </div>);
+}
+
+function AssessSettings() {
+  const set = useSettings();
+  return (
+    <div className="card pad stack sm"><h3>Assess</h3>
+      <label className="switchrow"><input type="checkbox" checked={set.byPart} onChange={e => { setSetting('byPart', e.target.checked); toast(e.target.checked ? 'By part is on' : 'By part is off'); }} />
+        <span><b>By part</b><br /><span className="small muted">A tab in Assess to record every child for every part of the lesson (✓ ◐ ○). Off for Dec 1. This iPad only.</span></span></label>
     </div>);
 }

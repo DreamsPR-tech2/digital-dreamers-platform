@@ -194,15 +194,17 @@ test('recheck: the same screen again, recorded on its own (rq rows → r-fields)
   assert.equal(S.classSummary([rec]).students[0].re_total, null);   // NR is not scored: no recheck total
 });
 
-// ---- Board 8 recording sheet ----
-test('Board 8: event positions, independent positions, print words, class-panel mark', () => {
-  const b8 = { level: 2, items: { first: { res: 'Y', sup: 'I' }, next: { res: 'Y', sup: 'P' }, last: { res: 'Y', sup: 'I' }, who: { res: 'Y', sup: 'I' } },
-    words: { stop: { res: 'Y', sup: 'I' }, help: { res: 'Y', sup: 'I' }, go: { res: 'N' }, do: { res: 'Y', sup: 'M' }, see: { res: 'NR' } }, baseline: 1 };
+// ---- Comprehension check (Dec 1 Assessment Center, tool 4) ----
+test('Comprehension check: 1 / 0 / NS, NS never counted as 0, class-panel mark from the sequencing item', () => {
+  const b8 = { level: 2, sequence: 'Three pictures', items: { C0: { score: '1', support: 'Independent', mode: 'Pointing' }, C1: { score: '1', support: 'Verbal prompt' },
+    C2: { score: '0' }, C3: { score: '1', support: 'Modeling' }, C4: { score: 'NS', note: 'absent for retell' } } };
   const c = S.comprehension({ b8 });
-  assert.equal(c.positions, 3); assert.equal(c.positions_indep, 2); assert.equal(c.obs, 'sup');
-  assert.equal(c.words_tested, 5); assert.equal(c.words_indep, 2); assert.equal(c.word_change, 1);
-  assert.equal(S.comprehension({ b8: { items: { first: { res: 'Y' }, next: { res: 'Y' }, last: { res: 'Y' } } } }).obs, 'ok');
-  assert.equal(S.comprehension({ b8: { items: { first: { res: 'N' }, next: { res: 'Y' } } } }).obs, null);   // not all three tested
+  assert.equal(c.scored, 4); assert.equal(c.correct, 3); assert.equal(c.independent, 1); assert.equal(c.not_scored, 1);
+  assert.equal(c.complete, true); assert.equal(c.level, 2); assert.equal(c.sequence, 'Three pictures');
+  assert.equal(c.obs, 'sup');                                    // sequencing correct with a model
+  assert.equal(S.comprehension({ b8: { items: { C3: { score: '1' } } } }).obs, 'ok');
+  assert.equal(S.comprehension({ b8: { items: { C3: { score: 'NS' } } } }).obs, null);   // not scored is not a 0
+  assert.equal(S.comprehension({ b8: { items: { C0: { score: '1' } } } }).complete, false);
   assert.equal(S.comprehension({}).recorded, false);
 });
 
@@ -226,7 +228,7 @@ const STOP_CASES = [
   [0, 0, null, false],
 ];
 for (const [yes, no, pct, flag] of STOP_CASES) {
-  test(`stop check ${yes} yes / ${no} no`, () => {
+  test(`executive function check ${yes} yes / ${no} no`, () => {
     assert.equal(S.stopPercent(yes, no), pct);
     assert.deepEqual(S.stopFlags(S.stopPercent(yes, no)), flag ? ['repeat_stop_go'] : []);
   });
@@ -240,7 +242,7 @@ const roster = [
   { student_no: 2, a1: 0, a1_status: 'attempted', a1_words: [], a2: 0, a2_status: 'attempted', a3: 0, a3_status: 'attempted', a4: 0, a4_status: 'attempted', a5: 0, a5_status: 'attempted',
     zero_notes: { a1: 'distracted', a4: 'did not want to take part' }, stop_yes: 1, stop_no: 2, engagement_note: 'tired, said "later"' },
   { student_no: 3, a1: 5, a2: 1, a3: 1, a4: 1, a5: 1, a5_anchor: 2, a5_mode: 'AAC', a5_support: 'model', bonus: 'Completed',
-    b8: { level: 3, items: { first: { res: 'Y', sup: 'I' }, next: { res: 'Y', sup: 'I' }, last: { res: 'N' }, who: { res: 'Y', sup: 'I' } } } },
+    b8: { level: 3, sequence: 'Two pictures', items: { C0: { score: '1' }, C1: { score: '1' }, C2: { score: '0' }, C3: { score: 'NS' } } } },
   { student_no: 4, a1: 2, a2: 0 },   // screen not finished
   { ...NA, student_no: 5 },
 ];
@@ -291,12 +293,13 @@ test('CSV: column order, no names, statuses, blanks for not scored, recheck and 
   assert.equal(r2.recheck_selected, 'yes');
   const r3 = row(3);
   assert.equal(r3.item8_bonus, 'Completed');
-  assert.equal(r3.b8_level, '3'); assert.equal(r3.b8_first, 'Y-I'); assert.equal(r3.b8_last, 'N');
-  assert.equal(r3.b8_positions, '2'); assert.equal(r3.b8_positions_indep, '2'); assert.equal(r3.b8_who, 'Y-I');
+  assert.equal(r3.b8_reader_level, '3'); assert.equal(r3.b8_sequence, 'Two pictures'); assert.equal(r3.b8_character, '1');
+  assert.equal(r3.b8_story_event, '0'); assert.equal(r3.b8_sequences_pictures, 'NS'); assert.equal(r3.b8_how_helped, '');
+  assert.equal(r3.b8_correct, '2'); assert.equal(r3.b8_scored, '3');
   const r5 = row(5);
   assert.equal(r5.item5_score, ''); assert.equal(r5.item5_status, 'Not administered');
   assert.equal(r5.total, ''); assert.equal(r5.start_level, ''); assert.equal(r5.teacher_flags, 'set_level');
-  assert.equal(S.csvFileName('2026-12-01'), 'DREAMS_WeHelpQuickCheck_Results_2026-12-01_v03.csv');
+  assert.equal(S.csvFileName('2026-12-01'), 'DREAMS_WeHelpQuickCheck_Results_2026-12-01_v04.csv');
 });
 
 test('old 0–3 scores on a device do not break the class summary', () => {

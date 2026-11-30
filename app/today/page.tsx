@@ -55,7 +55,7 @@ function Today() {
 
       <div className="stats">
         <div className="stat" style={{ ['--tb' as string]: 'var(--red-soft)', ['--tc' as string]: '#B52A36' }}><span className="ic"><Ico n="people" s={24} /></span><div><small>Here today</small><b>{marked ? here : '–'} <em>/ {list.length}</em></b></div></div>
-        <div className="stat"><span className="ic"><Ico n="check" s={24} /></span><div><small>Primary screen</small><b>{sm.screened} <em>/ {list.length}</em></b></div></div>
+        <div className="stat"><span className="ic"><Ico n="check" s={24} /></span><div><small>Initial screen</small><b>{sm.screened} <em>/ {list.length}</em></b></div></div>
         <div className="stat" style={{ ['--tb' as string]: 'var(--plum-soft)', ['--tc' as string]: '#5B389A' }}><span className="ic"><Ico n="board" s={24} /></span><div><small>Board</small><b style={{ fontSize: '1.05em' }}>{rt.connected ? `Box ${cur} · ${c.boxes[cur - 1]?.title}` : 'Not open'}</b></div></div>
         <div className="stat"><div style={{ width: '100%' }}><small>Groups (readiness)</small>
           <div className="row" style={{ gap: 6, marginTop: 4 }}>{(['adv', 'pro', 'beg'] as Group[]).map(g => <span key={g} className={'g-' + g}><GroupPill g={g} /> <b style={{ fontSize: '.95em' }}>{G[g]}</b></span>)}</div></div></div>

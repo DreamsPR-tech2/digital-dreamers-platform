@@ -29,8 +29,8 @@ function build(): Plan {
 const SOURCES: [string, string, string][] = [
   ['Attendance', '“Who is here?” on the Lesson iPad', 'Who needs a catch-up before the new lesson'],
   ['Every part, every child', '✓ on their own · ◐ with support · ○ not yet, tapped on the class panel while each part is on the board', 'Who gets a support (a First · Next strip, picture cards, letter cards) in that part tomorrow'],
-  ['Primary screen', 'The 9-point screen: Power Words shown, two-step direction, the /h/ sound, the anchor sentence', 'The reader level, which words to pre-teach, which sound game to play, who reads up or down a level'],
-  ['Stop check', 'Yes / No for each watched child at every STOP in the game', 'Whether the class repeats stop-and-go, which Brain Break opens the day, who stands next to the leader'],
+  ['Initial screen', 'The 9-point screen: Power Words shown, two-step direction, the /h/ sound, the anchor sentence', 'The reader level, which words to pre-teach, which sound game to play, who reads up or down a level'],
+  ['Executive function', 'Yes / No for each watched child at every STOP in the game', 'Whether the class repeats stop-and-go, which Brain Break opens the day, who stands next to the leader'],
 ];
 
 function Line({ l, edit, onEdit }: { l: PlanLine; edit: boolean; onEdit: (t: string) => void }) {
@@ -52,7 +52,7 @@ function Tomorrow() {
   const anything = list.some(s => s.present !== undefined || Object.keys(s.obs || {}).length) || sm.screened > 0;
   if (!anything) return (
     <div className="card pad stack" style={{ textAlign: 'center', alignItems: 'center' }}>
-      <h2>Tomorrow’s plan</h2><p className="muted">Nothing is recorded for today yet. The plan is built from the lesson: attendance, every part on the class panel, the primary screen and the stop check.</p>
+      <h2>Tomorrow’s plan</h2><p className="muted">Nothing is recorded for today yet. The plan is built from the lesson: attendance, every part on the class panel, the initial screen and the executive function check.</p>
       {viewer ? null : <Link href="/lesson/" className="btn red big"><Ico n="play" s={16} c="#fff" fill /> Start the lesson</Link>}</div>);
 
   const setLine = (box: string, i: number, text: string) => setDraft(p => { const q: Plan = JSON.parse(JSON.stringify(p || P)); q.boxes[box][i].text = text; return q; });
@@ -70,7 +70,7 @@ function Tomorrow() {
   const color = (id: string) => `var(--${c.boxes.find((b: { id: string }) => b.id === id)?.color})`;
   const byId = Object.fromEntries(list.map(s => [s.id, s]));
   const presets: [string, string, string][] = withData
-    ? [['Reader level', B.level ? `Level ${B.level}` : 'From the primary screen', P.boardWhy.level], ['Brain Break', bbName || 'Teacher picks', P.boardWhy.bb],
+    ? [['Reader level', B.level ? `Level ${B.level}` : 'From the initial screen', P.boardWhy.level], ['Brain Break', bbName || 'Teacher picks', P.boardWhy.bb],
       ['Word wall starts on', c.words[B.word]?.en.toUpperCase(), P.boardWhy.word], ['Letters start on', `${c.letters[B.letter]?.L} · ${c.letters[B.letter]?.word}`, P.boardWhy.letter]]
     : [['Reader level', 'Level 2', 'The default, for everyone'], ['Brain Break', 'Any', 'Nothing to choose from'], ['Word wall starts on', 'HELP', 'Always the first word'], ['Letters start on', 'H · help', 'Always the first letter']];
 

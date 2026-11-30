@@ -7,7 +7,7 @@ import type { Obs } from './runtime.tsx';
 
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/* per child: box observations; primary screen (9-point: item 3 words shown, item 4 how many words + support, item 5 steps,
+/* per child: box observations; initial screen (9-point: item 3 words shown, item 4 how many words + support, item 5 steps,
  * item 6 sound, item 7 words of "We help." + support), bonus, mode, engaged; recheck (the same screen again: r-fields); stop marks */
 type QC = { words: string[]; count: number; sup4?: string; steps: [number, boolean]; sup5?: string; sound: boolean; anchor: number; sup7?: string };
 const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
@@ -34,7 +34,7 @@ const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
     qc: { words: ['help', 'stop'], count: 2, steps: [2, true], sound: false, anchor: 2 }, mode: 'Spanish', engaged: true,
     stop: ['Y', 'Y', 'Y', 'Y', 'N'], help: ['help_asked'] },
 };
-/** Writes one sample primary screen in the same fields the Assess screen records (score + status per item). */
+/** Writes one sample initial screen in the same fields the Assess screen records (score + status per item). */
 function writeQC(s: S, q: QC, mode: string) {
   const st = (v: number) => (v > 0 ? 'correct' : 'attempted');
   s.a1_words = q.words.slice(); s.a1_done = true; s.a1 = q.words.length; s.a1_status = st(s.a1);

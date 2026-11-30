@@ -1,6 +1,6 @@
 /* Live demo: a lesson already under way, so a visitor sees real data the moment they open a room.
  * About 25 minutes in: 7 of the 8 fictional children here (Elías away), parts 1–4 recorded, four STOPs in the game,
- * five primary screens done and Luna's halfway. The board is moved to part 5 (Word wall) separately.
+ * five initial screens done and Luna's halfway. The board is moved to part 5 (Word wall) separately.
  * Recorded by fictional team names (Lizbeth leads; Cari screens; Kristen records parts). Pure: runs in tests.
  */
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any

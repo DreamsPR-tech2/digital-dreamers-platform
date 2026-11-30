@@ -171,7 +171,7 @@ function Live() {
           <div className="qb">
             <div className="minis">
               {obsQ ? <span><b>{points}</b> things recorded today</span> : null}
-              <span><b>{sm.screened}/{here.length}</b> primary screens</span>
+              <span><b>{sm.screened}/{here.length}</b> initial screens</span>
               <span><b>{sm.stop_percent === null ? '–' : sm.stop_percent + '%'}</b> stopped on the STOP signal</span>
             </div>
             <div className="assess">
@@ -203,7 +203,7 @@ function Live() {
               {cov.doms.map(dm => <div key={dm.id} className={'cov' + (ind && domainOf(ind).id === dm.id ? ' now' : '')} title={`ELOF ${DOMAIN[dm.id].elof}`}>
                 <span><span className="sw" style={{ background: dm.color }} />{dm.name}</span>
                 <div className="meter"><i style={{ width: `${dm.of ? (dm.kids / dm.of) * 100 : 0}%`, background: dm.color }} /></div><em>{dm.kids}/{dm.of}</em></div>)}
-              <div className={'cov' + (box && !ind ? ' now' : '')}><span><span className="sw" style={{ background: 'var(--plum)' }} />Self-regulation · stop check</span>
+              <div className={'cov' + (box && !ind ? ' now' : '')}><span><span className="sw" style={{ background: 'var(--plum)' }} />Self-regulation · executive function check</span>
                 <div className="meter"><i style={{ width: `${sm.stop_percent ?? 0}%`, background: 'var(--plum)' }} /></div><em>{sm.stop_percent === null ? '–' : sm.stop_percent + '%'}</em></div>
             </div>
             <div className="gchips" aria-label="ELOF goals">{Object.values(ELOF).map(g => { const n = cov.goals[g.code] || 0;

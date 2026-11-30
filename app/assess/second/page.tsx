@@ -40,7 +40,7 @@ function Recheck() {
         The recheck is recorded next to the first screen; the first screen does not change.</p>
       <div className="row"><span className="pill">{sm.recheck_complete} with complete results</span><span className="pill re">Recheck {chosen.length}</span>
         <span className="pill ok">{sm.rechecked} done</span></div>
-      {notYet ? <p className="small muted">{notYet} child{notYet === 1 ? ' has' : 'ren have'} no saved primary screen yet, so the bottom {N} can still change. <Link href="/assess/primary/">Go to Primary screen →</Link></p> : null}
+      {notYet ? <p className="small muted">{notYet} child{notYet === 1 ? ' has' : 'ren have'} no saved initial screen yet, so the bottom {N} can still change. <Link href="/assess/primary/">Go to Initial screen →</Link></p> : null}
       <h3>Recheck at the end ({chosen.length})</h3>
       {chosen.length ? <div className="stack sm">{chosen.map(x => row(x, true))}</div> : <p className="small muted">Nobody yet: the bottom {N} appear here once screens are saved.</p>}
       {others.length ? <><h3>Rest of the class, by rank</h3><div className="stack sm">{others.map(x => row(x, false))}</div></> : null}

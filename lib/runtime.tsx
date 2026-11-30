@@ -2,7 +2,7 @@
 /* Bridge between React and the We Help! runtime that the pilot already runs in class.
  *
  * public/runtime/*.js are the pilot's own files (store.js: local / Supabase sync with offline queue + board link;
- * scoring.js: the 9-point primary screen rules; screen-items.js: item wording). They load as plain scripts before React
+ * scoring.js: the 9-point initial screen rules; screen-items.js: item wording). They load as plain scripts before React
  * starts (see app/layout.tsx), so the platform reads and writes exactly the same data the pilot portal does.
  * This file only adds types and a provider that re-renders the app when the data or the board changes.
  */
@@ -74,19 +74,14 @@ export type RowMark = 'C' | 'I' | 'NR' | null;
 export type RecheckFinal = 'CI' | 'CS' | 'I' | 'NR';
 export type RowState = 'Independent' | 'Supported' | 'Incorrect' | 'No response' | 'Missing';
 export interface RecheckTask { id: string; item: number; word?: string; label: string; initial: RowState }
-export interface CompMark { res?: 'Y' | 'N' | 'NR' | null; sup?: 'I' | 'P' | 'M' | null }
+/** One comprehension check item (Dec 1 Assessment Center): 1 correct · 0 incorrect · NS not scored; mode and support recorded, not scored. */
+export interface CompMark { score?: '1' | '0' | 'NS' | ''; mode?: string; support?: string; note?: string }
 export interface Board8 {
-  level?: number | null; mode?: string | null; language?: string | null; supports?: string; format?: string | null; detail?: string;
-  next_step?: string; observer?: string; items?: Record<string, CompMark>; words?: Record<string, CompMark>;
-  baseline?: number | null; baseline_date?: string; no_baseline?: boolean; at?: string;
-  /* the follow-up activity for the level: picks and answers the class gave (shared on the board) */
+  level?: number | null; sequence?: string | null; items?: Record<string, CompMark>; observer?: string; at?: string;
 }
 export interface Comprehension {
-  recorded: boolean; level: number | null; mode: string | null; language: string | null; format: string | null; next_step: string | null;
-  items: Record<string, CompMark>; words: Record<string, CompMark>;
-  events_tested: number; positions: number | null; positions_indep: number | null; who: string | null; where: string | null;
-  words_tested: number; words_correct: number; words_indep: number; baseline: number | null; no_baseline: boolean; word_change: number | null;
-  obs: Obs | null;
+  recorded: boolean; level: number | null; sequence: string | null; items: Record<string, CompMark>;
+  marked: number; complete: boolean; scored: number; correct: number; independent: number; not_scored: number; obs: Obs | null;
 }
 export interface RowScore { score: number | null; status: ItemStatus | null; done: boolean; scored: number; independent: number; state: RowState | null; text: string }
 export interface StudentResult {
@@ -128,7 +123,8 @@ export interface ScoringApi {
   toCSV(recs: Record<string, unknown>[], date: string): string; csvFileName(date: string): string; level(t: number | null): number | null; stopPercent(yes: number, no: number): number | null;
   BONUS_LABEL: Record<string, string>; MARKS: Record<string, string>; COLLECTED: string[]; ROWS: Record<number, number>;
   RECHECK_N: number;
-  COMP_ITEMS: { id: string; label: string; card?: string; event?: boolean }[]; PRINT_WORDS: string[]; COMP_RES: Record<string, string>; COMP_SUP: Record<string, string>;
+  COMP_ITEMS: { id: string; label: string }[]; COMP_MODES: string[]; COMP_SUPPORTS: string[]; COMP_SEQUENCE: string[]; COMP_LEVELS: Record<number, string>;
+  compMark(x: CompMark | undefined): Obs | null;
   comprehension(rec: Record<string, unknown>): Comprehension;
   rowsOf(rec: Record<string, unknown>, n: number, re?: boolean): { marks: RowMark[]; sups: boolean[]; stored: boolean };
   rowState(m: RowMark, sup: boolean): RowState; scoreRows(n: number, rows: { marks: RowMark[]; sups: boolean[] }, saved: boolean): RowScore;
@@ -208,7 +204,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
 }
 export const useRuntime = () => useContext(Ctx);
 
-/** Primary screen (toolkit Quick Check) flag wording for the platform. scoring.js stays exactly as the pilot ships it; it calls the five
+/** Initial screen (toolkit Quick Check) flag wording for the platform. scoring.js stays exactly as the pilot ships it; it calls the five
  * lesson words "Big 5 words", which the platform calls Power Words so they never get confused with the Big 5 domains. */
 export const flagText = (f: string) => (window.WeHelpScoring.FLAGS[f] || f).replace(/Big 5 words/g, 'Power Words');
 export const teacherFlagText = (f: string) => window.WeHelpScoring.TEACHER_FLAGS[f] || f;

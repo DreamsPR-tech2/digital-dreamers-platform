@@ -34,7 +34,7 @@ test('8 fictional children, none from the earlier rosters', () => {
   assert.equal(childByName('joaquin')?.id, 'joaquin'); // accents don't matter for matching
 });
 
-test('Primary screen and box observations become Big 5 evidence', () => {
+test('Initial screen and box observations become Big 5 evidence', () => {
   const ev = todayEvidence({ a1: 5, a3: 0, a4: 1, a4_support: 'model', obs: { pep: 'sup', comp: 'ok', ready: 'ok' } } as any);
   assert.equal(ev.ol3.status, 'obs');   // item 3, all five words
   assert.equal(ev.ol1.status, 'not');   // item 5, two-step direction

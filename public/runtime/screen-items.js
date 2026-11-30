@@ -1,4 +1,4 @@
-/* Quick Check items 3–8 (the 9-point primary screen; scoring rules are in scoring.js).
+/* Quick Check items 3–8 (the 9-point initial screen; scoring rules are in scoring.js).
  * Show/say wording comes from Toolkit v2.0. Items 4–8 wording is still marked draft for Kristen & Cari to confirm:
  * edit the text here and the screener picks it up. `mat` = which picture cards the student card mat shows.
  * `input` = what the screener records:

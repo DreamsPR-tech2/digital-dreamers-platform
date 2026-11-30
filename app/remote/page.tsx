@@ -123,7 +123,7 @@ function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
       St().update(x => { x.activity.draws.push({ place: c.places[p].id, at: St().now(), by: meName(), how: 'spin' }); }); send('spin', p); };
     const signal = (sig: string) => {
       if (sig === 'stop' && bs.place != null && bs.signal !== 'stop') St().update(x => { const n = x.activity.stops.length + 1;
-        x.activity.stops.push({ n, place: c.places[bs.place!].id, at: St().now(), by: meName() }); x.stop.turns = n === 1 ? 1 : Math.max(x.stop.turns, n); x.stop.turn = n; });
+        x.activity.stops.push({ n, place: c.places[bs.place!].id, at: St().now(), by: meName() }); x.stop.turns = Math.max(x.stop.turns, n, 5); x.stop.turn = n; });
       send('signal', sig); };
     return <>
       <h2>{c.game.title}</h2>

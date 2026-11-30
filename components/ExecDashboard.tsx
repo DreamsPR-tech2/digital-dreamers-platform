@@ -69,11 +69,11 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
   const assessedN = here.filter(assessed).length;
   const goals = goalEvidence(list);
   const elofCodes = Object.keys(ELOF), goalsHit = elofCodes.filter(k => goals[k]).length;
-  const cps = checkpoints({ students: list, results: sm.students, compDone: list.map(s => comp(s as never).events_tested === 3), boxes: c.boxes, cur,
-    stopsCalled: d.activity?.stops?.length || 0, stopWatched: d.stop?.watched?.length || 0 });
+  const cps = checkpoints({ students: list, results: sm.students, compDone: list.map(s => comp(s as never).complete), boxes: c.boxes, cur,
+    stopsCalled: d.activity?.stops?.length || 0, stopWatched: 0 });   // every child here is marked (Nov 30)
   const screening = cps[0].state === 'active' || cps[0].state === 'partial';
   const std = standardsNow(box?.id ?? null, { screening: screening && cps[0].n < cps[0].of, goals });
-  // parts 1–4: the primary screen (the precheck) runs 1:1 alongside, shown as its own block beside the part's goal
+  // parts 1–4: the initial screen (the precheck) runs 1:1 alongside, shown as its own block beside the part's goal
   const showPre = cur >= 1 && cur <= 4, pre = precheck({ students: list as never, results: sm.students });
   const screenCodes = std.cards.filter(x => x.role === 'screen').map(x => x.code);
   const stdCards = showPre ? std.cards.filter(x => x.role !== 'screen') : std.cards;
@@ -154,7 +154,7 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
         </div>
         {showPre ? <div className="xd-pre" aria-live="polite" aria-label="Concurrent precheck">
           <Flash on={pulse.cps.includes('screen')} id={pulse.id} delay={STEP.check} />
-          <span className="xd-sc-k">Concurrent precheck · primary screen, 1:1</span>
+          <span className="xd-sc-k">Concurrent precheck · initial screen, 1:1</span>
           <div className="xd-pre-row">
             <div className="xd-pre-fig"><b><Num v={pre.done} /><small>/{pre.of}</small></b><span>children prechecked</span></div>
             <div className="xd-pre-lv">{([1, 2, 3] as const).map(L => <span key={L} className={'lv' + L}><em>L{L}</em>{pre.levels[L]}</span>)}

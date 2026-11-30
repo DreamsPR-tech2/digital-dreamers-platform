@@ -63,7 +63,7 @@ function DateSteps({ bs }: { bs: Partial<BoardState> }) {
     </div>);
 }
 
-/* Right after STOP: mark which of the watched children stopped (same data as the Stop check tab). */
+/* Right after STOP: mark which of the watched children stopped (same data as the Executive function tab). */
 function WhoStopped({ bs }: { bs: Partial<BoardState> }) {
   const d = St().get(), list = students(), stops = d.activity.stops, n = stops.length;
   const watched = list.filter(s => d.stop.watched.includes(s.id));
@@ -79,7 +79,7 @@ function WhoStopped({ bs }: { bs: Partial<BoardState> }) {
         : <div className="stack sm">{watched.map(s => { const v = (s.stop || [])[n - 1];
             return <div key={s.id} className="row" style={{ flexWrap: 'nowrap' }}><Avatar name={s.name} /><b className="grow" style={{ color: 'var(--navy)' }}>{s.name}</b>
               <span className="yn"><button type="button" className={'btn y' + (v === 'Y' ? ' on' : '')} onClick={() => mark(s.id, 'Y')}>Yes · stopped</button><button type="button" className={'btn n' + (v === 'N' ? ' on' : '')} onClick={() => mark(s.id, 'N')}>No · kept going</button></span></div>; })}
-            <p className="tiny muted">A blank is not a No: leave it if you could not see. These marks are the same ones on the Stop check tab.</p></div>}
+            <p className="tiny muted">A blank is not a No: leave it if you could not see. These marks are the same ones on the Executive function tab.</p></div>}
       {watched.length ? <details><summary className="small">Change who you are watching ({watched.length})</summary><div style={{ marginTop: 8 }}>{picker}</div></details> : null}
     </div>);
 }
@@ -139,7 +139,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
     const showPlace = (i: number) => { St().update(x => { x.activity.draws.push({ place: c.places[i].id, at: St().now(), by: meName(), how: 'card' }); }); send('setPlace', i); };
     const signal = (sig: string) => {
       if (sig === 'stop' && bs.place != null && bs.signal !== 'stop') St().update(x => { const n = x.activity.stops.length + 1;
-        x.activity.stops.push({ n, place: c.places[bs.place!].id, at: St().now(), by: meName() }); x.stop.turns = n === 1 ? 1 : Math.max(x.stop.turns, n); x.stop.turn = n; });
+        x.activity.stops.push({ n, place: c.places[bs.place!].id, at: St().now(), by: meName() }); x.stop.turns = Math.max(x.stop.turns, n, 5); x.stop.turn = n; });
       send('signal', sig);
     };
     const say = pl ? (act.draws.length > 1 ? pl.goEn.replace(/^Go/, 'Next, go') : pl.goEn.replace(/^Go/, 'First, go')) : '';
@@ -153,7 +153,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       <div className="row">
         <button type="button" className="btn cue go" disabled={!pl} onClick={() => signal('go')}>GO</button>
         <button type="button" className="btn cue st" disabled={!pl} onClick={() => signal('stop')}>STOP</button></div>
-      <p className="small muted">GO: everyone moves. STOP: everyone freezes. GO again to keep playing. Each STOP adds a stop to the stop check.</p>
+      <p className="small muted">GO: everyone moves. STOP: everyone freezes. GO again to keep playing. Each STOP adds a stop to the executive function check.</p>
       <WhoStopped bs={bs} />
       <details><summary className="small">Show a place without spinning (a student drew a paper card)</summary>
         <div className="chips" style={{ marginTop: 8 }}>{c.places.map((p: { landmark: string }, i: number) => <button key={i} type="button" className={'chip' + (bs.place === i ? ' on' : '')} onClick={() => showPlace(i)}>{p.landmark}</button>)}</div></details>
@@ -183,8 +183,8 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
     };
     return <>
       <h3>Reader level</h3>
-      <p className="small">{rec ? <>The primary screen recommends <b>Level {rec}</b> ({sm.screened} screened · {[1, 2, 3].map(L => `L${L}: ${sm.level_counts[L as 1]}`).join(', ')}).</> : 'No screens saved yet.'} Board shows: <b>{curL ? 'Level ' + curL : 'no level'}</b>.</p>
-      <div className="levelpick">{rec ? <button type="button" className="btn pri" onClick={() => choose(rec, 'quick check')}>Use Level {rec} from the primary screen</button> : null}
+      <p className="small">{rec ? <>The initial screen recommends <b>Level {rec}</b> ({sm.screened} screened · {[1, 2, 3].map(L => `L${L}: ${sm.level_counts[L as 1]}`).join(', ')}).</> : 'No screens saved yet.'} Board shows: <b>{curL ? 'Level ' + curL : 'no level'}</b>.</p>
+      <div className="levelpick">{rec ? <button type="button" className="btn pri" onClick={() => choose(rec, 'quick check')}>Use Level {rec} from the initial screen</button> : null}
         {[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (curL === L ? ' on' : '') + (rec === L ? ' rec' : '')} onClick={() => choose(L, 'override')}>Level {L}</button>)}</div>
       <div className="row"><button type="button" className="btn" onClick={() => send('turn', -1)}>← Page</button><button type="button" className="btn" onClick={() => send('turn', 1)}>Page →</button></div>
     </>;

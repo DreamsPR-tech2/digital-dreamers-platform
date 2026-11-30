@@ -9,7 +9,7 @@ import { Avatar } from '@/components/ui';
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="big5">{rt.ready ? <Big5 /> : null}</Shell>; }
 
-const QC_LABEL: Record<string, string> = { a1: 'Primary screen item 3 · point to the 5 words', a2: 'Primary screen item 4 · name 3 of the 5 words', a3: 'Primary screen item 5 · 2-step direction', a4: 'Primary screen item 6 · target sound', a5: 'Primary screen item 7 · “We help.”', bonus: 'Primary screen item 8 (bonus) · “I see a ___”' };
+const QC_LABEL: Record<string, string> = { a1: 'Initial screen item 3 · point to the 5 words', a2: 'Initial screen item 4 · name 3 of the 5 words', a3: 'Initial screen item 5 · 2-step direction', a4: 'Initial screen item 6 · target sound', a5: 'Initial screen item 7 · “We help.”', bonus: 'Initial screen item 8 (bonus) · “I see a ___”' };
 
 function Big5() {
   const router = useRouter(), list = students(), c = C();
@@ -42,7 +42,7 @@ function Big5() {
         </div>)}
         <div className="card pad stack sm">
           <h3>How We Help! feeds the Big 5</h3>
-          <p className="tiny muted">Recorded live during the lesson; no separate assessment needed. The best evidence per indicator counts. Stop check and Brain Break are executive function / regulation, kept outside the Big 5.</p>
+          <p className="tiny muted">Recorded live during the lesson; no separate assessment needed. The best evidence per indicator counts. Executive function and Brain Break are executive function / regulation, kept outside the Big 5.</p>
           <div className="tablewrap"><table className="res"><tbody>{feeds.map(f => <tr key={f.what}><td className="small">{f.what}</td>
             <td className="small"><span className="sw" style={{ background: BIG5.find(b => b.id === f.ind.slice(0, 2))!.color }} /> {INDICATOR[f.ind].text}</td></tr>)}</tbody></table></div>
           <Link href="/lesson/" className="small">Go to the live lesson →</Link>

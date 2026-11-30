@@ -22,8 +22,8 @@ The board is at `/board/board.html` (add `?date=2026-12-01` to rehearse).
 |---|---|---|
 | Today | everyone | Unit timeline (Unit 1 → Unit 2 Nov 10 → today → tomorrow), live tiles, who to watch, the lesson box by box |
 | Lesson | lesson lead | Drives the classroom board + **class panel**: every child, every box, recorded live (✓ ◐ ○) |
-| Assess | assistant (screener) · classroom teacher | One tab, five parts: **By part** (default; every child × every board part: ✓ ◐ ○ for the part on the board now, a dropdown for finished parts; same data as the Lesson class panel) · **Primary screen** (the Dec 1 Pilot Screen, 9-point scoring, laid out as `LVBD_Dec1_Pilot_Screen_9pt.html`: one row per response, Correct / Incorrect / NR + Supported, mode and support type per item, item 8 bonus never added, scoring summary, teacher-set level with reason) · **Stop check** · **Recheck** (targeted recheck: lowest third of complete results, rounded up) · **Board 8** (the class packet's teacher recording sheet: retell order, who/where, English print words) |
-| Results | tech / everyone | Totals, levels, stop check, Big 5 evidence by domain, game log, reader-level log, CSV (no names) |
+| Assess | assistant (screener) · classroom teacher | One tab, five parts: **By part** (default; every child × every board part: ✓ ◐ ○ for the part on the board now, a dropdown for finished parts; same data as the Lesson class panel) · **Initial screen** (the Dec 1 Pilot Screen, 9-point scoring, laid out as `LVBD_Dec1_Pilot_Screen_9pt.html`: one row per response, Correct / Incorrect / NR + Supported, mode and support type per item, item 8 bonus never added, scoring summary, teacher-set level with reason) · **Executive function** · **Recheck** (targeted recheck: lowest third of complete results, rounded up) · **Board 8** (the class packet's teacher recording sheet: retell order, who/where, English print words) |
+| Results | tech / everyone | Totals, levels, executive function check, Big 5 evidence by domain, game log, reader-level log, CSV (no names) |
 | Tomorrow | lesson lead | Plan for the next school day, box by box. Every line has a short **Why** and, on each change, **How the data got us here** (recorded → Big 5 / ELOF → rule). **Plan without data / with today’s data** toggle; “How this plan is built”; groups; per-child lines with reasons; family note; **Set up the board for tomorrow** |
 | Live view | visitor (observer) · anyone | For the Secretary’s own computer: the lead iPad’s board part now, what that part teaches and the ELOF goal it meets, each child’s evidence, a live feed of every tap by iPad, Big 5 and ELOF coverage so far, and tomorrow’s plan as it builds |
 | Class · Child | everyone | Profiles, supports, readiness group, Big 5 Sep → Dec, last four lessons, checklist with where each mark came from |
@@ -79,7 +79,7 @@ The platform's copies also use their own browser-storage keys (`dreams-platform:
   `public/board/img/comp/`: the packet's own story cards at full size, helpers and places from the reader's 1032 px photos.
 
 ### Lesson-day changes from the pilot portal (platform only)
-- **Primary screen (Nov 30): the Dec 1 Pilot Screen tool.** One mark per response row (`q3`–`q7`: C / I / NR / blank, plus
+- **Initial screen (Nov 30): the Dec 1 Pilot Screen tool.** One mark per response row (`q3`–`q7`: C / I / NR / blank, plus
   `q3_sup`… Supported ticks); `scoring.applyRows()` writes the same stored fields as before (`a1`–`a5`, `_status`, `a1_words`,
   `a2_count`), so the database, Big 5, results and plan read them unchanged. Rules that changed from the pilot:
   **NR is not scored** (never 0); any core item not fully scored → no automatic level, the teacher sets it (reason saved);
@@ -98,8 +98,8 @@ The platform's copies also use their own browser-storage keys (`dreams-platform:
   bold) instead of tappable parts. On the whole board the controls are ← Back · Open box full size · Done, next →; with a
   box open, Close box is the only control. The phone remote follows the same rule.
 - Lesson: right after STOP, the lead (or whoever has the Lesson screen) marks which watched children stopped.
-  The marks are the same ones as on the Stop check tab.
-- Stop check: the number of stops follows the game: the first STOP sets it to 1 and each STOP adds one. The
+  The marks are the same ones as on the Executive function tab.
+- Executive function: the number of stops follows the game: the first STOP sets it to 1 and each STOP adds one. The
   teacher can add or remove stops (database range 1–20).
 
 ### Reader and game (Nov 26, from the pilot)
@@ -184,22 +184,22 @@ A public demo for visitors, separate from the Dec 1 site and its data. Same code
 
 - **Naming:** "Big 5" always means Head Start's five domains. The five lesson words (help, do, see, go, stop) are
   **Power Words**. The pilot files call them "Big 5 words"; the platform rewrites that wording when it displays it.
-- **Big 5 evidence** (`lib/big5.ts`): primary screen item 3 → Oral Language (key words; 5 words observed, 3–4 emerging),
+- **Big 5 evidence** (`lib/big5.ts`): initial screen item 3 → Oral Language (key words; 5 words observed, 3–4 emerging),
   4 and 7 → Oral Language (phrases), 5 → two-step direction, 6 → Phonological Awareness (target sound); a 1-point item done
   with a prompt or model counts as emerging; Not administered gives no evidence; bonus Completed → observed, Attempted → emerging; boxes: Today → greeting, Plan → visual schedule,
   Move together → names helpers, Word wall → key words, Letters → letter–sound, Read together → who/what,
-  Comprehension → First · Next · Last. Brain Break and stop check are regulation / executive function, outside the Big 5.
+  Comprehension → First · Next · Last. Brain Break and executive function check are regulation / executive function, outside the Big 5.
   The best evidence per indicator counts (strengths-based); a second screen replaces the start score for that item.
 - **Group standard** (unchanged from the Nov 10 demo): readiness = 70% Big 5 composite + 30% last-four-lesson
   independence. Advanced ≥ 68 · Progressing 45–67 · Beginning < 45.
-- **Tomorrow's plan** (`lib/plan.ts`): built from the primary screen flags, stop check, box observations and attendance.
+- **Tomorrow's plan** (`lib/plan.ts`): built from the initial screen flags, executive function check, box observations and attendance.
   Every line states its reason (`why`); every change also carries a data trail (`trail`: what was recorded, what it
   shows in the Big 5 and the ELOF, the rule). `generic` is the same lesson with no data, for the comparison.
 - **ELOF alignment** (`lib/elof.ts`): each Big 5 indicator maps to the Head Start ELOF preschool goal(s) it gives
   evidence for, with the goal's own wording. Each domain's ELOF list is exactly its indicators' goals (tested).
   Nov 28: corrected two domain lists (Alphabet & Writing was P-LIT 4–6, now P-LIT 3 · P-LIT 6; Comprehension & Print
   was P-LIT 2–3, now P-LIT 2 · P-LIT 4 · P-LIT 5) and Background Knowledge (was P-ATL 1 · P-SE 3 · P-LC 1). Brain
-  Break and the stop check show as ATL self-regulation until the exact goal number is confirmed.
+  Break and the executive function check show as ATL self-regulation until the exact goal number is confirmed.
 - **Live feed** (`lib/feed.ts`): each change in the shared data or on the board becomes one event, with the iPad
   (from the team list: lead → Lead iPad, everyone else → Assess iPad) and its Big 5 / ELOF alignment.
 - Children whose names match no profile (a real roster) get no invented history: only what is recorded live.
@@ -215,7 +215,7 @@ A public demo for visitors, separate from the Dec 1 site and its data. Same code
 ## Open items
 - Spanish teacher UI (the Nov 10 demo had an ES toggle; this build is English for teachers, bilingual on the board).
 - Official DREAMS logo files (PNG/SVG, plus the “¡Atrévete a Soñar!” and long-name lockups). The headers still draw the logo in CSS until they arrive.
-- Indicator wording and the primary screen → Big 5 mapping to confirm with Kristen & Cari.
+- Indicator wording and the initial screen → Big 5 mapping to confirm with Kristen & Cari.
 - Saved plans to sync across iPads (today they stay on the iPad that saved them).
-- Confirm with Kristen & Cari: the indicator → ELOF goal map in `lib/elof.ts`, and the ELOF self-regulation goal number for Brain Break / stop check.
+- Confirm with Kristen & Cari: the indicator → ELOF goal map in `lib/elof.ts`, and the ELOF self-regulation goal number for Brain Break / executive function check.
 - Observer access rules: run `tests/supabase-rls.mjs` against the local stack after `node supabase/dev-users.mjs` (adds a `visitor` observer).

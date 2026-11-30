@@ -1,6 +1,6 @@
 /* Head Start Early Learning Outcomes Framework (ELOF), preschool goals that the We Help! lesson gives evidence for.
  * Goal statements are the ELOF's own wording (headstart.gov, School Readiness → ELOF, preschool).
- * Only goals checked against the official wording are listed. Regulation (Brain Break, stop check) maps to the
+ * Only goals checked against the official wording are listed. Regulation (Brain Break, executive function check) maps to the
  * ELOF Approaches to Learning self-regulation goals; that code is shown as the sub-domain until it is confirmed.
  */
 export interface ElofGoal { code: string; domain: string; text: string }
@@ -18,7 +18,7 @@ export const ELOF: Record<string, ElofGoal> = {
   'P-LIT 5': { code: 'P-LIT 5', domain: 'Literacy', text: 'Child asks and answers questions and makes comments about print materials.' },
   'P-LIT 6': { code: 'P-LIT 6', domain: 'Literacy', text: 'Child writes for a variety of purposes using increasingly sophisticated marks.' },
 };
-/** Regulation: Brain Break and the stop check. Outside the Big 5, inside the ELOF. */
+/** Regulation: Brain Break and the executive function check. Outside the Big 5, inside the ELOF. */
 export const REGULATION = { code: 'ATL · Self-regulation', domain: 'Approaches to Learning', text: 'Emotional, behavioral and cognitive self-regulation: getting the body ready, stopping and starting on a signal.' };
 
 /** Big 5 checklist indicator → the ELOF goal(s) it gives evidence for. */

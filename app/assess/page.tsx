@@ -1,91 +1,79 @@
 'use client';
-/* By part (Assess default): every child × every part of the lesson, recorded as ✓ independent · ◐ with support · ○ not yet.
- * One column is in focus: by default the part on the board now, and its question is shown above the chart.
- * The focused column has the three choices as buttons; other reached parts are dropdowns; parts not reached are blank.
- * Tap a reached column's header to edit that part instead; "Catch up to live" goes back to the board's part.
- * Same data as the class panel on the Lesson screen (students.obs), so the lead and the assistant can both record. */
+/* Assess overview: where each assessment stands right now, then every child × every assessment.
+ * Initial (the 9-point screen, 1:1 during parts 1–4) · Executive function (each STOP in the game) · Recheck (the bottom
+ * three, the same screen at the end) · Comprehension check (box 8). By part is in Setup (off by default). */
 import Link from 'next/link';
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import Shell from '@/components/Shell';
 import AssessNav from '@/components/AssessNav';
-import { C, setField, students, useRuntime, type Obs, type Student } from '@/lib/runtime';
-import { BOX_OBS, domainOf } from '@/lib/big5';
+import { C, comp, result, St, students, summary, useRuntime, type Student } from '@/lib/runtime';
+import { precheck } from '@/lib/exec';
+import { useSettings } from '@/lib/settings';
+import { fmtTime, LevelPill } from '@/components/ui';
 
-export default function Page() { const rt = useRuntime(); return <Shell tab="assess">{rt.ready ? <Parts /> : null}</Shell>; }
+export default function Page() { const rt = useRuntime(); return <Shell tab="assess">{rt.ready ? <Overview /> : null}</Shell>; }
 
-const OPTS: [Obs, string, string][] = [['ok', '✓', 'Independent'], ['sup', '◐', 'With support'], ['no', '○', 'Not yet']];
-const ICON: Record<string, string> = { ok: '✓', sup: '◐', no: '○' };
-const LABEL: Record<string, string> = { ok: 'independent', sup: 'with support', no: 'not yet' };
-type Box = { id: string; n: number; title: string; color: string };
-type Phase = 'focus' | 'done' | 'later';
-
-function set(s: Student, box: string, v: Obs | '') {
-  setField(s.id, x => { const o = { ...(x.obs || {}) }; if (v) o[box] = v; else delete o[box]; x.obs = o; });
-}
-
-function Cell({ s, b, phase }: { s: Student; b: Box; phase: Phase }) {
-  const v = s.obs?.[b.id] || '', away = s.present === false;
-  if (phase === 'later') return <span className="pcell later" aria-label={`${b.title}: not reached yet`} />;
-  if (phase === 'focus') return (
-    <div className="tri" role="group" aria-label={`${s.name}, ${b.title}`}>
-      {OPTS.map(([k, ic, l]) => <button key={k} type="button" className={k + (v === k ? ' on' : '')} aria-pressed={v === k} title={l} disabled={away}
-        onClick={() => set(s, b.id, v === k ? '' : k)}>{ic}</button>)}
-    </div>);
+function Card({ title, href, n, of, unit, children, live }: { title: string; href: string; n: number; of: number; unit: string; children?: ReactNode; live?: boolean }) {
+  const pct = of ? Math.round((n / of) * 100) : 0;
   return (
-    <label className={'psel ' + v + (away ? ' away' : '')} title={v ? LABEL[v] : 'Not recorded'}>
-      <span aria-hidden="true">{ICON[v] || '—'}</span><i aria-hidden="true">▾</i>
-      <select value={v} disabled={away} aria-label={`${s.name}, ${b.title}: ${v ? LABEL[v] : 'not recorded'}`} onChange={e => set(s, b.id, e.target.value as Obs | '')}>
-        <option value="">— Not recorded</option>
-        {OPTS.map(([k, ic, l]) => <option key={k} value={k}>{ic} {l}</option>)}
-      </select>
-    </label>);
+    <Link href={href} className={'card pad ovc' + (live ? ' live' : '') + (of && n >= of ? ' done' : '')}>
+      <div className="spread"><h3>{title}</h3>{live ? <span className="pill blue">Now</span> : of && n >= of ? <span className="pill ok">Complete</span> : null}</div>
+      <div className="ovfig"><b>{n}<small>/{of}</small></b><span>{unit}</span></div>
+      <div className="meter" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
+      <div className="ovbody small">{children}</div>
+    </Link>);
 }
 
-function Parts() {
-  const rt = useRuntime(), list = students(), boxes: Box[] = C().boxes;
-  const live: number | null = rt.connected ? rt.board?.cur ?? null : null;
-  const [picked, setPicked] = useState<number | null>(null);            // null = follow the board
-  const reached = (n: number) => live === null || n <= live;
-  const focus = picked !== null && reached(picked) && picked !== live ? picked : live ?? picked ?? 1;
-  const following = focus === live;
-  const phase = (b: Box): Phase => (b.n === focus ? 'focus' : reached(b.n) ? 'done' : 'later');
-  const fb = boxes[focus - 1], q = BOX_OBS[fb.id], here = list.filter(s => s.present !== false);
-  const rec = here.filter(s => s.obs?.[fb.id]).length;
-  const pick = (n: number) => setPicked(n === live ? null : n);
+function Overview() {
+  const rt = useRuntime(), list = students(), sm = summary(), d = St().get(), set = useSettings(), boxes = C().boxes;
+  const here = list.filter(s => s.present !== false), cur = rt.connected ? rt.board?.cur ?? 0 : 0;
+  const pre = precheck({ students: list as never, results: sm.students as never });
+  const stops = d.activity.stops.length, turn = d.stop.turn;
+  const atStop = here.filter(s => (s.stop || [])[turn - 1]).length;
+  const sel = list.filter((s, i) => sm.students[i].recheck_selected), reDone = sel.filter(s => result(s).re_complete).length;
+  const cc = here.map(comp), ccDone = cc.filter(c => c.complete).length;
+  const obs = here.reduce((a, s) => a + Object.keys(s.obs || {}).length, 0);
   return (
     <div className="stack">
-      <AssessNav current="parts" />
-      <div className={'qcard' + (following ? ' live' : '')} style={{ ['--bc' as string]: `var(--${fb.color})` }}>
-        <div className="qtop">
-          <span className="n">{fb.n}</span>
-          <span className="grow"><small>{following ? 'On the board now' : live ? `Editing part ${fb.n} · the board is on part ${live}` : `Part ${fb.n}`} · {fb.title}</small>
-            <b>{q?.question}</b></span>
-          <span className="pill blue">{rec} of {here.length} recorded</span>
-          {live !== null && !following ? <button type="button" className="btn red" onClick={() => setPicked(null)}>Catch up to live · part {live}</button> : null}
-        </div>
-        <div className="legend"><span><b>✓</b>Independent</span><span><b>◐</b>With support</span><span><b>○</b>Not yet</span>
-          <span className="muted">{q?.b5 ? `Counts toward ${domainOf(q.b5).name}` : 'Regulation (outside the Big 5)'}</span>
-          <span className="muted">{live === null ? 'The board isn’t open: tap any column header to choose the part.' : 'Tap a column header to edit another part.'}</span></div>
+      <AssessNav current="overview" />
+      <div className="ovgrid">
+        <Card title="Initial" href="/assess/primary/" n={pre.done} of={pre.of} unit="children screened (items 3–7)" live={!!pre.now || (cur >= 1 && cur <= 4)}>
+          {pre.now ? <p><b>Now: {pre.now.name}</b> · {pre.now.items} of {pre.now.of} items · {pre.now.by || 'screener'} since {fmtTime(pre.now.since)}</p> : <p className="muted">{pre.done >= pre.of && pre.of ? 'Every child here is screened.' : 'Nobody being screened right now.'}</p>}
+          <p>{([1, 2, 3] as const).map(L => <span key={L} style={{ marginRight: 10 }}><LevelPill L={L} /> {pre.levels[L]}</span>)}{pre.avg !== null ? <span className="muted">average {pre.avg}/9</span> : null}</p>
+        </Card>
+        <Card title="Executive function" href="/assess/stop/" n={atStop} of={here.length} unit={stops ? `children marked at STOP ${turn}` : 'children marked'} live={cur === 4}>
+          <p>{stops ? `${stops} STOP${stops === 1 ? '' : 's'} called in the game · ${d.stop.turns} columns` : `No STOP called yet · ${d.stop.turns} stops ready`}</p>
+          <p>{sm.stop_yes + sm.stop_no ? <>Stopped on cue: <b>{sm.stop_yes} of {sm.stop_yes + sm.stop_no}</b> marks ({sm.stop_percent}%)</> : <span className="muted">Nothing marked yet.</span>}</p>
+        </Card>
+        <Card title="Recheck" href="/assess/second/" n={reDone} of={sel.length} unit="of the bottom three rechecked" live={cur > boxes.length && reDone < sel.length}>
+          {sel.length ? <p>{sel.map(s => { const r = result(s); return <span key={s.id} style={{ marginRight: 12 }}><b>{s.name}</b> {r.start_total}/9{r.re_total !== null ? ` → ${r.re_total}/9` : r.rescreened ? ' · in progress' : ' · to do'}</span>; })}</p>
+            : <p className="muted">The bottom three appear once initial screens are saved.</p>}
+        </Card>
+        <Card title="Comprehension check" href="/assess/board8/" n={ccDone} of={here.length} unit="children complete (5 items)" live={cur === boxes.length}>
+          <p>Correct / scored so far: <b>{cc.reduce((a, c) => a + c.correct, 0)}/{cc.reduce((a, c) => a + c.scored, 0)}</b>
+            {cc.some(c => c.recorded && !c.complete) ? <span className="muted"> · {cc.filter(c => c.recorded && !c.complete).length} in progress</span> : null}</p>
+        </Card>
+        {set.byPart ? <Card title="By part" href="/assess/parts/" n={obs} of={here.length * boxes.length} unit="part marks recorded"><p className="muted">Every child × every part of the lesson.</p></Card> : null}
       </div>
-      <div className="card pad" style={{ overflowX: 'auto' }}>
-        <table className="parts">
-          <colgroup><col className="c-name" />{boxes.map(b => <col key={b.id} className={phase(b) === 'focus' ? 'c-now' : ''} />)}<col className="c-total" /></colgroup>
-          <thead><tr><th className="nmh">Child</th>
-          {boxes.map(b => <th key={b.id} className={phase(b) + (b.n === live ? ' live' : '')} title={BOX_OBS[b.id]?.question}>
-            <button type="button" className="phead" disabled={!reached(b.n)} aria-pressed={b.n === focus} onClick={() => pick(b.n)}>
-              <span className="n" style={{ background: `var(--${b.color})` }}>{b.n}</span><span className="t">{b.title}</span>
-              {b.n === live ? <span className="nowtag">On the board</span> : null}</button></th>)}
-          <th><span className="t">✓ total</span></th></tr></thead>
-          <tbody>{list.map(s => { const vals = Object.values(s.obs || {});
-            return <tr key={s.id}><td className="nm"><Link href={`/child/?id=${s.id}`}>{s.name}</Link>{s.present === false ? <small>not here</small> : null}</td>
-              {boxes.map(b => <td key={b.id} className={'cell' + (b.n === focus ? ' fcol' : '')}><Cell s={s} b={b} phase={phase(b)} /></td>)}
-              <td className="tot">{vals.length ? `${vals.filter(v => v === 'ok').length}/${vals.length}` : ''}</td></tr>; })}</tbody>
-        </table>
-      </div>
-      <div className="card pad stack sm"><h3>The question for each part</h3>
-        <div className="tablewrap"><table className="res"><tbody>{boxes.map(b => { const m = BOX_OBS[b.id];
-          return <tr key={b.id}><td style={{ width: 170 }}><b>{b.n} · {b.title}</b></td><td className="small">{m?.question}</td>
-            <td className="small muted">{m?.b5 ? <><span className="sw" style={{ background: domainOf(m.b5).color }} /> {domainOf(m.b5).name}</> : 'Regulation (outside the Big 5)'}</td></tr>; })}</tbody></table></div>
+
+      <div className="card pad stack sm">
+        <div className="spread"><h3>Each child</h3><span className="small muted">{here.length} here · {list.length - here.length} not here</span></div>
+        <div className="tablewrap"><table className="res ovtab"><thead><tr><th>Child</th><th>Initial</th><th>Executive function</th><th>Recheck</th><th>Comprehension</th></tr></thead>
+          <tbody>{list.map(s => <KidRow key={s.id} s={s} />)}</tbody></table></div>
       </div>
     </div>);
+}
+
+function KidRow({ s }: { s: Student }) {
+  const r = result(s), c = comp(s), st = (s.stop || []).filter(Boolean), away = s.present === false;
+  const open = !!s.started_at && !s.finished_at && !r.complete;
+  return (
+    <tr className={away ? 'away' : ''}>
+      <td><b>#{s.no} {s.name}</b>{away ? <small className="muted"> · not here</small> : null}</td>
+      <td>{r.complete ? <><b>{r.start_total ?? '–'}/9</b> <LevelPill L={r.start_level} /></> : open ? <span className="pill blue">screening · {r.items.filter(i => i.done).length}/5</span>
+        : r.items.some(i => i.done) ? <span className="pill wait">{r.items.filter(i => i.done).length}/5</span> : <span className="muted">–</span>}</td>
+      <td>{st.length ? <>{st.filter(v => v === 'Y').length}/{st.length} stopped</> : <span className="muted">–</span>}</td>
+      <td>{r.recheck_selected ? (r.rescreened ? <span className={'pill ' + (r.re_complete ? 'ok' : 're')}>{r.re_total ?? r.re_partial_total}/9{r.re_change !== null ? ` (${r.re_change >= 0 ? '+' : ''}${r.re_change})` : ''}</span> : <span className="pill re">to do</span>) : <span className="muted">–</span>}</td>
+      <td>{c.recorded ? (c.complete ? <><b>{c.correct}/{c.scored}</b>{c.level ? <small className="muted"> · reader {c.level}</small> : null}</> : <span className="pill wait">{c.marked}/5</span>) : <span className="muted">–</span>}</td>
+    </tr>);
 }
