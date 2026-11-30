@@ -5,7 +5,8 @@
  * · item 8 bonus · scoring summary (total, starting reader level, responses scored; teacher-set level + reason)
  * · targeted recheck (who, this child's ranking, selected, tasks and results with "Report as") · notes.
  * Rows are stored as q3…q7 / q3_sup…; scoring.applyRows() writes the scores and statuses (a1…a5) every other page reads.
- * NR and blank rows are never zero. Any core item not fully scored → no automatic level: the teacher sets it. */
+ * NR and blank rows are never zero. The level is automatic once every item is marked (from the points earned when an item
+ * is not scored); the teacher can change it. */
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
@@ -138,7 +139,7 @@ function OneStudent({ id, re }: { id: string; re: boolean }) {
         <button type="button" className="btn pri big" onClick={save}>{saved ? 'Save changes' : 'Save screen'}</button>
         <button type="button" className="btn big" onClick={() => { if (!saved) save(); nextKid(); }}>Next child →</button>
       </div>
-      {r.unscored.length && saved ? <p className="small muted">Item {r.unscored.join(', ')} not fully scored (no response or not administered): no automatic level.</p> : null}
+      {r.unscored.length && saved ? <p className="small muted">Item {r.unscored.join(', ')} not scored (no response or not administered): the level comes from the {r.partial_total} points earned.</p> : null}
     </div>);
 }
 
@@ -255,14 +256,14 @@ function ScoringSummary({ s }: { s: Student }) {
   const total = r.start_total ?? r.partial_total ?? 0;
   const complete = r.start_total !== null;
   const flag = !anyMark ? '' : complete && r.start_total === 0 ? teacherFlagText('zero_total')
-    : !complete ? teacherFlagText('set_level') : '';
+    : r.complete && !complete ? teacherFlagText('set_level') : '';
   const notes = r.complete ? r.flags.map(flagText) : [];
   return (
     <section className="card pad stack sm p9-sec">
       <h2>Scoring Summary</h2>
       <div className="p9-tiles">
         <div className="tile"><div className="n">{total}</div><div className="t">points of 9</div></div>
-        <div className="tile"><div className="n">{complete ? 'Level ' + r.auto_level : '–'}</div><div className="t">Starting reader level</div></div>
+        <div className="tile"><div className="n">{r.auto_level ? 'Level ' + r.auto_level : '–'}</div><div className="t">Starting reader level</div></div>
         <div className="tile"><div className="n">{rs.scored} / 9</div><div className="t">Responses scored</div></div>
       </div>
       {flag ? <div className="p9-flag">{flag}</div> : null}
@@ -270,7 +271,7 @@ function ScoringSummary({ s }: { s: Student }) {
         {Sc().ITEMS.map(n => { const it = rs.items[n], rowsN = Sc().rowsOf(rec, n), marked = rowsN.marks.some(Boolean);
           return <tr key={n}><td>{n}. {TOOL[n].title}</td><td>{it.done || it.score ? it.score : '–'}</td><td>{Sc().MAX[n]}</td>
             <td>{it.done ? 'Scored' : marked ? 'Incomplete or not scored' : 'Not administered'}</td></tr>; })}</tbody></table>
-      <p className="p9-note">Levels: 1 to 3 points = Level 1 · 4 to 6 = Level 2 · 7 to 9 = Level 3. A total of 0 starts at Level 1 and is flagged for the teacher. If any core item is not scored, no level is assigned automatically; the teacher sets it.</p>
+      <p className="p9-note">Levels: 1 to 3 points = Level 1 · 4 to 6 = Level 2 · 7 to 9 = Level 3. A total of 0 starts at Level 1 and is flagged for the teacher. The level is set automatically once every item is marked; if an item is not scored, it comes from the points earned (never counting it as 0). The teacher can change it below.</p>
       {notes.length ? <div className="reco">{notes.map(t => <div key={t}>{t}</div>)}</div> : null}
       <div className="p9-two">
         <Sel label="Teacher-set level" first="No change" value={r.level_override ? String(r.level_override) : ''} options={[['1', 'Level 1'], ['2', 'Level 2'], ['3', 'Level 3']]}

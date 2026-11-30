@@ -76,16 +76,16 @@ test('scores outside each item range are rejected', () => {
 
 // ---- not administered and missing ----
 const NA = { a1: 4, a1_status: 'correct', a2: 1, a2_status: 'correct', a3: null, a3_status: 'not_administered', a4: 1, a4_status: 'correct', a5: 1, a5_status: 'correct' };
-test('a not-administered item stays blank: no total, no automatic level, teacher flag', () => {
+test('a not-administered item stays blank: no total, level from the points earned, teacher flag', () => {
   const r = S.student(NA);
   assert.equal(r.complete, true);
   assert.deepEqual(r.not_administered, [5]);
   assert.equal(r.items[2].score, null);
   assert.equal(r.start_total, null);
   assert.equal(r.partial_total, 7);
-  assert.equal(r.auto_level, null);
-  assert.equal(r.start_level, null);
-  assert.equal(r.needs_teacher_level, true);
+  assert.equal(r.auto_level, 3);                 // 7 points earned → Level 3, automatically
+  assert.equal(r.start_level, 3);
+  assert.equal(r.needs_teacher_level, false);
   assert.deepEqual(r.teacher_flags, ['set_level']);
   assert.deepEqual(r.unscored, [5]);
 });
@@ -102,17 +102,21 @@ test('teacher override also works on a full screen', () => {
   assert.equal(S.student({ a1: 5, a2: 1, a3: 0, a4: 0, a5: 0, level_override: 3 }).start_level, 3);
   assert.equal(S.student({ a1: 5, a2: 1, a3: 0, a4: 0, a5: 0, level_override: 3 }).auto_level, 2);
 });
+test('levels by points: 0–3 → 1, 4–6 → 2, 7–9 → 3', () => {
+  [[0, 1], [3, 1], [4, 2], [6, 2], [7, 3], [9, 3]].forEach(([t, L]) => assert.equal(S.level(t), L));
+});
 test('items not recorded yet are never zero', () => {
   assert.equal(S.total([5, 1, null, 1, 1]), null);
   assert.deepEqual(S.missingItems({ a1: 2, a2: 0 }), [5, 6, 7]);
   assert.equal(S.student({ a1: 2, a2: 0 }).start_level, null);
 });
-test('No response is not scored: no total, the teacher sets the level', () => {
+test('No response is not scored: no total, the level comes from the points earned', () => {
   const rec = { a1: 5, a2: 1, a3: 1, a4: 1, a5_status: 'no_response' };
   assert.equal(S.total(rec), null);
   assert.equal(S.partialTotal(rec), 8);
   const r = S.student(rec);
-  assert.equal(r.needs_teacher_level, true);
+  assert.equal(r.needs_teacher_level, false);
+  assert.equal(r.start_level, 3);
   assert.deepEqual(r.teacher_flags, ['set_level']);
 });
 test('bonus never changes the total', () => {
@@ -253,8 +257,8 @@ test('class summary', () => {
   assert.equal(c.not_screened, 1);
   assert.equal(c.with_total, 3);
   assert.equal(c.target_met, 2);                 // 7 and 9 meet 5+; 0 does not
-  assert.deepEqual(c.level_counts, { 1: 1, 2: 0, 3: 2 });
-  assert.equal(c.needs_teacher_level, 1);
+  assert.deepEqual(c.level_counts, { 1: 1, 2: 0, 3: 3 });   // #5 has an item not scored: Level 3 from its 7 points
+  assert.equal(c.needs_teacher_level, 0);
   assert.equal(c.class_level, 3);
   assert.equal(c.recheck_complete, 3); assert.equal(c.recheck_count, 3);
   assert.deepEqual(c.rescreen_list, [0, 1, 2]);  // the bottom three of the three with complete results
@@ -298,7 +302,7 @@ test('CSV: column order, no names, statuses, blanks for not scored, recheck and 
   assert.equal(r3.b8_correct, '2'); assert.equal(r3.b8_scored, '3');
   const r5 = row(5);
   assert.equal(r5.item5_score, ''); assert.equal(r5.item5_status, 'Not administered');
-  assert.equal(r5.total, ''); assert.equal(r5.start_level, ''); assert.equal(r5.teacher_flags, 'set_level');
+  assert.equal(r5.total, ''); assert.equal(r5.start_level, '3'); assert.equal(r5.teacher_flags, 'set_level');
   assert.equal(S.csvFileName('2026-12-01'), 'DREAMS_WeHelpQuickCheck_Results_2026-12-01_v04.csv');
 });
 
