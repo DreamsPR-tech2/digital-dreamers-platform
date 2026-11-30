@@ -1,6 +1,6 @@
 'use client';
 /* Live demo start page (demo site only). Start a room, or join one with its code, then open each device from here:
- * the classroom board on a TV or laptop, the teacher's phone remote, and the Secretary view on another computer.
+ * the classroom board on a TV or laptop, the teacher's Lesson screen on a phone, and the Secretary view on another computer.
  * Every device in a room shares one lesson with the 8 fictional children; rooms never see each other.
  */
 import Link from 'next/link';
@@ -61,7 +61,7 @@ function Demo() {
           <ol className="dh-steps">
             <li><b>Start a room.</b> You get a short code that links your devices.</li>
             <li><b>Open the board</b> on a TV, projector or laptop.</li>
-            <li><b>Scan the phone code.</b> Your phone becomes the teacher’s remote.</li>
+            <li><b>Scan the phone code.</b> Your phone opens the teacher’s Lesson screen.</li>
             <li><b>Open the Secretary view</b> on another computer or tab.</li>
           </ol>
         </div>
@@ -86,7 +86,7 @@ function Demo() {
   const abs = (p: string) => `${location.origin}${withRoom(BASE + p)}`;
   const devices: [string, string, string, string][] = [
     ['1', 'The classroom board', 'Open on a TV, projector or laptop. Press F on the board for full screen.', abs('/board/board.html')],
-    ['2', 'The teacher’s phone', 'Scan with a phone. Move the board and record each child. Any number of phones can join.', abs('/remote/')],
+    ['2', 'The teacher’s phone', 'Scan with a phone: the teacher’s Lesson screen, sized for the phone. Move the board and record each child.', abs('/lesson/?as=teacher')],
     ['3', 'The Secretary view', 'Open on a separate computer or tab: everything live, with the Head Start goals.', abs('/observer/')],
   ];
   const copy = (u: string) => { navigator.clipboard?.writeText(u).then(() => toast('Link copied'), () => toast(u)); };

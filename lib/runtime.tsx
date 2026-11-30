@@ -180,6 +180,12 @@ function wire() {
   wired = true;
   const St = window.WeHelpStore, bump = () => listeners.forEach(f => f());
   if (isEmbed()) { St.update = () => {}; St.board.send = () => {}; }
+  // live demo: ?as=teacher (the teacher's phone link) signs this device in as the lesson lead, then drops the flag
+  if (isDemo() && /[?&]as=teacher(&|$)/.test(window.location.search)) {
+    const m = St.me(); St.setMe({ name: m?.name && m.role !== 'observer' ? m.name : 'Teacher', role: 'lead' });
+    try { sessionStorage.removeItem('dreams-demo:view'); } catch { /* storage blocked */ }
+    const u = new URL(window.location.href); u.searchParams.delete('as'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+  }
   St.subscribe(() => bump());
   St.board.subscribe(() => bump());
   St.board.ping();

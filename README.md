@@ -172,7 +172,7 @@ Rehearsal without Supabase: open Live view in a second tab on the same device as
 A public demo for visitors, separate from the Dec 1 site and its data. Same code; the demo site's deploy copies
 `public/runtime/config.demo.js` over `config.js` (`demo: true`), which switches on rooms:
 - **/demo/** starts a room (a 4-character code, optionally already mid-lesson) or joins one, and shows a link and
-  QR code for each device: the **board** (`board.html?room=`), the **phone remote** (`/remote/?room=`) and the
+  QR code for each device: the **board** (`board.html?room=`), the **teacher's phone** (the Lesson page, `/lesson/?as=teacher&room=`, signed in as the lesson lead) and the
   **Secretary view** (`/observer/?room=`). Each room is its own lesson with the 8 fictional children; rooms never mix.
 - No accounts. The demo uses its **own Supabase project** (schema: `supabase/demo/demo_setup.sql`, open to the public
   key because it only ever holds fictional demo rooms). Never point the demo at the team project, or the team site at

@@ -229,11 +229,11 @@ function LessonBody() {
       <div className="stack" style={{ gap: 14 }} onClickCapture={guardBoard}>
       <LessonProgress cur={cur} />
       {/* One set of controls at a time (Nov 30): on the whole board, move between parts or open one; with a part open full size, only close it. */}
-      <div className="row">
-        {bs.open ? <button type="button" className="btn pri big" onClick={() => send('close')}>Close box</button> : <>
-          <button type="button" className="btn" onClick={() => send('back')}>← Back</button>
+      <div className="row lctl">
+        {bs.open ? <button type="button" className="btn pri big lc-move" onClick={() => send('close')}>Close box</button> : <>
+          <button type="button" className="btn lc-move" onClick={() => send('back')}>← Back</button>
           <button type="button" className="btn pri" onClick={() => send('open')}>Open box full size</button>
-          <button type="button" className="btn warn" onClick={() => send('next')}>Done, next →</button>
+          <button type="button" className="btn warn lc-move" onClick={() => send('next')}>Done, next →</button>
           <button type="button" className="btn ghost" onClick={() => send('setFlow', bs.flow === false ? 1 : 0)}>Lesson flow on board: {bs.flow === false ? 'Off' : 'On'}</button></>}
         {d.demo && sampleReady(d) ? <button type="button" data-any className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={() => { St().update(x => fillAll(x, St().now())); toast('Sample lesson filled for the 8 demo children'); }}>Fill the whole sample lesson</button> : null}
       </div>
@@ -248,6 +248,13 @@ function LessonBody() {
         </div>
         <ClassPulse box={box?.id || null} />
       </div>
+      {/* phone: moving the board stays under the thumb (the same commands as the row above, which hides them on a phone) */}
+      <nav className="phonebar" aria-label="Move the board" onClickCapture={guardBoard}>
+        {bs.open ? <button type="button" className="btn pri" onClick={() => send('close')}>Close box</button> : <>
+          <button type="button" className="btn" onClick={() => send('back')}>← Back</button>
+          <a className="btn ghost pb-class" href="#class">Class{box ? ` ${list.filter(s => s.present !== false && s.obs?.[box.id]).length}/${list.filter(s => s.present !== false).length}` : ''}</a>
+          <button type="button" className="btn warn" onClick={() => send('next')}>Done, next →</button></>}
+      </nav>
     </div>
   );
 }

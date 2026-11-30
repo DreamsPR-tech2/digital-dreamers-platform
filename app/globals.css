@@ -971,3 +971,27 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
   .xd-ev { grid-template-columns: 1fr; } .xd-three { grid-template-columns: 1fr; } .xd-feed { min-height: 420px; } .xd-p { min-height: 360px; }
     .xd-tl { grid-template-columns: 1fr; } .xd-tl-parts { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; } .xd-tl-line { display: none; }
 }
+
+/* ---------- Lesson page on a phone (the teacher's phone in the live demo) ---------- */
+.phonebar { display: none; }
+@media (max-width: 600px) {
+  .demobar { font-size: .75em; padding: 3px 10px; }
+  .lctl .lc-move { display: none; }
+  .lctl .btn { flex: 1 1 auto; }
+  .phonebar { display: grid; grid-template-columns: 1fr auto 1.4fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); border-top: 1px solid var(--line); backdrop-filter: blur(6px); }
+  .phonebar .btn { min-height: 50px; justify-content: center; font-size: 1em; }
+  .phonebar > .btn:only-child { grid-column: 1 / -1; }
+  .phonebar .pb-class { padding: 0 12px; font-variant-numeric: tabular-nums; text-decoration: none; }
+  .main:has(.phonebar) { padding-bottom: 96px; }
+  #class { scroll-margin-top: 118px; }
+  /* class panel: name and dots on one line, the three marks full width underneath */
+  .prow { grid-template-columns: 36px minmax(0, 1fr); row-gap: 8px; padding: 10px 12px; }
+  .prow > .obsbtns { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .prow > span:empty { display: none; }
+  .prow .ob { width: auto; height: 48px; font-size: 1.2em; }
+  .prow.phead { grid-template-columns: 1fr; }
+  .prow.phead > span { display: none; }
+  .prow.phead .obsbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .prow.phead .obh { width: auto; }
+}

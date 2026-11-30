@@ -24,7 +24,7 @@ export default function ClassPulse({ box, title = 'Class · live' }: { box: stri
   const rec = list.filter(s => box && s.obs?.[box]).length, here = list.filter(s => s.present !== false);
   const set = (s: Student, v: Obs) => setField(s.id, x => { const o = { ...(x.obs || {}) }; if (o[box!] === v) delete o[box!]; else o[box!] = v; x.obs = o; });
   return (
-    <aside className="card pulse" aria-label="Class panel">
+    <aside className="card pulse" id="class" aria-label="Class panel">
       <div className="ph stack sm">
         <div className="spread"><h3>{title}</h3>{item ? <span className="pill blue">{rec} of {here.length} recorded</span> : null}</div>
         {item ? <p className="small"><b>This box:</b> {item.label}{item.b5 ? <> · <span className="sw" style={{ background: domainOf(item.b5).color }} /> {DOMAIN[domainOf(item.b5).id].name}</> : <span className="muted"> · regulation (outside the Big 5)</span>}</p>
