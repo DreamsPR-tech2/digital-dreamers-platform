@@ -104,7 +104,6 @@ function OneStudent({ id, re }: { id: string; re: boolean }) {
     edit(id, x => { x.finished_at = x.finished_at || St().now(); if (!x.screened_by) x.screened_by = meName(); });
     toast(`${s.name}: screen saved`);
   };
-  const nextKid = () => { const nx = students().find(x => x.id !== id && !result(x).complete && x.present !== false); router.push(nx ? `/assess/primary/?id=${nx.id}` : '/assess/primary/'); };
   return (
     <div className="stack p9">
       <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push('/assess/primary/')}>← Roster</button><Avatar name={s.name} /><span className="who">{s.name}</span>
@@ -139,8 +138,7 @@ function OneStudent({ id, re }: { id: string; re: boolean }) {
         <button type="button" className="btn" onClick={() => window.print()}>Print</button>
         <button type="button" className="btn ghost" onClick={() => { if (!confirm(`Clear all of ${s.name}’s screen scores and information?`)) return; clearScreen(id); }}>Clear all</button>
         <span className="grow" />
-        <button type="button" className="btn pri big" onClick={save}>{saved ? 'Save changes' : 'Save screen'}</button>
-        <button type="button" className="btn big" onClick={() => { if (!saved) save(); nextKid(); }}>Next child →</button>
+        <button type="button" className="btn pri big" onClick={() => { save(); router.push('/assess/primary/'); }}>Save</button>
       </div>
       {r.unscored.length && saved ? <p className="small muted">Item {r.unscored.join(', ')} not scored (no response or not administered): the level comes from the {r.partial_total} points earned.</p> : null}
     </div>);
@@ -150,8 +148,6 @@ function OneStudent({ id, re }: { id: string; re: boolean }) {
 function RecheckScreen({ s }: { s: Student }) {
   const router = useRouter(), r = result(s), saved = !!s.re_finished_at;
   const save = () => { edit(s.id, x => { x.re_finished_at = x.re_finished_at || St().now(); x.re_by = x.re_by || meName(); }, true); toast(`${s.name}: recheck saved`); };
-  const next = () => { const list = students(), sm = summary(); const nx = list.find((x, i) => x.id !== s.id && sm.students[i].rescreen_needed && !sm.students[i].rescreen_done);
-    router.push(nx ? `/assess/primary/?id=${nx.id}&re=1` : '/assess/second/'); };
   return (
     <div className="stack p9">
       <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push('/assess/second/')}>← Recheck list</button><Avatar name={s.name} /><span className="who">{s.name}</span>
@@ -169,8 +165,7 @@ function RecheckScreen({ s }: { s: Student }) {
         <p className="p9-note">Same rules as the first screen: NR and blank rows are not scored; any item not fully scored means no recheck total.</p>
       </section>
       <div className="navrow noprint"><span className="grow" />
-        <button type="button" className="btn pri big" onClick={save}>{saved ? 'Save changes' : 'Save recheck'}</button>
-        <button type="button" className="btn big" onClick={() => { if (!saved) save(); next(); }}>Next recheck →</button></div>
+        <button type="button" className="btn pri big" onClick={() => { save(); router.push('/assess/second/'); }}>Save</button></div>
     </div>);
 }
 

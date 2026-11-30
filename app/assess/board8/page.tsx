@@ -2,7 +2,7 @@
 /* Comprehension check (box 8). Collects exactly what tool 4 of the Dec 1 Assessment Center collects (The Lost Phone:
  * five items scored 1 = correct · 0 = incorrect · NS = not scored, each with mode / support / notes; reader level
  * 1 Ready · 2 Achieve · 3 Soar; sequence; correct / scored; NS never counted as 0), laid out like the other screenings:
- * a roster of children, then one child with item tables, a scoring summary and Save & next.
+ * a roster of children, then one child in one chart (scores, mode, support, notes), a scoring summary and Save (back to the roster).
  * Saved on the child as b8 (students.meta when synced). It feeds: the box 8 class-panel mark (the sequencing item),
  * Big 5 evidence (lib/big5.ts COMP_B5), the live feed, Results and the CSV export.
  */
@@ -69,12 +69,10 @@ function Sel({ label, value, options, onChange }: { label: string; value: string
 function Sheet({ id }: { id: string }) {
   const router = useRouter(), s = St().student(id);
   if (!s) return <div className="empty">This child isn’t on the roster. <button className="btn" onClick={() => router.push('/assess/board8/')}>Back to the roster</button></div>;
-  const b = s.b8 || {}, c = comp(s), items = b.items || {}, list = students();
+  const b = s.b8 || {}, c = comp(s), items = b.items || {};
   const set = (k: string, f: keyof CompMark, v: string) => edit(s.id, x => { x.items![k] = { ...(x.items![k] || {}), [f]: v }; });
   const score = (k: string, v: string) => set(k, 'score', items[k]?.score === v ? '' : v);
-  const order = Sc().pickerOrder(list.map(St().toRec)).map(i => list[i]);
-  const next = () => { toast(`${s.name}: comprehension check saved`);
-    const nx = order.find(x => x.id !== s.id && x.present !== false && !comp(x).complete); router.push(nx ? `/assess/board8/?id=${nx.id}` : '/assess/board8/'); };
+  const save = () => { edit(s.id, () => {}); toast(`${s.name}: comprehension check saved`); router.push('/assess/board8/'); };
   return (
     <div className="stack p9">
       <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push('/assess/board8/')}>← Roster</button><Avatar name={s.name} /><span className="who">{s.name}</span>
@@ -84,26 +82,19 @@ function Sheet({ id }: { id: string }) {
         <h2><span>Comprehension check · The Lost Phone</span><span className="pts">5 items</span></h2>
         <div className="body">
           <div className="how">Use the existing retell and sequencing materials. Check one box per row; tap again to clear. NS = no attempt or not administered, never counted as 0.
-            Speech, pointing, eye gaze, gesture, sign and AAC all count.</div>
-          <table className="p9-tab"><thead><tr><th className="w">Item</th>
+            Speech, pointing, eye gaze, gesture, sign and AAC all count. Mode and support are recorded, not scored.</div>
+          <div className="tablewrap"><table className="p9-tab cc-tab"><thead><tr><th className="w">Item</th>
             {COLS.map(([v, l]) => { const n = Sc().COMP_ITEMS.filter(it => items[it.id]?.score === v).length;
-              return <th key={v}>{l}{v !== 'NS' ? <span className={'tally' + (n ? ' on' : '')} aria-label={`${n} marked`}>{n}</span> : null}</th>; })}</tr></thead>
-            <tbody>{Sc().COMP_ITEMS.map(it => <tr key={it.id}><td>{it.label}</td>
-              {COLS.map(([v, l]) => { const on = items[it.id]?.score === v;
-                return <td key={v} className="box"><button type="button" className={'tick m' + (v === '1' ? 'C' : v === '0' ? 'I' : 'NR') + (on ? ' on' : '')} aria-pressed={on}
-                  aria-label={`${it.label}: ${l}`} onClick={() => score(it.id, v)}>{on ? '✓' : ''}</button></td>; })}</tr>)}</tbody></table>
-        </div>
-      </section>
-
-      <section className="p9-item card">
-        <h2><span>Mode, support and notes</span><span className="pts">Recorded, not scored</span></h2>
-        <div className="body">
-          <table className="p9-tab cc-tab"><thead><tr><th className="w">Item</th><th>Response mode</th><th>Support</th><th className="w">Actual response or NS reason</th></tr></thead>
+              return <th key={v}>{l}{v !== 'NS' ? <span className={'tally' + (n ? ' on' : '')} aria-label={`${n} marked`}>{n}</span> : null}</th>; })}
+            <th>Response mode</th><th>Support</th><th className="w">Actual response or NS reason</th></tr></thead>
             <tbody>{Sc().COMP_ITEMS.map(it => { const m = items[it.id] || {};
               return <tr key={it.id}><td>{it.label}</td>
+                {COLS.map(([v, l]) => { const on = m.score === v;
+                  return <td key={v} className="box"><button type="button" className={'tick m' + (v === '1' ? 'C' : v === '0' ? 'I' : 'NR') + (on ? ' on' : '')} aria-pressed={on}
+                    aria-label={`${it.label}: ${l}`} onClick={() => score(it.id, v)}>{on ? '✓' : ''}</button></td>; })}
                 <td><select aria-label={`${it.label}: mode`} value={m.mode || ''} onChange={e => set(it.id, 'mode', e.target.value)}><option value="">Select</option>{Sc().COMP_MODES.map(o => <option key={o}>{o}</option>)}</select></td>
                 <td><select aria-label={`${it.label}: support`} value={m.support || ''} onChange={e => set(it.id, 'support', e.target.value)}><option value="">Select</option>{Sc().COMP_SUPPORTS.map(o => <option key={o}>{o}</option>)}</select></td>
-                <td><input type="text" aria-label={`${it.label}: notes`} defaultValue={m.note || ''} onChange={e => set(it.id, 'note', e.target.value)} /></td></tr>; })}</tbody></table>
+                <td><input type="text" aria-label={`${it.label}: notes`} defaultValue={m.note || ''} onChange={e => set(it.id, 'note', e.target.value)} /></td></tr>; })}</tbody></table></div>
         </div>
       </section>
 
@@ -127,6 +118,6 @@ function Sheet({ id }: { id: string }) {
 
       <div className="navrow"><button type="button" className="btn ghost" onClick={() => { if (!confirm(`Clear ${s.name}’s comprehension check?`)) return;
           setField(s.id, x => { delete x.b8; if (x.obs) { const o = { ...x.obs }; delete o.comp; x.obs = o; } }); toast('Cleared'); }}>Clear</button>
-        <span className="grow" /><button type="button" className="btn pri big" onClick={next}>Save and next child →</button></div>
+        <span className="grow" /><button type="button" className="btn pri big" onClick={save}>Save</button></div>
     </div>);
 }
