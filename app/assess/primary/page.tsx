@@ -21,7 +21,10 @@ const Sc = () => window.WeHelpScoring;
 const CORE = () => window.WEHELP_ITEMS.filter(it => !it.optional);
 const WORDS = () => Sc().BIG5;
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
-const MARK_COLS: [Exclude<RowMark, null>, string][] = [['C', 'Correct'], ['I', 'Incorrect'], ['NR', 'NR']];
+const MARK_COLS: [Exclude<RowMark, null>, string][] = [['C', 'Correct (1)'], ['I', 'Incorrect (0)'], ['NR', 'NR']];
+/** Column header with its running tally (how many responses are marked in that column). */
+const ColHead = ({ label, n, tally }: { label: string; n: number; tally: boolean }) =>
+  <th>{label}{tally ? <span className={'tally' + (n ? ' on' : '')} aria-label={`${n} marked`}>{n}</span> : null}</th>;
 
 /* The 9-point tool's wording for each item (how to give it, the rows, the point range). */
 const TOOL: Record<number, { title: string; pts: string; how: string; rows: () => string[]; extra?: { key: string; label: string; options: string[] } }> = {
@@ -217,7 +220,7 @@ function ItemCard({ s, it, re = false }: { s: Student; it: ScreenItem; re?: bool
         <div className="how">{tool.how}</div>
         <div className="row" style={{ gap: 8 }}><span className="small"><b>Say:</b> {it.say}</span><Wait5 />
           {b5 ? <span className="tiny muted" style={{ marginLeft: 'auto' }}><span className="sw" style={{ background: domainOf(b5).color }} /> Big 5: {INDICATOR[b5].text}</span> : null}</div>
-        <table className="p9-tab"><thead><tr><th className="w">Response</th>{MARK_COLS.map(([, l]) => <th key={l}>{l}</th>)}<th className="supc">Supported</th></tr></thead>
+        <table className="p9-tab"><thead><tr><th className="w">Response</th>{MARK_COLS.map(([m, l]) => <ColHead key={l} label={l} n={rows.marks.filter(x => x === m).length} tally={m !== 'NR'} />)}<th className="supc">Supported</th></tr></thead>
           <tbody>{tool.rows().map((label, ri) => <tr key={ri}><td>{label}</td>
             {MARK_COLS.map(([m, l]) => { const on = rows.marks[ri] === m;
               return <td key={m} className="box"><button type="button" className={'tick m' + m + (on ? ' on' : '')} aria-pressed={on} aria-label={`${label}: ${l}`} onClick={() => setMark(ri, m)}>{on ? '✓' : ''}</button></td>; })}
