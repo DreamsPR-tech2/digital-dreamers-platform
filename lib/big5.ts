@@ -104,7 +104,7 @@ export function todayEvidence(s: LiveStudent): Record<string, Evidence> {
       add(ind, scoreToB5(k, v, x[(useRe ? rk : k) + '_support']), `Initial screen · item ${QC_ITEM[k]}${useRe ? ' (recheck)' : ''}`);
   }
   // Comprehension check (box 8, Dec 1 Assessment Center): 1 correct on their own → observed, 1 with a prompt, model or
-  // assistance → emerging, 0 → not yet, NS → not scored (never a 0). Item → Big 5 (to confirm with Kristen & Cari):
+  // assistance → emerging, 0 → not yet, NS → not scored (never a 0). Item → Big 5 (to confirm with the education leads):
   // character and lost object → cp3 (who or what), story event and sequencing → cp4 (retell / order), how someone helped → ol4.
   const b8 = x.b8 as { items?: Record<string, { score?: string; support?: string }> } | undefined;
   if (b8?.items) for (const [k, ind] of Object.entries(COMP_B5)) {

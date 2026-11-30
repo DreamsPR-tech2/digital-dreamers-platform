@@ -1,5 +1,5 @@
 // Run: node --test tests/
-// Rules from Kristen's 9-point scoring note (replaces the 0–3 column of Toolkit v2.0).
+// Rules from the education lead's 9-point scoring note (replaces the 0–3 column of Toolkit v2.0).
 // Arrays are scores for items 3, 4, 5, 6, 7 in that order.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -242,7 +242,7 @@ for (const [yes, no, pct, flag] of STOP_CASES) {
 const roster = [
   { student_no: 1, a1: 5, a1_status: 'correct', a1_words: S.BIG5, a2: 1, a2_status: 'correct', a2_count: 4, a2_mode: 'Speech',
     a3: 0, a3_status: 'attempted', a3_steps: 1, a3_support: 'prompt', a4: 0, a4_status: 'attempted', a5: 1, a5_status: 'correct',
-    rc: { t5: 'CI', t6: 'CS' }, stop_yes: 3, stop_no: 1, collected: 'Live demonstration', screened_by: 'Cari' },
+    rc: { t5: 'CI', t6: 'CS' }, stop_yes: 3, stop_no: 1, collected: 'Live demonstration', screened_by: 'Assistant' },
   { student_no: 2, a1: 0, a1_status: 'attempted', a1_words: [], a2: 0, a2_status: 'attempted', a3: 0, a3_status: 'attempted', a4: 0, a4_status: 'attempted', a5: 0, a5_status: 'attempted',
     zero_notes: { a1: 'distracted', a4: 'did not want to take part' }, stop_yes: 1, stop_no: 2, engagement_note: 'tired, said "later"' },
   { student_no: 3, a1: 5, a2: 1, a3: 1, a4: 1, a5: 1, a5_anchor: 2, a5_mode: 'AAC', a5_support: 'model', bonus: 'Completed',
@@ -288,7 +288,7 @@ test('CSV: column order, no names, statuses, blanks for not scored, recheck and 
   assert.equal(r1.item4_words_count, '4');
   assert.equal(r1.item5_steps, '1'); assert.equal(r1.item5_status, 'Attempted-incorrect'); assert.equal(r1.item5_assistance, 'Prompt');
   assert.equal(r1.total, '7'); assert.equal(r1.start_level, '3');
-  assert.equal(r1.collected, 'Live demonstration'); assert.equal(r1.screener, 'Cari');
+  assert.equal(r1.collected, 'Live demonstration'); assert.equal(r1.screener, 'Assistant');
   assert.equal(r1.recheck_selected, 'yes');
   const r2 = row(2);
   assert.equal(r2.engagement_note, '"tired, said ""later"""');

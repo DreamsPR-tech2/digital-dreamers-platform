@@ -1,7 +1,7 @@
 /* Puerto Rico Department of Education (PRDE) standards, by lesson part, for the Live view's standards band.
  *
  * EMPTY ON PURPOSE. No verified PRDE crosswalk is in this repository:
- *  - the Dec 1 lesson plan (v03) lists "verified PRDE English competency codes" as an open item (Kristen);
+ *  - the Dec 1 lesson plan (v03) lists "verified PRDE English competency codes" as an open item;
  *  - the Nov 6 handoffs say the earlier workbook crosswalk was never independently rechecked.
  * Do not fill this from memory or from another unit. When the verified codes arrive, add one entry per part
  * (keys: the board box ids intro, today, ready, move, wall, pep, read, comp; or 'screen' for the 1:1 initial screen):

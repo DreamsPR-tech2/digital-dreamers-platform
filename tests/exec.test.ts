@@ -70,7 +70,7 @@ test('trend: only children with a history profile; anonymize swaps names for cod
 test('live feed: a comprehension check item becomes one event, aligned to comprehension', async () => {
   const { dataEvents } = await import('../lib/feed.ts');
   const C = { boxes: BOXES, words: [], letters: [], brainBreaks: [] };
-  const a = { id: 's1', name: 'Luna', recorded_by: 'Cari' }, b = { ...a, b8: { items: { C3: { score: '1', support: 'Visual prompt' } } } };
+  const a = { id: 's1', name: 'Luna', recorded_by: 'Assistant' }, b = { ...a, b8: { items: { C3: { score: '1', support: 'Visual prompt' } } } };
   const ev = dataEvents([a], [b], C, '2026-12-01T10:00:00Z', () => 'assess');
   assert.equal(ev.length, 1);
   assert.match(ev[0].what, /Comprehension check · sequences story pictures: correct, visual prompt/);

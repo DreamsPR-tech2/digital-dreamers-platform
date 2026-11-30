@@ -1,5 +1,5 @@
 /* We Help! Quick Check scoring: the 9-point initial screen.
- * Source of truth: Kristen's scoring note to Madeline (Nov 2026), which replaces the 0–3 column of Toolkit v2.0,
+ * Source of truth: the education lead's scoring note (Nov 2026), which replaces the 0–3 column of Toolkit v2.0,
  * and the Dec 1 Pilot Screen tool (LVBD_Dec1_Pilot_Screen_9pt.html, Nov 30 2026): per-response marks
  * (Correct / Incorrect / NR + Supported), NR not scored, levels by thirds, targeted recheck.
  * Every rule lives here so the portal, board and report all agree.

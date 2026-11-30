@@ -1,7 +1,7 @@
 /* Live demo: a lesson already under way, so a visitor sees real data the moment they open a room.
  * About 25 minutes in: 7 of the 8 fictional children here (Elías away), parts 1–4 recorded, four STOPs in the game,
  * five initial screens done and Luna's halfway. The board is moved to part 5 (Word wall) separately.
- * Recorded by fictional team names (Lizbeth leads; Cari screens; Kristen records parts). Pure: runs in tests.
+ * Recorded by role, not by name (the teacher leads; the assistant screens; the co-teacher records parts). Pure: runs in tests.
  */
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Obs = 'ok' | 'sup' | 'no';
@@ -14,7 +14,7 @@ const PARTS: Record<string, Record<string, Obs>> = {
   move: { Natalia: 'ok', 'Joaquín': 'sup', Zoe: 'ok', Mason: 'ok', Luna: 'sup', Thiago: 'sup', Aurora: 'no' },
   wall: { Natalia: 'ok', Zoe: 'ok', 'Joaquín': 'sup', Aurora: 'sup' },   // part 5, still being recorded
 };
-const PART_BY: Record<string, string> = { intro: 'Cari', today: 'Cari', ready: 'Kristen', move: 'Kristen', wall: 'Kristen' };
+const PART_BY: Record<string, string> = { intro: 'Assistant', today: 'Assistant', ready: 'Co-teacher', move: 'Co-teacher', wall: 'Co-teacher' };
 const STOPS: Record<string, ('Y' | 'N')[]> = { 'Joaquín': ['Y', 'Y', 'N', 'Y'], Mason: ['N', 'Y', 'N', 'N'], Luna: ['Y', 'Y', 'Y', 'N'], Thiago: ['N', 'N', 'Y', 'N'], Aurora: ['Y', 'Y', 'Y', 'Y'] };
 const PLACES = ['school', 'mall', 'fort', 'firehouse'];
 type QC = { words: string[]; count?: number; sup4?: string; steps?: [number, boolean]; sup5?: string; sound?: boolean; anchor?: number; sup7?: string; mode: string; part?: boolean };
@@ -36,15 +36,15 @@ export function seedMidLesson(d: S, nowISO: string) {
   for (const s of d.students as S[]) {
     const i = HERE.indexOf(s.name);
     s.present = i >= 0; if (i >= 0) s.present_at = at(1 + i * 0.2);
-    s.recorded_by = 'Lizbeth';
+    s.recorded_by = 'Teacher';
   }
   for (const [part, marks] of Object.entries(PARTS)) for (const [name, v] of Object.entries(marks)) {
     const s = kid(name); if (!s) continue; s.obs = { ...(s.obs || {}), [part]: v }; s.recorded_by = PART_BY[part];
   }
-  d.activity.brainBreaks.push({ id: 'fivefinger', at: at(6), by: 'Lizbeth' });
+  d.activity.brainBreaks.push({ id: 'fivefinger', at: at(6), by: 'Teacher' });
   PLACES.forEach((place, t) => {
-    d.activity.draws.push({ place, at: at(9 + t * 2), by: 'Lizbeth', how: 'spin' });
-    d.activity.stops.push({ n: t + 1, place, at: at(10 + t * 2), by: 'Lizbeth' });
+    d.activity.draws.push({ place, at: at(9 + t * 2), by: 'Teacher', how: 'spin' });
+    d.activity.stops.push({ n: t + 1, place, at: at(10 + t * 2), by: 'Teacher' });
   });
   d.stop.turn = 4; d.stop.turns = Math.max(d.stop.turns || 1, 4);
   d.stop.watched = (d.students as S[]).filter(s => STOPS[s.name]).map(s => s.id);
@@ -52,7 +52,7 @@ export function seedMidLesson(d: S, nowISO: string) {
   SCREENS.forEach(([name, q], n) => {
     const s = kid(name); if (!s) return;
     const st = (v: number) => (v > 0 ? 'correct' : 'attempted');
-    s.started_at = at(4 + n * 3); s.screened_by = 'Cari'; s.recorded_by = 'Cari'; s.response_mode = q.mode; s.engaged = true;
+    s.started_at = at(4 + n * 3); s.screened_by = 'Assistant'; s.recorded_by = 'Assistant'; s.response_mode = q.mode; s.engaged = true;
     s.a1_words = q.words.slice(); s.a1 = q.words.length; s.a1_status = st(s.a1);
     if (q.part) return;
     s.a2_count = q.count; s.a2_mode = q.mode; s.a2_support = q.sup4 || 'independent'; s.a2 = q.count! >= 3 ? 1 : 0; s.a2_status = st(s.a2);

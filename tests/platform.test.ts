@@ -118,12 +118,12 @@ test('live feed: each change becomes one event with its iPad and its Big 5 / ELO
   const C = { ...CONTENT, places: [{ en: 'School' }] };
   const before: any[] = [{ id: 'a', name: 'Ana', obs: {}, stop: [] }, { id: 'b', name: 'Beto', obs: {}, stop: [] }];
   const after: any[] = [
-    { id: 'a', name: 'Ana', present: true, obs: { wall: 'ok' }, stop: ['Y'], a3: 1, a3_status: 'correct', recorded_by: 'Cari' },
+    { id: 'a', name: 'Ana', present: true, obs: { wall: 'ok' }, stop: ['Y'], a3: 1, a3_status: 'correct', recorded_by: 'Assistant' },
     { id: 'b', name: 'Beto', obs: {}, stop: [] }];
-  const dev = (w: string) => (w === 'Lizbeth' ? 'lead' : 'assess') as any;
+  const dev = (w: string) => (w === 'Teacher' ? 'lead' : 'assess') as any;
   const E = dataEvents(before, after, C, '2026-12-01T15:00:00Z', dev);
   assert.equal(E.length, 4, E.map(e => e.what).join(' | '));
-  assert.ok(E.every(e => e.child === 'Ana' && e.who === 'Cari' && e.device === 'assess'));
+  assert.ok(E.every(e => e.child === 'Ana' && e.who === 'Assistant' && e.device === 'assess'));
   assert.ok(E.find(e => /^5 wall/.test(e.what))!.align.includes('ELOF P-LC 6'));
   assert.ok(E.find(e => /item 5/.test(e.what))!.align.includes('ELOF P-LC 2'));
   assert.equal(E.find(e => /STOP 1/.test(e.what))!.dom, 'reg');
