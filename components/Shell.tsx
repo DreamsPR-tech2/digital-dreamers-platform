@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { demoRoom, isDemo, isEmbed, St, summary, useRuntime, type Me } from '@/lib/runtime';
-import { Ico, Shapes, toast, Toaster, Wordmark } from './ui';
+import { Ico, Logo, toast, Toaster } from './ui';
 
 /* Two team roles. The lesson lead controls the board. Assess (the assistant) sees everything and records children,
  * but can't control the board. Synced accounts with any other team role (teacher, tech) count as Assess.
  * Observer (a visitor such as the Secretary) is view-only: the Live view, Tomorrow and Big 5, no buttons that record. */
 export const ROLES: { id: Me['role']; label: string; home: string; d: string }[] = [
   { id: 'lead', label: 'Lesson lead', home: '/lesson/', d: 'Controls the board: attendance, date, Brain Break, the game, words, letters, reader, sequencing' },
-  { id: 'screener', label: 'Assess', home: '/assess/', d: 'Sees everything; records by part, primary screen, stop check and second screen. Can’t control the board' },
+  { id: 'screener', label: 'Assess', home: '/assess/', d: 'Sees everything; records by part, primary screen, stop check, recheck and the comprehension check. Can’t control the board' },
   { id: 'observer', label: 'Observer', home: '/observer/', d: 'View only: the live view of the lesson, tomorrow’s plan and the Big 5. Records nothing' },
 ];
 export const roleLabel = (role?: string | null) => (role === 'lead' ? 'Lesson lead' : role === 'observer' ? 'Observer' : 'Assess');
@@ -75,7 +75,7 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
   else if (blocked) body = <p className="empty">Opening the live view…</p>;
   else if (gate && synced && !st!.get().session.id) body = <p className="empty">Loading the lesson…</p>;
 
-  const re = ok && !needSignIn ? summary().students.filter(r => r.complete && r.rescreen_needed && !r.rescreen_done).length : 0; // second screens still waiting
+  const re = ok && !needSignIn ? summary().students.filter(r => r.complete && r.rescreen_needed && !r.rescreen_done).length : 0; // rechecks still waiting
   const demo = ok && st!.get().demo;
   if (embed) return <main className="main embed">{body}</main>;
   if (bare) return <><main className="main bare">{body}</main><Toaster /></>;   // phone remote: its own compact header
@@ -83,12 +83,12 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
     <>
       <header className="hdr noprint">
         <div className="in">
-          <Link href="/today/" className="brand" aria-label="DREAMS home"><Shapes /><Wordmark /></Link>
+          <Link href="/today/" className="brand" aria-label="DREAMS home"><Logo h={48} /></Link>
           <nav className="nav" aria-label="Sections">
             {NAV.filter(n => (viewer ? n !== 'sep' && OBSERVER_TABS.includes(n[0]) : n === 'sep' || n[0] !== 'observer')).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
               <Link key={n[0]} href={`/${n[0]}/`} className={tab === n[0] ? 'on' : ''}>
                 {n[0] === 'lesson' && rt.connected ? <span className="live" title="Board connected" /> : null}
-                {n[1]}{n[0] === 'assess' && re ? <span className="badge" title="Second screen waiting">{re}</span> : null}
+                {n[1]}{n[0] === 'assess' && re ? <span className="badge" title="Recheck waiting">{re}</span> : null}
               </Link>)}
           </nav>
           <div className="hright">

@@ -8,7 +8,7 @@ import type { Obs } from './runtime.tsx';
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /* per child: box observations; primary screen (9-point: item 3 words shown, item 4 how many words + support, item 5 steps,
- * item 6 sound, item 7 words of "We help." + support), bonus, mode, engaged; second screen; stop marks */
+ * item 6 sound, item 7 words of "We help." + support), bonus, mode, engaged; recheck (the same screen again: r-fields); stop marks */
 type QC = { words: string[]; count: number; sup4?: string; steps: [number, boolean]; sup5?: string; sound: boolean; anchor: number; sup7?: string };
 const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
   mode: string; engaged: boolean; note?: string; zero?: Record<string, string>; re?: Record<string, unknown>; stop?: ('Y' | 'N')[]; help?: string[] }> = {
@@ -16,7 +16,7 @@ const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
     qc: { words: ['help', 'do', 'see', 'go', 'stop'], count: 5, steps: [2, true], sound: true, anchor: 2 }, bonus: 'Completed', mode: 'Spanish', engaged: true },
   joaquin: { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'sup', wall: 'sup', pep: 'no', read: 'sup', comp: 'ok' },
     qc: { words: ['help', 'go', 'stop'], count: 2, sup4: 'model', steps: [2, true], sup5: 'prompt', sound: false, anchor: 2, sup7: 'prompt' }, mode: 'AAC', engaged: true,
-    re: { r2: 1, r2_status: 'correct', r2_count: 4, r4: 1, r4_status: 'correct', r4_sound: true }, stop: ['Y', 'Y', 'N', 'Y', 'Y'], help: ['help_asked'] },
+    re: { r1: 4, r1_status: 'correct', r1_words: ['help', 'do', 'go', 'stop'], r2: 1, r2_status: 'correct', r2_count: 4, r3: 1, r3_status: 'correct', r4: 1, r4_status: 'correct', r5: 1, r5_status: 'correct' }, stop: ['Y', 'Y', 'N', 'Y', 'Y'], help: ['help_asked'] },
   zoe:     { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'ok', wall: 'ok', pep: 'ok', read: 'ok', comp: 'sup' },
     qc: { words: ['help', 'do', 'see', 'go', 'stop'], count: 5, steps: [2, true], sound: true, anchor: 1 }, bonus: 'Attempted', mode: 'speech', engaged: true },
   mason:   { obs: { intro: 'ok', today: 'sup', ready: 'sup', move: 'ok', wall: 'ok', pep: 'sup', read: 'sup', comp: 'sup' },

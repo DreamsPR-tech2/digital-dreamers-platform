@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
 import { childByName } from '@/lib/children';
+import { BASE } from '@/lib/base';
 import type { Group } from '@/lib/big5';
 import { GROUP_LABEL } from '@/lib/big5';
 
@@ -42,6 +43,8 @@ export function Ico({ n, s = 18, c = 'currentColor', fill }: { n: string; s?: nu
   return <svg width={s} height={s} viewBox="0 0 24 24" fill={fill ? c : 'none'} stroke={fill ? 'none' : c} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[n]}</svg>;
 }
 export const Shapes = ({ lg }: { lg?: boolean }) => <span className={'shapes' + (lg ? ' lg' : '')} aria-hidden="true"><i className="sq" /><i className="ci" /><i className="tr" /></span>;
+/** The DREAMS logo (Dreams_logo_color_website, Nov 30 2026). */
+export const Logo = ({ h = 44 }: { h?: number }) => <img className="logo" src={`${BASE}/brand/dreams-logo.png`} alt="DREAMS" height={h} style={{ height: h, width: 'auto' }} />;
 export const Wordmark = () => <span className="wordmark" aria-label="DREAMS">{'DREAMS'.split('').map((l, i) => <span key={i}>{l}</span>)}</span>;
 export const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 export const fmtSecs = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };

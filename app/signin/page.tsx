@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { St, useRuntime, type Me } from '@/lib/runtime';
 import { homeOf, ROLES, roleLabel } from '@/components/Shell';
-import { Shapes, Toaster, toast, Wordmark } from '@/components/ui';
+import { Logo, Toaster, toast } from '@/components/ui';
 
 const STEPS = [
   ['Screen', 'Big 5 checklist three times a year, plus the lesson’s primary screen'],
@@ -64,7 +64,7 @@ export default function SignIn() {
   return (
     <div className="landing">
       <div className="l">
-        <span className="logochip"><Shapes /><Wordmark /></span>
+        <span className="logochip"><Logo h={96} /></span>
         <div style={{ fontSize: '.75em', letterSpacing: '.14em', fontWeight: 700, opacity: .8 }}>DREAMS INCLUSIVE EARLY LEARNING FRAMEWORK™</div>
         <h1>Understand each child.<br />Know what to teach next.<br />See real progress.</h1>
         <p style={{ opacity: .9 }}>Bilingual Pre-K/K teaching that tracks every child live, feeds the Big 5, and prepares tomorrow.</p>

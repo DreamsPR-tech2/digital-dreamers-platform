@@ -25,8 +25,13 @@ export interface Student {
   a1?: number | null; a2?: number | null; a3?: number | null; a4?: number | null; a5?: number | null;
   r1?: number | null; r2?: number | null; r3?: number | null; r4?: number | null; r5?: number | null;
   /* 9-point screen: a1–a5 = items 3–7. Each has a status (a1_status…) and what the screener recorded (a1_words,
-   * a2_count/_mode/_support, a3_steps/_in_order/_support, a4_sound, a5_anchor/_mode/_support); r-prefixed for the second screen. */
+   * a2_count/_mode/_support, a3_steps/_in_order/_support, a4_sound, a5_anchor/_mode/_support); r-prefixed for the recheck (the same screen again: rq3…rq7 → r1…r5). */
   a1_words?: string[]; a1_missed?: string[]; bonus?: string | null; zero_notes?: Record<string, string>;
+  /* 9-point tool (Nov 30): one mark per response row (q3…q7: 'C' | 'I' | 'NR' | null) and a Supported tick per row
+   * (q3_sup…). scoring.applyRows() writes a1…a5 and their statuses from them. Recheck: the same rows again as rq3…rq7
+   * (→ r1…r5), re_finished_at; recheck_pick (teacher adds true / removes false), recheck_reason. Comprehension check: b8. */
+  rc?: Record<string, RecheckFinal>; recheck_pick?: boolean | null; recheck_reason?: string; collected?: string | null; screen_notes?: string;
+  b8?: Board8;
   level_override?: number | null; level_override_reason?: string; level_override_by?: string;
   response_mode?: string | null; engaged?: boolean | null; engagement_note?: string;
   started_at?: string; finished_at?: string; re_started_at?: string; recorded_by?: string; screened_by?: string;
@@ -56,6 +61,8 @@ export interface BoardState {
   dateStep?: number; dateParts?: { weekday: string; month: string; day: number; year: number };
   here: number; total: number; names?: string[]; bb: string | null; phase: string; place: number | null; signal: string | null; spinning: boolean;
   round: number[]; level: number | null; page: number; seq: { placed: number[]; checked: boolean };
+  /* Box 8 follow-up (class packet): part shown, the class's picks, optional extension, Level 2 place order */
+  comp?: { part: 'order' | 'follow'; who: string | null; where: string | null; ext: boolean | 'order' | 'helpers'; places: (string | null)[]; checked: boolean };
 }
 export interface Me { name: string; role: 'lead' | 'screener' | 'teacher' | 'tech' | 'board' | 'observer' }
 export interface SyncStatus {
@@ -63,19 +70,43 @@ export interface SyncStatus {
   signedIn?: boolean; member?: Me | null; loaded?: boolean;
 }
 export type ItemStatus = 'correct' | 'attempted' | 'no_response' | 'not_administered';
+export type RowMark = 'C' | 'I' | 'NR' | null;
+export type RecheckFinal = 'CI' | 'CS' | 'I' | 'NR';
+export type RowState = 'Independent' | 'Supported' | 'Incorrect' | 'No response' | 'Missing';
+export interface RecheckTask { id: string; item: number; word?: string; label: string; initial: RowState }
+export interface CompMark { res?: 'Y' | 'N' | 'NR' | null; sup?: 'I' | 'P' | 'M' | null }
+export interface Board8 {
+  level?: number | null; mode?: string | null; language?: string | null; supports?: string; format?: string | null; detail?: string;
+  next_step?: string; observer?: string; items?: Record<string, CompMark>; words?: Record<string, CompMark>;
+  baseline?: number | null; baseline_date?: string; no_baseline?: boolean; at?: string;
+  /* the follow-up activity for the level: picks and answers the class gave (shared on the board) */
+}
+export interface Comprehension {
+  recorded: boolean; level: number | null; mode: string | null; language: string | null; format: string | null; next_step: string | null;
+  items: Record<string, CompMark>; words: Record<string, CompMark>;
+  events_tested: number; positions: number | null; positions_indep: number | null; who: string | null; where: string | null;
+  words_tested: number; words_correct: number; words_indep: number; baseline: number | null; no_baseline: boolean; word_change: number | null;
+  obs: Obs | null;
+}
+export interface RowScore { score: number | null; status: ItemStatus | null; done: boolean; scored: number; independent: number; state: RowState | null; text: string }
 export interface StudentResult {
   complete: boolean; invalid?: string; missing: number[]; not_administered: number[];
   items: { n: number; score: number | null; status: ItemStatus | null; done: boolean }[];
   start_total: number | null; partial_total: number | null; target_met: boolean | null;
   auto_level: 1 | 2 | 3 | null; level_override: 1 | 2 | 3 | null; start_level: 1 | 2 | 3 | null; needs_teacher_level: boolean;
-  flags: string[]; teacher_flags: string[]; flagged_items: number[]; rescreen_needed: boolean; rescreen_done: boolean; rescreened: boolean;
-  end_total: number | null; end_level: number | null; growth: number | null;
+  flags: string[]; teacher_flags: string[]; unscored: number[]; scored: number; independent: number; receptive: number;
+  /* recheck: the bottom three take the same screen again (classSummary fills selection; r-fields hold the recheck) */
+  recheck_selected: boolean; recheck_auto: boolean; recheck_rank: number | null; recheck_tie: boolean;
+  re_items: { n: number; score: number | null; status: ItemStatus | null; done: boolean }[]; re_complete: boolean;
+  re_total: number | null; re_partial_total: number | null; re_level: number | null; re_change: number | null; re_scored: number; re_independent: number;
+  flagged_items: number[]; rescreen_needed: boolean; rescreen_done: boolean; rescreened: boolean;
 }
 export interface ClassSummary {
   students: StudentResult[]; screened: number; not_screened: number; target_met: number; with_total: number; needs_teacher_level: number;
   teacher_flag_counts: Record<string, number>;
   level_counts: Record<1 | 2 | 3, number>; class_level: 1 | 2 | 3 | null; flag_counts: Record<string, number>;
-  rescreen_list: number[]; stop_yes: number; stop_no: number; stop_percent: number | null;
+  rescreen_list: number[]; recheck_count: number; recheck_complete: number; rechecked: number;
+  stop_yes: number; stop_no: number; stop_percent: number | null;
   recommendations: { flag: string; text: string; students: number | null }[];
 }
 export interface StoreApi {
@@ -95,6 +126,15 @@ export interface ScoringApi {
   student(rec: Record<string, unknown>): StudentResult; classSummary(recs: Record<string, unknown>[]): ClassSummary;
   missingItems(rec: Record<string, unknown>): number[]; pickerOrder(recs: Record<string, unknown>[]): number[];
   toCSV(recs: Record<string, unknown>[], date: string): string; csvFileName(date: string): string; level(t: number | null): number | null; stopPercent(yes: number, no: number): number | null;
+  BONUS_LABEL: Record<string, string>; MARKS: Record<string, string>; COLLECTED: string[]; ROWS: Record<number, number>;
+  RECHECK_N: number;
+  COMP_ITEMS: { id: string; label: string; card?: string; event?: boolean }[]; PRINT_WORDS: string[]; COMP_RES: Record<string, string>; COMP_SUP: Record<string, string>;
+  comprehension(rec: Record<string, unknown>): Comprehension;
+  rowsOf(rec: Record<string, unknown>, n: number, re?: boolean): { marks: RowMark[]; sups: boolean[]; stored: boolean };
+  rowState(m: RowMark, sup: boolean): RowState; scoreRows(n: number, rows: { marks: RowMark[]; sups: boolean[] }, saved: boolean): RowScore;
+  applyRows<T extends Record<string, unknown>>(rec: T, saved?: boolean, re?: boolean): T;
+  rowSummary(rec: Record<string, unknown>, re?: boolean): { scored: number; independent: number; receptive: number; items: Record<number, RowScore> };
+  recheckCount(n: number): number;
 }
 export interface ScreenItem { n: number; key: string; area: string; draft: boolean; optional?: boolean; input: 'words' | 'count' | 'steps' | 'sound' | 'anchor' | 'bonus'; show: string; say: string; rule: string; mat: string[] }
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -112,7 +152,12 @@ export const Sc = () => window.WeHelpScoring;
 export const C = () => window.WEHELP;
 
 export function students(): Student[] { return St().get().students.slice().sort((a, b) => a.no - b.no); }
-export function result(s: Student): StudentResult { return Sc().student(St().toRec(s)); }
+/** One child's result. Recheck selection depends on the whole class, so it is read from the class summary. */
+export function result(s: Student): StudentResult {
+  const list = students(), i = list.findIndex(x => x.id === s.id);
+  return i < 0 ? Sc().student(St().toRec(s)) : summary().students[i];
+}
+export function comp(s: Student): Comprehension { return Sc().comprehension(St().toRec(s)); }
 export function summary(): ClassSummary { return Sc().classSummary(students().map(St().toRec)); }
 export function meName() { return St().me()?.name || ''; }
 /** Change one student and stamp who recorded it (same as the pilot portal). */

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Shell, { canControlBoard, leadOnly, NOT_LEAD } from '@/components/Shell';
 import ClassPulse from '@/components/ClassPulse';
+import CompControls from '@/components/CompControls';
+import LessonProgress from '@/components/LessonProgress';
 import { boardImg, boardUrl, C, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
 import { fillAll, sampleReady } from '@/lib/sample';
 import { Avatar, fmtTime, Ico, toast } from '@/components/ui';
@@ -143,7 +145,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
     const say = pl ? (act.draws.length > 1 ? pl.goEn.replace(/^Go/, 'Next, go') : pl.goEn.replace(/^Go/, 'First, go')) : '';
     return <>
       <h3>{c.game.title} · Go and Stop</h3>
-      <div className="seg" role="group" aria-label="Game part">{[['intro', '1 · Show the places'], ['play', '2 · Play'], ['close', '3 · Who helps here?']].map(([k, l]) =>
+      <div className="seg" role="group" aria-label="Game part">{[['intro', '1 · Show the places'], ['play', '2 · Play']].map(([k, l]) =>
         <button key={k} type="button" className={'btn' + (phase === k ? ' on' : '')} onClick={() => send('gamePhase', k)}>{l}</button>)}</div>
       <button type="button" className="btn pri big" disabled={spinning} onClick={spin}>{spinning ? 'Spinning…' : 'Spin the wheel'}</button>
       <div className="nowcard">{spinning ? <span className="muted">The wheel is spinning…</span> : pl ? <><b>{pl.landmark}</b> · {pl.en}<br />
@@ -189,11 +191,10 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
   }
   if (box.id === 'comp') {
     const order = window.WeHelpScoring.pickerOrder(list.map(St().toRec));
-    return <>
-      <h3>Who to call (second-screen students first)</h3>
+    return <><CompControls bs={bs} send={send} />
+      <h3>Who to call (recheck students first)</h3>
       <div className="chips">{order.map(i => <span key={i} className={'chip' + (sm.students[i].rescreen_needed ? ' on' : '')}>{list[i].name}</span>)}</div>
-      <div className="row"><button type="button" className="btn" onClick={() => send('seqUndo')}>Undo card</button><button type="button" className="btn pri" onClick={() => send('seqCheck')}>Check order</button>
-        <button type="button" className="btn ghost" onClick={() => send('seqNew')}>New order</button></div>
+      <p className="small"><Link href="/assess/board8/">Record each child’s first attempt on the Comprehension check →</Link></p>
     </>;
   }
   return <p className="small muted">The board shows the day’s plan. Point to each picture and say it together.</p>;
@@ -226,15 +227,14 @@ function LessonBody() {
       {lead ? null : <p className="note viewonly"><b>You’re signed in as Assess.</b> You can see everything the lesson lead does here, but only the lesson lead controls the board. Record children in <Link href="/assess/">Assess</Link>.</p>}
       {conn ? null : <p className="note boardhint">Open the board on the classroom TV computer. {St().mode === 'synced' ? 'Sign it in with the board account; it then follows this iPad from any device.' : 'In this-device mode it must be another tab of this same browser.'}</p>}
       <div className="stack" style={{ gap: 14 }} onClickCapture={guardBoard}>
-      <div className="boxes">{c.boxes.map((b: { id: string; n: number; title: string; color: string }) => {
-        const n = list.filter(s => s.obs?.[b.id]).length, p = list.length ? Math.round((n / list.filter(s => s.present !== false).length || 0) * 100) : 0;
-        return <button key={b.id} type="button" className={'bx' + (b.n === cur ? ' on' : b.n < cur ? ' done' : '')} style={{ ['--bc' as string]: color(b) }} onClick={() => send('goto', b.n)}>
-          <i>{b.n}</i><b>{b.title}</b><span className="fill"><i style={{ ['--p' as string]: Math.min(100, p) + '%' }} /></span></button>; })}</div>
+      <LessonProgress cur={cur} />
+      {/* One set of controls at a time (Nov 30): on the whole board, move between parts or open one; with a part open full size, only close it. */}
       <div className="row">
-        <button type="button" className="btn" onClick={() => send('back')}>← Back</button>
-        <button type="button" className={'btn' + (bs.open ? '' : ' pri')} onClick={() => send(bs.open ? 'close' : 'open')}>{bs.open ? 'Close box' : 'Open box full size'}</button>
-        <button type="button" className="btn warn" onClick={() => send('next')}>Done, next →</button>
-        <button type="button" className="btn ghost" onClick={() => send('setFlow', bs.flow === false ? 1 : 0)}>Lesson flow on board: {bs.flow === false ? 'Off' : 'On'}</button>
+        {bs.open ? <button type="button" className="btn pri big" onClick={() => send('close')}>Close box</button> : <>
+          <button type="button" className="btn" onClick={() => send('back')}>← Back</button>
+          <button type="button" className="btn pri" onClick={() => send('open')}>Open box full size</button>
+          <button type="button" className="btn warn" onClick={() => send('next')}>Done, next →</button>
+          <button type="button" className="btn ghost" onClick={() => send('setFlow', bs.flow === false ? 1 : 0)}>Lesson flow on board: {bs.flow === false ? 'Off' : 'On'}</button></>}
         {d.demo && sampleReady(d) ? <button type="button" data-any className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={() => { St().update(x => fillAll(x, St().now())); toast('Sample lesson filled for the 8 demo children'); }}>Fill the whole sample lesson</button> : null}
       </div>
       </div>

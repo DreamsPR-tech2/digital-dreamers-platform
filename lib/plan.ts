@@ -86,7 +86,7 @@ export function genericPlan(C: PlanInput['content']): Record<string, string[]> {
     wall: ['Five Power Words in order: HELP, DO, SEE, GO, STOP'],
     pep: ['H · D · S · G in order, whole class'],
     read: ['Reader Level 2 for everyone (the default)'],
-    comp: [`Picture sequencing with ${C.sequenceCount[2] ?? 3} pictures, whole class`],
+    comp: ['Story retell: put the 3 story cards in order (First · Next · Last), whole class'],
   };
   C.boxes.forEach(b => { if (!g[b.id]) g[b.id] = ['Same as today']; });
   return g;
@@ -170,9 +170,9 @@ export function generatePlan(inp: PlanInput): Plan {
   if (stopNo.length) { add('move', `Model STOP with ${names(stopNo)} next to the leader`, 'chg', `${stopNo.length} had more No than Yes`,
     { saw: `${names(stopNo, 8)}: more STOPs missed than made on the stop check`, means: REG, rule: 'A child who misses more STOPs than they make stands next to the adult who models STOP.' });
     stopNo.forEach(s => { const st = (s.stop || []).filter(Boolean); kid(s, 'Stands next to the leader for STOP', `Stop check: stopped ${st.filter(v => v === 'Y').length} of ${st.length}`); }); }
-  if (helperK.length) add('move', `Helper picture cards in hand for “Who helps here?” · ${names(helperK)}`, 'chg', `${helperK.length} needed support to name the helper`,
-    { saw: `${names(helperK, 8)} marked ◐ or ○ on “Did they name who helps at the place?”`, means: alignText('bk2'), rule: 'A child who couldn’t name the helper gets picture cards to point to (any mode counts).' });
-  helperK.forEach(s => kid(s, 'Helper picture cards at the game', 'Box 4: needed support to name who helps'));
+  if (helperK.length) add('move', `Show each place’s action first, then GO · partner for ${names(helperK)}`, 'chg', `${helperK.length} needed support to go and do the action`,
+    { saw: `${names(helperK, 8)} marked ◐ or ○ on “Did they go to the place and do its action?”`, means: alignText('ol1'), rule: 'A child who needed support with the two steps (go, then do) gets the action modelled first and a partner to copy.' });
+  helperK.forEach(s => kid(s, 'Partner to copy at the game; action modelled first', 'Box 4: needed support to go and do the action'));
 
   /* 5 · Word wall */
   const miss: Record<string, number> = {};
@@ -223,16 +223,16 @@ export function generatePlan(inp: PlanInput): Plan {
     l3.forEach(s => kid(s, 'Reads the Level 3 story to the group', `Primary screen: Level 3 (class Level ${L})`)); }
 
   /* 8 · Comprehension */
-  add('comp', `Picture sequencing with ${C.sequenceCount[L || 2] ?? 3} pictures`, 'same',
-    L ? `${C.sequenceCount[L] ?? 3} pictures is the Level ${L} sequence` : keepWhy('comp', 'Sequencing follows the reader'), keepTrail('comp', 'cp4', 'Puts pictures in order'));
+  add('comp', `Story retell with the 3 cards, then the Level ${L || 2} follow-up (${L === 1 ? 'who found the phone' : L === 3 ? 'explain how a detail shows who found it' : 'who and where'})`, 'same',
+    L ? `Every level orders the same 3 cards; the follow-up is the Level ${L} page of the class packet` : keepWhy('comp', 'The follow-up follows the reader level'), keepTrail('comp', 'cp4', 'Puts pictures in order'));
   const ordK = students.filter(s => notOk(s, 'comp'));
   if (ordK.length) { add('comp', `Call first: ${names(ordK)} · First · Next cards on the table`, 'chg', `${ordK.length} needed support to order the pictures`,
     { saw: `${names(ordK, 8)} marked ◐ or ○ on “Did they put the story pictures in order?”`, means: alignText('cp4'), rule: 'Children who needed support go first, while the pictures are fresh, with First · Next cards.' });
     ordK.forEach(s => kid(s, 'Called first for sequencing, First · Next cards', 'Box 8: needed support ordering the pictures')); }
   const reOpen = students.filter(s => res(s)?.rescreen_needed && !res(s)?.rescreen_done);
-  if (reOpen.length) { add('comp', `Second screen still open: ${names(reOpen)} · finish at centers`, 'new', `${reOpen.length} flagged and not re-screened yet`,
-    { saw: `${names(reOpen, 8)} flagged on the primary screen with no second screen yet`, means: 'A flag means one item needs a second look before we decide what they need', rule: 'Open second screens are finished the next day, at centers.' });
-    reOpen.forEach(s => kid(s, `Second screen: items ${res(s).flagged_items.join(', ')}`, 'Flagged today, not re-screened yet')); }
+  if (reOpen.length) { add('comp', `Recheck still open: ${names(reOpen)} · finish at centers`, 'new', `${reOpen.length} of the bottom three not rechecked yet`,
+    { saw: `${names(reOpen, 8)} in the bottom three on the primary screen, recheck not finished`, means: 'The same screen given again shows whether today’s result holds before we decide what they need', rule: 'Open rechecks are finished the next day, at centers.' });
+    reOpen.forEach(s => kid(s, 'Recheck: the same screen again (items 3–7)', 'In the bottom three today, recheck not finished yet')); }
 
   // Big 5 focus: the lowest domain in today's evidence gets a 5-minute small group in the box that teaches it
   if (P.focus) {

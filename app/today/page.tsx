@@ -15,7 +15,7 @@ function watchList(list: Student[], sm: ReturnType<typeof summary>) {
   const out: { s: Student; why: string }[] = [];
   list.forEach((s, i) => {
     const r = sm.students[i], g = groupOf(readiness(childByName(s.name), s)), nots = Object.entries(s.obs || {}).filter(([, v]) => v === 'no').map(([b]) => BOX_OBS[b]?.short);
-    if (r.rescreen_needed && !r.rescreen_done) out.push({ s, why: `Second screen open · items ${r.flagged_items.join(', ')}` });
+    if (r.rescreen_needed && !r.rescreen_done) out.push({ s, why: 'Recheck at the end: same screen again' });
     else if (nots.length >= 2) out.push({ s, why: `Not yet today: ${nots.join(', ')}` });
     else if (g === 'beg') out.push({ s, why: 'Beginning group · check in early' });
   });
@@ -26,7 +26,7 @@ function Today() {
   const rt = useRuntime(), c = C(), d = St().get(), list = students(), sm = summary(), me = St().mode === 'synced' ? St().member?.() : St().me();
   const bs = rt.board, cur = bs?.cur || 0;
   const here = list.filter(s => s.present === true).length, marked = list.filter(s => s.present !== undefined).length;
-  const obsN = list.reduce((a, s) => a + Object.keys(s.obs || {}).length, 0), obsMax = Math.max(1, list.filter(s => s.present !== false).length * c.boxes.length);
+  const obsN = list.reduce((a, s) => a + Object.keys(s.obs || {}).length, 0);
   const G: Record<Group, number> = { beg: 0, pro: 0, adv: 0 }; list.forEach(s => { const g = groupOf(readiness(childByName(s.name), s)); if (g) G[g]++; });
   const started = marked > 0 || obsN > 0 || sm.screened > 0;
   const tomorrow = nextSchoolDay(d.session.date);
@@ -56,7 +56,6 @@ function Today() {
       <div className="stats">
         <div className="stat" style={{ ['--tb' as string]: 'var(--red-soft)', ['--tc' as string]: '#B52A36' }}><span className="ic"><Ico n="people" s={24} /></span><div><small>Here today</small><b>{marked ? here : '–'} <em>/ {list.length}</em></b></div></div>
         <div className="stat"><span className="ic"><Ico n="check" s={24} /></span><div><small>Primary screen</small><b>{sm.screened} <em>/ {list.length}</em></b></div></div>
-        <div className="stat" style={{ ['--tb' as string]: 'var(--teal-soft)', ['--tc' as string]: 'var(--teal-d)' }}><span className="ic"><Ico n="trend" s={24} /></span><div><small>Box observations</small><b>{Math.round((obsN / obsMax) * 100)}%</b></div></div>
         <div className="stat" style={{ ['--tb' as string]: 'var(--plum-soft)', ['--tc' as string]: '#5B389A' }}><span className="ic"><Ico n="board" s={24} /></span><div><small>Board</small><b style={{ fontSize: '1.05em' }}>{rt.connected ? `Box ${cur} · ${c.boxes[cur - 1]?.title}` : 'Not open'}</b></div></div>
         <div className="stat"><div style={{ width: '100%' }}><small>Groups (readiness)</small>
           <div className="row" style={{ gap: 6, marginTop: 4 }}>{(['adv', 'pro', 'beg'] as Group[]).map(g => <span key={g} className={'g-' + g}><GroupPill g={g} /> <b style={{ fontSize: '.95em' }}>{G[g]}</b></span>)}</div></div></div>
@@ -64,7 +63,7 @@ function Today() {
 
       <div className="g2" style={{ gridTemplateColumns: 'minmax(260px,.8fr) minmax(0,1.6fr)' }}>
         <div className="card pad stack sm">
-          <h3>Who to watch today</h3><p className="tiny muted">Automatic: second screen still open, two “not yet” today, or the Beginning group. Tap to open.</p>
+          <h3>Who to watch today</h3><p className="tiny muted">Automatic: recheck still open, two “not yet” today, or the Beginning group. Tap to open.</p>
           {watch.length ? watch.map(w => <Link key={w.s.id} href={`/child/?id=${w.s.id}`} className="row" style={{ textDecoration: 'none', padding: '8px 0', borderTop: '1px solid var(--line)', flexWrap: 'nowrap' }}>
             <Avatar name={w.s.name} /><span className="grow"><b style={{ color: 'var(--navy)' }}>{w.s.name}</b><br /><span className="small muted">{w.why}</span></span><span className="muted">›</span></Link>)
             : <p className="small muted">Nobody flagged yet.</p>}

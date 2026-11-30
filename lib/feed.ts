@@ -19,6 +19,9 @@ export function alignShort(ind: string | null | undefined) {
 }
 const domOf = (ind: string | null | undefined): DomainId | 'reg' => (ind && INDICATOR[ind] ? domainOf(ind).id : 'reg');
 const ITEM_WHAT: Record<number, string> = { 3: 'Power Words shown', 4: 'says Power Words', 5: 'two-step direction', 6: 'the /h/ sound', 7: 'anchor sentence “We help.”', 8: 'bonus' };
+const COMP_WHAT: Record<string, string> = { first: 'First, the phone goes missing', next: 'Next, Lily asks for help', last: 'Last, the phone comes back', who: 'who found it', where: 'where' };
+const COMP_RES: Record<string, string> = { Y: 'correct', N: 'not yet', NR: 'no response' };
+const COMP_SUP: Record<string, string> = { I: 'on their own', P: 'with an extra cue', M: 'with a model' };
 const OBS_WORD: Record<string, string> = { ok: '✓ on their own', sup: '◐ with support', no: '○ not yet' };
 const given = (v: unknown) => v !== null && v !== undefined && v !== '';
 let seq = 0;
@@ -47,7 +50,16 @@ export function dataEvents(prev: FeedStudent[], next: FeedStudent[], C: FeedCont
       let res = given(a) ? (k === 'bonus' ? String(a) : `${a}/${max}`) : st === 'not_administered' ? 'not administered' : st === 'no_response' ? 'no response' : '';
       if (!res) continue;
       if (k === 'a1' && Array.isArray(x.a1_words) && given(a)) res += ` (${(x.a1_words as string[]).map(w => w.toUpperCase()).join(', ') || 'none'})`;
-      push(`${second ? 'Second screen' : 'Primary screen'} · item ${n}, ${ITEM_WHAT[n]}: ${res}`, alignShort(QC_B5[k]), domOf(QC_B5[k]));
+      push(`${second ? 'Recheck' : 'Primary screen'} · item ${n}, ${ITEM_WHAT[n]}: ${res}`, alignShort(QC_B5[k]), domOf(QC_B5[k]));
+    }
+    // comprehension check (box 8 recording sheet): one event per item answered or changed
+    const ci = (x.b8 as { items?: Record<string, { res?: string | null; sup?: string | null }> } | undefined)?.items || {},
+      co = (y.b8 as { items?: Record<string, { res?: string | null; sup?: string | null }> } | undefined)?.items || {};
+    for (const k of Object.keys(COMP_WHAT)) {
+      const m = ci[k], p = co[k];
+      if (!m?.res || (m.res === p?.res && (m.sup || null) === (p?.sup || null))) continue;
+      push(`Comprehension check · ${COMP_WHAT[k]}: ${COMP_RES[m.res] ?? m.res}${m.res !== 'NR' && m.sup ? `, ${COMP_SUP[m.sup] ?? m.sup}` : ''}`,
+        alignShort(k === 'who' || k === 'where' ? 'cp3' : 'cp4'), 'cp');
     }
     const sa = s.stop || [], so = o.stop || [];
     for (let i = 0; i < Math.max(sa.length, so.length); i++) if ((sa[i] || null) !== (so[i] || null) && sa[i])

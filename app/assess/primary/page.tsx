@@ -1,68 +1,72 @@
 'use client';
-/* Primary screen (assistant): the 9-point screen, same rules and fields as the pilot portal (scoring.js, screen-items.js).
- * Roster → one student → items 3–7 → item 8 bonus → response mode & engagement → Save → summary.
- * For each item the screener records what happened (words shown, how many words, steps, sound, words of "We help.",
- * response mode, support) or taps No response / Not administered; WeHelpScoring.scoreItem gives the score and status.
- * Not administered stays blank (never 0); with any item not administered the teacher sets the level.
- * Second screen: flagged items only (Level 1–2: item 3 with 0–2 words, items 4–7 scored 0). */
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+/* Primary screen (assistant): the Dec 1 Pilot Screen, 9-point scoring and targeted recheck
+ * (LVBD_Dec1_Pilot_Screen_9pt.html, Nov 30 2026), one page per child, laid out as that tool:
+ * info · legend · items 3–7 (one row per response: Correct / Incorrect / NR + Supported; mode and support type per item)
+ * · item 8 bonus · scoring summary (total, starting reader level, responses scored; teacher-set level + reason)
+ * · targeted recheck (who, this child's ranking, selected, tasks and results with "Report as") · notes.
+ * Rows are stored as q3…q7 / q3_sup…; scoring.applyRows() writes the scores and statuses (a1…a5) every other page reads.
+ * NR and blank rows are never zero. Any core item not fully scored → no automatic level: the teacher sets it. */
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import AssessNav from '@/components/AssessNav';
-import { given, meName, result, setField, St, students, summary, teacherFlagText, useRuntime, type ItemStatus, type ScreenItem, type Student } from '@/lib/runtime';
+import { given, meName, result, setField, St, students, summary, teacherFlagText, useRuntime, type RowMark, type ScreenItem, type Student } from '@/lib/runtime';
 import { flagText } from '@/lib/runtime';
 import { INDICATOR, QC_B5, STATUS_ICON, todayEvidence, domainOf } from '@/lib/big5';
 import { fillQuickCheck, sampleReady } from '@/lib/sample';
 import { Avatar, fmtSecs, LevelPill, toast } from '@/components/ui';
 
-const ZERO_REASONS = ['Distracted', 'Did not want to take part', 'Did not seem to understand', 'Upset or tired'];
-const NA_REASONS = ['Ran out of time', 'Child left the screen', 'Not ready today', 'Item skipped by mistake'];
-const STEP_WRAP = 6, STEP_SUM = 7;
-const ITEMS = () => window.WEHELP_ITEMS;
-const CORE = () => ITEMS().filter(it => !it.optional);
-const itemByN = (n: number) => ITEMS().find(it => it.n === n)!;
 const Sc = () => window.WeHelpScoring;
-const firstOpenStep = (s: Student) => { const c = CORE(); for (let i = 0; i < c.length; i++) if (!given(s[c[i].key + '_status'])) return i; return c.length; };
-const fieldKey = (it: ScreenItem, re: boolean) => (re ? it.key.replace(/^a/, 'r') : it.key);
-const powerWords = (t: string) => t.replace(/Big 5 (cards|words)/g, 'Power Word $1');
+const CORE = () => window.WEHELP_ITEMS.filter(it => !it.optional);
+const WORDS = () => Sc().BIG5;
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+const MARK_COLS: [Exclude<RowMark, null>, string][] = [['C', 'Correct'], ['I', 'Incorrect'], ['NR', 'NR']];
 
-/** Recompute score + status for one item from what the screener recorded (same as the pilot portal). */
-function rescore(x: Student, it: ScreenItem, k: string) {
-  if (it.optional) return;
-  const pick = x[k + '_pick'] as string | null | undefined;
-  let res: { score: number | null; status: ItemStatus } | null = null;
-  if (pick) res = Sc().scoreItem(it.n, { status: pick });
-  else if (it.input === 'words') res = x[k + '_done'] ? Sc().scoreItem(it.n, { words: x[k + '_words'] || [] }) : null;
-  else if (it.input === 'count') res = Sc().scoreItem(it.n, { count: x[k + '_count'] });
-  else if (it.input === 'steps') res = Sc().scoreItem(it.n, { steps: x[k + '_steps'], in_order: x[k + '_in_order'] });
-  else if (it.input === 'sound') res = Sc().scoreItem(it.n, { sound: x[k + '_sound'] });
-  else if (it.input === 'anchor') res = Sc().scoreItem(it.n, { anchor: x[k + '_anchor'] });
-  x[k] = res ? res.score : null; x[k + '_status'] = res ? res.status : null;
-  if (x[k] !== 0 && x[k + '_status'] !== 'not_administered' && x.zero_notes) delete x.zero_notes[k];
+/* The 9-point tool's wording for each item (how to give it, the rows, the point range). */
+const TOOL: Record<number, { title: string; pts: string; how: string; rows: () => string[]; extra?: { key: string; label: string; options: string[] } }> = {
+  3: { title: 'Receptive vocabulary', pts: '0–5', how: 'Lay out all 5 picture-word cards. Ask “Show me…” for each word. 1 point per word correctly shown.',
+    rows: () => WORDS().map(w => `Shows “${w}”`) },
+  4: { title: 'Expressive vocabulary', pts: '0–1', how: 'Invite the student to name, sign or otherwise communicate the 5 words. Mark each word; the point is earned at 3 or more of 5.',
+    rows: () => WORDS().map(w => `Communicates “${w}”`) },
+  5: { title: 'Two-step direction', pts: '0–1', how: 'Give one fixed First/Next command. Correct when both steps are completed in order.',
+    rows: () => ['Completes both steps in order'], extra: { key: 'a3_steps', label: 'Steps completed', options: ['0', '1', '2'] } },
+  6: { title: 'Initial sound /h/', pts: '0–1', how: 'Target letter Hh, word “help”. Correct when the student produces the /h/ sound.',
+    rows: () => ['Produces the /h/ sound'] },
+  7: { title: 'We help.', pts: '0–1', how: 'Invite the anchor sentence “We help.” using the student’s communication system. Correct when both words are communicated, in any mode.',
+    rows: () => ['Communicates “We help.” (both words)'], extra: { key: 'a5_anchor', label: 'Words communicated', options: ['0', '1', '2'] } },
+};
+
+/** Change this child's screen (or the recheck, re = true) and rescore it from the rows. */
+function edit(id: string, fn: (x: Student) => void, re = false) {
+  setField(id, x => {
+    // older records (or samples) have no rows yet: start the rows from what was stored
+    const q = re ? 'rq' : 'q';
+    for (const n of Sc().ITEMS) if (!Array.isArray(x[q + n])) { const r = Sc().rowsOf(St().toRec(x), n, re); x[q + n] = r.marks; x[q + n + '_sup'] = r.sups; }
+    fn(x);
+    Sc().applyRows(x, !!(re ? x.re_finished_at : x.finished_at), re);
+  });
 }
-function setItem(id: string, it: ScreenItem, re: boolean, fn: (x: Student, k: string) => void) {
-  const k = fieldKey(it, re);
-  setField(id, x => { fn(x, k); rescore(x, it, k); if (re) x[k + '_at'] = St().now(); });
-}
+/* Field names on this screen or on the recheck (r-prefixed: r1…r5, rq3…rq7, r2_mode…). */
+const fk = (k: string, re: boolean) => (re ? k.replace(/^a/, 'r') : k);
 
 export default function Page() { return <Shell tab="assess"><Suspense fallback={null}><Screen /></Suspense></Shell>; }
 
 function Screen() {
   const rt = useRuntime(), q = useSearchParams();
   if (!rt.ready) return null;
-  const id = q.get('id'), step = q.get('step'), re = q.get('re') === '1';
-  return id ? <OneStudent id={id} step={step === null ? null : +step} re={re} /> : <Roster />;
+  const id = q.get('id');
+  return id ? <OneStudent id={id} re={q.get('re') === '1'} /> : <Roster />;
 }
 
 function status(s: Student) {
-  const r = result(s), core = CORE(), started = core.some(it => given(s[it.key + '_status']) || given(s[it.key]));
+  const r = result(s), core = CORE(), started = core.some(it => given(s[it.key + '_status']) || given(s[it.key])) || Sc().ITEMS.some(n => Array.isArray(s['q' + n]) && (s['q' + n] as RowMark[]).some(Boolean));
   if (r.invalid) return { cls: 'flag', pill: <span className="pill re" title={r.invalid}>Old 0–3 scores · screen again</span> };
-  if (!r.complete) return { cls: started ? 'part' : '', pill: <span className="pill wait">{started ? `In progress · ${core.length - r.missing.length} of ${core.length}` : 'Not screened'}</span> };
-  return { cls: (r.rescreen_needed && !r.rescreen_done) || r.needs_teacher_level ? 'flag' : 'done', pill: <>
-    {r.start_total !== null ? <span className="pill">{r.start_total}/9</span> : <span className="pill">Item {r.not_administered.join(', ')} not given</span>}
+  if (!r.complete) return { cls: started ? 'part' : '', pill: <span className="pill wait">{started ? `In progress · ${r.scored} of 9 scored` : 'Not screened'}</span> };
+  return { cls: r.rescreen_needed && !r.rescreen_done ? 'flag' : r.needs_teacher_level ? 'flag' : 'done', pill: <>
+    {r.start_total !== null ? <span className="pill">{r.start_total}/9</span> : <span className="pill">Incomplete · {r.scored}/9 scored</span>}
     {r.needs_teacher_level ? <span className="pill re">Teacher sets level</span> : <><LevelPill L={r.start_level} />{r.level_override ? <span className="pill">set by teacher</span> : null}</>}
     {r.teacher_flags.includes('zero_total') ? <span className="pill re">Total 0 · review</span> : null}
-    {r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">2nd screen {r.growth! >= 0 ? '+' : ''}{r.growth}</span> : <span className="pill re">2nd screen: {r.flagged_items.length} items</span>) : null}</> };
+    {r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">Recheck {r.re_total ?? r.re_partial_total}/9</span> : <span className="pill re">Recheck at the end</span>) : null}</> };
 }
 
 function Roster() {
@@ -70,218 +74,242 @@ function Roster() {
   return (
     <div className="stack">
       <AssessNav current="primary" />
-      <div className="spread"><p className="muted small">One-to-one, about 2 minutes per child. 9-point screen: items 3–7 (item 3 is 0–5, items 4–7 are 0–1), item 8 bonus not scored. Levels: 0–3 → 1 · 4–6 → 2 · 7–9 → 3. Flagged children then appear under Second screen.</p>
+      <div className="spread"><p className="muted small">One-to-one, 90 to 120 seconds per child, flexible for access needs. Items 3–7 = 0 to 9 points (item 8 bonus is never added).
+        Levels by thirds: 1–3 → Level 1 · 4–6 → Level 2 · 7–9 → Level 3. The bottom {Sc().RECHECK_N} then take the same screen again at the end (Recheck).</p>
         <div className="row"><span className="pill">{sm.screened} of {list.length} screened</span>{sm.class_level ? <><span className="pill">Class level so far</span><LevelPill L={sm.class_level} /></> : null}
           {d.demo && sampleReady(d) && !sm.screened ? <button type="button" className="btn ghost sm" onClick={() => { St().update(x => fillQuickCheck(x, St().now(), false)); toast('Sample screens for the 8 demo children'); }}>Fill sample screens</button> : null}</div></div>
       <div className="roster">{list.map(s => { const st = status(s); return (
-        <button type="button" key={s.id} className={'stu ' + st.cls} onClick={() => router.push(`/assess/primary/?id=${s.id}&step=${result(s).complete ? STEP_SUM : firstOpenStep(s)}`)}>
+        <button type="button" key={s.id} className={'stu ' + st.cls} onClick={() => router.push(`/assess/primary/?id=${s.id}`)}>
           <span className="top"><Avatar name={s.name} /><span><span className="muted tiny">#{s.no}</span><br /><b>{s.name}</b></span>{s.present === false ? <span className="pill wait" style={{ marginLeft: 'auto' }}>not here</span> : null}</span>
           <span className="row" style={{ gap: 5 }}>{st.pill}</span></button>); })}</div>
     </div>);
 }
 
-function OneStudent({ id, step: step0, re }: { id: string; step: number | null; re: boolean }) {
+function OneStudent({ id, re }: { id: string; re: boolean }) {
   const router = useRouter();
   const s0 = St().student(id);
-  useEffect(() => { // start the clock the first time this student is opened (same as the pilot)
+  useEffect(() => { // start the clock the first time this child is opened (same as the pilot)
     if (!s0) return;
-    if (!re && !s0.started_at) setField(id, x => { x.started_at = St().now(); });
+    if (!s0.started_at) setField(id, x => { x.started_at = St().now(); if (!x.screened_by) x.screened_by = meName(); });
     if (re && !s0.re_started_at) setField(id, x => { x.re_started_at = St().now(); });
   }, [id, re, s0]);
-  if (!s0) return <div className="empty">This child isn’t on the roster. <button className="btn" onClick={() => router.push(re ? '/assess/second/' : '/assess/primary/')}>Back to the roster</button></div>;
-  const s = s0, r = result(s), all = ITEMS();
-  const items = re ? r.flagged_items.map(itemByN) : all;
-  const last = re ? items.length : STEP_SUM;
-  const step = step0 === null || isNaN(step0) ? 0 : step0;
-  const go = (n: number) => router.push(`/assess/primary/?id=${id}&step=${n}${re ? '&re=1' : ''}`);
-  const next = () => go(Math.min(step + 1, last));
-
-  const dots = items.map((it, i) => { const k = fieldKey(it, re), v = it.optional ? s.bonus : s[k + '_status'];
-    return <button key={i} type="button" className={i === step ? 'cur' : given(v) ? 'done' : ''} onClick={() => go(i)} aria-label={`Item ${it.n}`}>{it.optional ? '★' : it.n}</button>; });
-  if (!re) dots.push(<button key="w" type="button" className={step === STEP_WRAP ? 'cur' : given(s.response_mode) && given(s.engaged) ? 'done' : ''} onClick={() => go(STEP_WRAP)} aria-label="Mode and engagement">✎</button>);
-
-  let body;
-  if (step < items.length) body = <ItemView s={s} it={items[step]} re={re} onNext={next} onPrev={() => step > 0 && go(step - 1)} />;
-  else if (!re && step === STEP_WRAP) body = <WrapView s={s} onPrev={() => go(step - 1)} onSave={() => {
-    const miss = Sc().missingItems(St().toRec(s)); if (miss.length) { toast('Record item ' + miss.join(', ') + ' first'); return; }
-    setField(id, x => { x.finished_at = St().now(); x.screened_by = meName(); }); go(STEP_SUM); }} />;
-  else body = re ? <ReSummary s={s} onEdit={() => go(0)} onDone={() => router.push('/assess/second/')} /> :
-    <Summary s={s} onEdit={() => go(0)} onContinue={() => go(firstOpenStep(s))} onNextStu={() => { const nx = students().find(x => x.id !== id && !result(x).complete); router.push(nx ? `/assess/primary/?id=${nx.id}&step=0` : '/assess/primary/'); }} />;
-
+  if (!s0) return <div className="empty">This child isn’t on the roster. <button className="btn" onClick={() => router.push('/assess/primary/')}>Back to the roster</button></div>;
+  const s = s0, r = result(s), saved = !!s.finished_at;
+  if (re) return <RecheckScreen s={s} />;
+  const save = () => {
+    edit(id, x => { x.finished_at = x.finished_at || St().now(); if (!x.screened_by) x.screened_by = meName(); });
+    toast(`${s.name}: screen saved`);
+  };
+  const nextKid = () => { const nx = students().find(x => x.id !== id && !result(x).complete && x.present !== false); router.push(nx ? `/assess/primary/?id=${nx.id}` : '/assess/primary/'); };
   return (
-    <div className="stack">
-      <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push(re ? '/assess/second/' : '/assess/primary/')}>← Roster</button><Avatar name={s.name} /><span className="who">{s.name}</span>
-        {re ? <span className="pill re">Second screen</span> : null}<Clock s={s} re={re} /></div>
-      <div className="steps">{dots}</div>
-      <div className="card pad">{body}</div>
+    <div className="stack p9">
+      <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push('/assess/primary/')}>← Roster</button><Avatar name={s.name} /><span className="who">{s.name}</span>
+        {saved ? <span className="pill ok">Saved</span> : <span className="pill wait">Not saved yet</span>}<Clock s={s} /></div>
+      <div className="p9-head card pad">
+        <h1>Little Voices, Big DREAMS</h1>
+        <div className="sub">Unit 3: Community Helpers · Dec 1 Pilot Screen</div>
+        <div className="sub2">9-point scoring key · levels by thirds · targeted recheck</div>
+        <div className="p9-info">
+          <label><span>Student</span><input type="text" value={s.name} readOnly /></label>
+          <label><span>Screener</span><input type="text" defaultValue={s.screened_by || meName()} onChange={e => { const v = e.target.value; setField(id, x => { x.screened_by = v; }); }} /></label>
+          <label><span>Date</span><input type="date" defaultValue={(s.screen_date as string) || St().get().session.date} onChange={e => { const v = e.target.value; setField(id, x => { x.screen_date = v; }); }} /></label>
+          <label><span>Collected</span><select value={s.collected || ''} onChange={e => { const v = e.target.value || null; setField(id, x => { x.collected = v; }); }}>
+            <option value="">Select</option>{Sc().COLLECTED.map(c => <option key={c}>{c}</option>)}</select></label>
+        </div>
+        <div className="p9-legend">
+          <strong>Correct = 1 point &nbsp;|&nbsp; Incorrect = 0 points &nbsp;|&nbsp; NR = no response (not scored)</strong>
+          <span>Tap one result per row. Tap it again to clear it. A blank row means the item was not administered.</span>
+          <span>Tick Supported when the student needed a prompt or a model. Leave it blank for an independent response.</span>
+          <span>Any response mode counts: speech, point, eye gaze, gesture, sign, AAC. Mode and support are recorded and do not change the points.</span>
+          <span>Total = Items 3 to 7 = 0 to 9. Item 8 is a bonus and is never added. Target time: 90 to 120 seconds per student, kept flexible for access needs.</span>
+        </div>
+      </div>
+      {CORE().map(it => <ItemCard key={it.n} s={s} it={it} />)}
+      <BonusCard s={s} />
+      <ScoringSummary s={s} />
+      <Recheck s={s} />
+      <div className="card pad stack sm"><label className="p9-lbl" htmlFor="p9notes">Notes</label>
+        <textarea id="p9notes" className="p9-notes" defaultValue={s.screen_notes || ''} onChange={e => { const v = e.target.value; setField(id, x => { x.screen_notes = v; }); }} /></div>
+      <Evidence s={s} />
+      <div className="navrow noprint">
+        <button type="button" className="btn" onClick={() => window.print()}>Print</button>
+        <button type="button" className="btn ghost" onClick={() => { if (!confirm(`Clear all of ${s.name}’s screen scores and information?`)) return; clearScreen(id); }}>Clear all</button>
+        <span className="grow" />
+        <button type="button" className="btn pri big" onClick={save}>{saved ? 'Save changes' : 'Save screen'}</button>
+        <button type="button" className="btn big" onClick={() => { if (!saved) save(); nextKid(); }}>Next child →</button>
+      </div>
+      {r.unscored.length && saved ? <p className="small muted">Item {r.unscored.join(', ')} not fully scored (no response or not administered): no automatic level.</p> : null}
     </div>);
 }
 
-function Clock({ s, re }: { s: Student; re: boolean }) {
-  const from = re ? s.re_started_at : s.started_at, to = re ? null : s.finished_at;
+/** The recheck: the exact same items 3–7 given again at the end of the lesson, recorded on their own (r-fields). */
+function RecheckScreen({ s }: { s: Student }) {
+  const router = useRouter(), r = result(s), saved = !!s.re_finished_at;
+  const save = () => { edit(s.id, x => { x.re_finished_at = x.re_finished_at || St().now(); x.re_by = x.re_by || meName(); }, true); toast(`${s.name}: recheck saved`); };
+  const next = () => { const list = students(), sm = summary(); const nx = list.find((x, i) => x.id !== s.id && sm.students[i].rescreen_needed && !sm.students[i].rescreen_done);
+    router.push(nx ? `/assess/primary/?id=${nx.id}&re=1` : '/assess/second/'); };
+  return (
+    <div className="stack p9">
+      <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push('/assess/second/')}>← Recheck list</button><Avatar name={s.name} /><span className="who">{s.name}</span>
+        <span className="pill re">Recheck</span>{saved ? <span className="pill ok">Saved</span> : <span className="pill wait">Not saved yet</span>}</div>
+      <div className="note"><b>Recheck: the same screen again.</b> Give items 3–7 exactly as in the first screen: same cards, same prompts, same accommodations.
+        Mark each response as it happens; this does not change the first screen. First screen: <b>{r.start_total ?? r.partial_total}/9</b>{r.start_level ? <> · Level {r.start_level}</> : null}.</div>
+      {CORE().map(it => <ItemCard key={it.n} s={s} it={it} re />)}
+      <section className="card pad stack sm p9-sec">
+        <h2>Recheck result</h2>
+        <div className="p9-tiles">
+          <div className="tile"><div className="n">{r.start_total ?? '–'}</div><div className="t">first screen, of 9</div></div>
+          <div className="tile"><div className="n">{r.re_total ?? r.re_partial_total}</div><div className="t">recheck, of 9{r.re_total === null ? ' (so far)' : ''}</div></div>
+          <div className="tile"><div className="n">{r.re_change === null ? '–' : (r.re_change >= 0 ? '+' : '') + r.re_change}</div><div className="t">change{r.re_level ? ` · recheck Level ${r.re_level}` : ''}</div></div>
+        </div>
+        <p className="p9-note">Same rules as the first screen: NR and blank rows are not scored; any item not fully scored means no recheck total.</p>
+      </section>
+      <div className="navrow noprint"><span className="grow" />
+        <button type="button" className="btn pri big" onClick={save}>{saved ? 'Save changes' : 'Save recheck'}</button>
+        <button type="button" className="btn big" onClick={() => { if (!saved) save(); next(); }}>Next recheck →</button></div>
+    </div>);
+}
+
+function clearScreen(id: string) {
+  setField(id, x => {
+    for (const n of Sc().ITEMS) { delete x['q' + n]; delete x['q' + n + '_sup']; const k = Sc().KEY[n]; x[k] = null; x[k + '_status'] = null; x[k.replace(/^a/, 'r')] = null; x[k.replace(/^a/, 'r') + '_status'] = null; }
+    for (const k of ['a1_words', 'a2_count', 'a2_mode', 'a2_support', 'a3_steps', 'a3_in_order', 'a3_mode', 'a3_support', 'a4_mode', 'a4_support', 'a5_anchor', 'a5_mode', 'a5_support',
+      'a1_mode', 'a1_support', 'bonus', 'bonus_mode', 'bonus_support', 'level_override', 'level_override_reason', 'level_override_by', 'rc', 'recheck_pick', 'recheck_reason',
+      'collected', 'screen_notes', 'finished_at', 'started_at', 'screen_date']) delete x[k];
+    x.zero_notes = {};
+  });
+}
+
+function Clock({ s }: { s: Student }) {
+  const from = s.started_at, to = s.finished_at;
   const [, tick] = useState(0);
   useEffect(() => { if (!from || to) return; const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, [from, to]);
   if (!from) return <span className="clock" />;
   const ms = (to ? Date.parse(to) : Date.now()) - Date.parse(from);
-  return <span className={'clock' + (!re && ms > 120000 ? ' slow' : '')}>⏱ {fmtSecs(ms)}</span>;
+  return <span className={'clock' + (ms > 120000 ? ' slow' : '')}>⏱ {fmtSecs(ms)}</span>;
 }
 
 function Wait5() {
   const [st, setSt] = useState<'' | 'run' | 'end'>(''), t = useRef<ReturnType<typeof setTimeout>>(undefined);
-  return <button type="button" className={'btn wait5 ' + st} onClick={() => { setSt(''); requestAnimationFrame(() => setSt('run')); clearTimeout(t.current); t.current = setTimeout(() => setSt('end'), 5000); }}><i />⏱ Wait 5 s</button>;
+  return <button type="button" className={'btn wait5 sm ' + st} onClick={() => { setSt(''); requestAnimationFrame(() => setSt('run')); clearTimeout(t.current); t.current = setTimeout(() => setSt('end'), 5000); }}><i />⏱ Wait 5 s</button>;
 }
 
-const SUPPORT = () => Object.entries(Sc().SUPPORT);
-function OptRow({ title, cur, list, onPick }: { title: string; cur: unknown; list: [string, string][]; onPick: (v: string) => void }) {
-  return <div className="missed"><b>{title}</b><div className="chips">{list.map(([v, label]) =>
-    <button key={v} type="button" className={'chip' + (cur === v ? ' on' : '')} aria-pressed={cur === v} onClick={() => onPick(v)}>{label}</button>)}</div></div>;
+function Sel({ label, value, options, first = 'Select', onChange }: { label: string; value: string; options: [string, string][]; first?: string; onChange: (v: string | null) => void }) {
+  // a value stored before the 9-point tool (e.g. mode "Spanish" or "pointing") still shows instead of falling back to "Select"
+  if (value && !options.some(([v]) => v === value)) options = [...options, [value, value]];
+  return <label className="p9-sel"><span>{label}</span><select value={value} onChange={e => onChange(e.target.value || null)}>
+    <option value="">{first}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
 }
+const MODES = (): [string, string][] => Sc().RESPONSE_MODES.map(m => [m, m]);
+const SUPPORT_TYPES: [string, string][] = [['prompt', 'Prompt'], ['model', 'Model']];
 
-function ItemView({ s, it, re, onNext, onPrev }: { s: Student; it: ScreenItem; re: boolean; onNext: () => void; onPrev: () => void }) {
-  const k = fieldKey(it, re), v = s[k] as number | null | undefined, st = s[k + '_status'] as string | null | undefined;
-  const pick = s[k + '_pick'] as string | null | undefined, off = !!pick;
-  const note = (s.zero_notes || {})[k] || '';
+function ItemCard({ s, it, re = false }: { s: Student; it: ScreenItem; re?: boolean }) {
+  const n = it.n, k = fk(it.key, re), q = re ? 'rq' : 'q', tool = TOOL[n], rec = St().toRec(s);
+  const rows = Sc().rowsOf(rec, n, re), sc = Sc().scoreRows(n, rows, !!(re ? s.re_finished_at : s.finished_at));
   const b5 = QC_B5[it.key];
-  const set = (fn: (x: Student, k: string) => void) => setItem(s.id, it, re, fn);
-  const raw = (f: string, val: unknown) => set((x, kk) => { x[kk + '_' + f] = val; x[kk + '_pick'] = null; });
-  const opt = (f: string) => (val: string) => set((x, kk) => { x[kk + '_' + f] = x[kk + '_' + f] === val ? null : val; });
-  const btn = (on: boolean, label: ReactNode, onClick: () => void, key?: string | number) =>
-    <button key={key ?? String(label)} type="button" className={'sc' + (on ? ' on' : '')} aria-pressed={on} onClick={onClick}><b>{label}</b></button>;
-  const modes: [string, string][] = Sc().RESPONSE_MODES.map(m => [m, m]);
-
-  let inputs: ReactNode = null;
-  if (it.input === 'words') {
-    const ALL = Sc().BIG5, got = (s[k + '_words'] as string[] | undefined) || [], done = !!s[k + '_done'];
-    inputs = <div className="missed"><b>Tap each Power Word the child shows correctly</b>
-      <div className="chips">{ALL.map(w => <button key={w} type="button" className={'chip got' + (!off && got.includes(w) ? ' on' : '')} aria-pressed={!off && got.includes(w)} onClick={() =>
-        set((x, kk) => { const g = new Set((x[kk + '_words'] as string[] | undefined) || []); if (g.has(w)) g.delete(w); else g.add(w);
-          x[kk + '_words'] = ALL.filter(y => g.has(y)); x[kk + '_done'] = true; x[kk + '_pick'] = null; })}>{w}</button>)}
-        <button type="button" className={'chip' + (!off && done && !got.length ? ' on' : '')} onClick={() => set((x, kk) => { x[kk + '_words'] = []; x[kk + '_done'] = true; x[kk + '_pick'] = null; })}>None correct (tried)</button></div>
-      <span className="muted small">{off || !done ? 'Not recorded yet.' : `${got.length} of 5 correct.`}</span></div>;
-  } else if (it.input === 'count') {
-    const c = s[k + '_count'];
-    inputs = <><div className="missed"><b>How many of the 5 Power Words did the child communicate?</b></div>
-      <div className="scores six">{[0, 1, 2, 3, 4, 5].map(n => btn(!off && c === n, n, () => raw('count', n), n))}</div>
-      <OptRow title="Response mode" cur={s[k + '_mode']} list={modes} onPick={opt('mode')} />
-      <OptRow title="Support" cur={s[k + '_support']} list={SUPPORT()} onPick={opt('support')} /></>;
-  } else if (it.input === 'steps') {
-    const sp = s[k + '_steps'], io = s[k + '_in_order'];
-    const stepsBtn = (n: number, order: boolean | null, label: string, on: boolean) => btn(!off && on, label, () => set((x, kk) => { x[kk + '_steps'] = n; x[kk + '_in_order'] = order; x[kk + '_pick'] = null; }), label);
-    inputs = <><div className="scores txt">{[stepsBtn(0, null, 'No steps', sp === 0), stepsBtn(1, null, 'One step', sp === 1),
-      stepsBtn(2, false, 'Both steps, out of order', sp === 2 && io === false), stepsBtn(2, true, 'Both steps, in order', sp === 2 && io !== false)]}</div>
-      <OptRow title="Assistance" cur={s[k + '_support']} list={SUPPORT()} onPick={opt('support')} /></>;
-  } else if (it.input === 'sound') {
-    const so = s[k + '_sound'];
-    inputs = <div className="scores txt">{btn(!off && so === true, 'Correct sound', () => raw('sound', true))}{btn(!off && so === false, 'Incorrect sound', () => raw('sound', false))}</div>;
-  } else if (it.input === 'anchor') {
-    const an = s[k + '_anchor'];
-    inputs = <><div className="scores txt">{btn(!off && an === 2, 'Both words: “We help.”', () => raw('anchor', 2))}{btn(!off && an === 1, 'One word', () => raw('anchor', 1))}{btn(!off && an === 0, 'Tried, no words', () => raw('anchor', 0))}</div>
-      <OptRow title="Response mode" cur={s[k + '_mode']} list={modes} onPick={opt('mode')} />
-      <OptRow title="Support" cur={s[k + '_support']} list={SUPPORT()} onPick={opt('support')} /></>;
-  } else if (it.input === 'bonus') {
-    inputs = <div className="scores txt">{Sc().BONUS.map(b => btn(s.bonus === b, b, () => setField(s.id, x => { x.bonus = x.bonus === b ? null : b; }), b))}</div>;
-  }
-
+  const setMark = (ri: number, m: Exclude<RowMark, null>) => edit(s.id, x => { const a = (x[q + n] as RowMark[]).slice(); a[ri] = a[ri] === m ? null : m; x[q + n] = a; }, re);
+  const setSup = (ri: number) => edit(s.id, x => { const a = (x[q + n + '_sup'] as boolean[]).slice(); a[ri] = !a[ri]; x[q + n + '_sup'] = a; }, re);
   return (
-    <div className="item stack sm">
-      <div className="area">{it.optional ? 'Item 8 · Bonus' : 'Item ' + it.n} · {it.area}{it.draft ? <span className="draft">draft wording</span> : null}{re ? <span className="pill" style={{ marginLeft: 8 }}>started at {String(s[it.key])}</span> : null}</div>
-      <div className="show"><b>Show:</b> {powerWords(it.show)}</div>
-      <div className="say">{it.say}</div>
-      <div className="row"><Wait5 />
-        {b5 ? <span className="tiny muted" style={{ marginLeft: 'auto' }}><span className="sw" style={{ background: domainOf(b5).color }} /> Big 5 evidence: {INDICATOR[b5].text}</span> : null}</div>
-      <p className="small muted" style={{ margin: 0 }}>{it.rule}</p>
-      {inputs}
-      {it.optional ? null : <>
-        <div className="row">
-          <button type="button" className={'chip' + (pick === 'no_response' ? ' on' : '')} onClick={() => set((x, kk) => { x[kk + '_pick'] = x[kk + '_pick'] === 'no_response' ? null : 'no_response'; })}>No response</button>
-          <button type="button" className={'chip' + (pick === 'not_administered' ? ' on' : '')} onClick={() => set((x, kk) => { x[kk + '_pick'] = x[kk + '_pick'] === 'not_administered' ? null : 'not_administered'; })}>Not administered</button></div>
-        <div className="stat"><small>Result</small><b>{st ? <>{v === null || v === undefined ? 'blank' : <>{v}<em> / {Sc().MAX[it.n]}</em></>} · {Sc().STATUS[st as ItemStatus]}</> : <em>not recorded yet</em>}</b></div>
-        {st === 'not_administered' || v === 0 ? <div className="zero"><b>{st === 'not_administered' ? 'Why not administered?' : 'If 0, why?'}</b>
-          <div className="chips">{(st === 'not_administered' ? NA_REASONS : ZERO_REASONS).map(z => <button key={z} type="button" className={'chip' + (note === z ? ' on' : '')} onClick={() => setField(s.id, x => { x.zero_notes = { ...(x.zero_notes || {}), [k]: z }; })}>{z}</button>)}</div>
-          <input type="text" defaultValue={note} key={k + note} placeholder="Or type a short note" onChange={e => { const val = e.target.value; setField(s.id, x => { x.zero_notes = { ...(x.zero_notes || {}), [k]: val }; }); }} /></div> : null}
-      </>}
-      <div className="navrow"><button type="button" className="btn" onClick={onPrev}>← Back</button>
-        <button type="button" className="btn pri big" disabled={!(given(st) || it.optional)} onClick={onNext}>Next →</button></div>
-    </div>);
+    <section className="p9-item card">
+      <h2><span>Item {n}. {tool.title}</span><span className="pts">{tool.pts} points</span></h2>
+      <div className="body">
+        <div className="how">{tool.how}</div>
+        <div className="row" style={{ gap: 8 }}><span className="small"><b>Say:</b> {it.say}</span><Wait5 />
+          {b5 ? <span className="tiny muted" style={{ marginLeft: 'auto' }}><span className="sw" style={{ background: domainOf(b5).color }} /> Big 5: {INDICATOR[b5].text}</span> : null}</div>
+        <table className="p9-tab"><thead><tr><th className="w">Response</th>{MARK_COLS.map(([, l]) => <th key={l}>{l}</th>)}<th className="supc">Supported</th></tr></thead>
+          <tbody>{tool.rows().map((label, ri) => <tr key={ri}><td>{label}</td>
+            {MARK_COLS.map(([m, l]) => { const on = rows.marks[ri] === m;
+              return <td key={m} className="box"><button type="button" className={'tick m' + m + (on ? ' on' : '')} aria-pressed={on} aria-label={`${label}: ${l}`} onClick={() => setMark(ri, m)}>{on ? '✓' : ''}</button></td>; })}
+            <td className="box supc"><button type="button" className={'tick sup' + (rows.sups[ri] ? ' on' : '')} aria-pressed={rows.sups[ri]} aria-label={`${label}: supported`} onClick={() => setSup(ri)}>{rows.sups[ri] ? '✓' : ''}</button></td>
+          </tr>)}</tbody></table>
+        <div className="p9-row2">
+          <Sel label="Response mode" value={String(s[k + '_mode'] || '')} options={MODES()} onChange={v => setField(s.id, x => { x[k + '_mode'] = v; })} />
+          <Sel label="Support type, if any" first="None" value={String(s[k + '_support'] === 'independent' ? '' : s[k + '_support'] || '')} options={SUPPORT_TYPES} onChange={v => setField(s.id, x => { x[k + '_support'] = v; })} />
+          {tool.extra ? (() => { const ek = fk(tool.extra.key, re); return <Sel label={tool.extra.label} value={given(s[ek]) ? String(s[ek]) : ''} options={tool.extra.options.map(o => [o, o])}
+            onChange={v => setField(s.id, x => { x[ek] = v === null ? null : +v; if (n === 5) x[fk('a3_in_order', re)] = v === '2' ? (x[q + '5'] as RowMark[])?.[0] === 'C' : null; })} />; })() : null}
+        </div>
+        <div className="p9-status">{sc.text}{sc.status === 'not_administered' ? 'Not administered' : ''}</div>
+      </div>
+    </section>);
 }
 
-function WrapView({ s, onPrev, onSave }: { s: Student; onPrev: () => void; onSave: () => void }) {
-  const miss = Sc().missingItems(St().toRec(s));
+function BonusCard({ s }: { s: Student }) {
   return (
-    <div className="item stack">
-      <div className="area">Before you save</div>
-      <h3>Main response mode</h3>
-      <div className="chips">{Sc().RESPONSE_MODES.map(m => <button key={m} type="button" className={'chip' + (s.response_mode === m ? ' on' : '')} onClick={() => setField(s.id, x => { x.response_mode = x.response_mode === m ? null : m; })}>{m}</button>)}</div>
-      <h3>Motivated and engaged?</h3>
-      <div className="row"><button type="button" className={'btn' + (s.engaged === true ? ' on' : '')} onClick={() => setField(s.id, x => { x.engaged = true; })}>Yes</button>
-        <button type="button" className={'btn' + (s.engaged === false ? ' on' : '')} onClick={() => setField(s.id, x => { x.engaged = false; })}>No</button></div>
-      <input type="text" defaultValue={s.engagement_note || ''} placeholder="One-line note (children never see this)" onChange={e => { const v = e.target.value; setField(s.id, x => { x.engagement_note = v; }); }} />
-      {miss.length ? <div className="zero"><b>Still missing: item {miss.join(', ')}</b><span className="small">Record a result for each item, or mark it Not administered. A missing item is never a zero.</span></div> : null}
-      <div className="navrow"><button type="button" className="btn" onClick={onPrev}>← Back</button><button type="button" className="btn pri big" disabled={!!miss.length} onClick={onSave}>Save screen</button></div>
-    </div>);
+    <section className="p9-item card">
+      <h2><span>Item 8. Bonus: sentence building</span><span className="pts">Not scored</span></h2>
+      <div className="body">
+        <div className="how">Offer a contextual sentence frame to students ready for a greater challenge (“I see a ___.”). Never added to the total and never rechecked.</div>
+        <div className="p9-row2">
+          <Sel label="Bonus result" first="Not offered" value={s.bonus && s.bonus !== 'Not offered' ? s.bonus : ''} options={(['Completed', 'Attempted'] as const).map(b => [b, Sc().BONUS_LABEL[b]])}
+            onChange={v => setField(s.id, x => { x.bonus = v; })} />
+          <Sel label="Response mode" value={String(s.bonus_mode || '')} options={MODES()} onChange={v => setField(s.id, x => { x.bonus_mode = v; })} />
+          <Sel label="Support type, if any" first="None" value={String(s.bonus_support || '')} options={SUPPORT_TYPES} onChange={v => setField(s.id, x => { x.bonus_support = v; })} />
+        </div>
+      </div>
+    </section>);
+}
+
+function ScoringSummary({ s }: { s: Student }) {
+  const r = result(s), saved = !!s.finished_at, rec = St().toRec(s), rs = Sc().rowSummary(rec);
+  const anyMark = Sc().ITEMS.some(n => Sc().rowsOf(rec, n).marks.some(Boolean));
+  const total = r.start_total ?? r.partial_total ?? 0;
+  const complete = r.start_total !== null;
+  const flag = !anyMark ? '' : complete && r.start_total === 0 ? teacherFlagText('zero_total')
+    : !complete ? teacherFlagText('set_level') : '';
+  const notes = r.complete ? r.flags.map(flagText) : [];
+  return (
+    <section className="card pad stack sm p9-sec">
+      <h2>Scoring Summary</h2>
+      <div className="p9-tiles">
+        <div className="tile"><div className="n">{total}</div><div className="t">points of 9</div></div>
+        <div className="tile"><div className="n">{complete ? 'Level ' + r.auto_level : '–'}</div><div className="t">Starting reader level</div></div>
+        <div className="tile"><div className="n">{rs.scored} / 9</div><div className="t">Responses scored</div></div>
+      </div>
+      {flag ? <div className="p9-flag">{flag}</div> : null}
+      <table className="p9-tab ctr"><thead><tr><th>Item</th><th>Points</th><th>Max</th><th>Status</th></tr></thead><tbody>
+        {Sc().ITEMS.map(n => { const it = rs.items[n], rowsN = Sc().rowsOf(rec, n), marked = rowsN.marks.some(Boolean);
+          return <tr key={n}><td>{n}. {TOOL[n].title}</td><td>{it.done || it.score ? it.score : '–'}</td><td>{Sc().MAX[n]}</td>
+            <td>{it.done ? 'Scored' : marked ? 'Incomplete or not scored' : 'Not administered'}</td></tr>; })}</tbody></table>
+      <p className="p9-note">Levels: 1 to 3 points = Level 1 · 4 to 6 = Level 2 · 7 to 9 = Level 3. A total of 0 starts at Level 1 and is flagged for the teacher. If any core item is not scored, no level is assigned automatically; the teacher sets it.</p>
+      {notes.length ? <div className="reco">{notes.map(t => <div key={t}>{t}</div>)}</div> : null}
+      <div className="p9-two">
+        <Sel label="Teacher-set level" first="No change" value={r.level_override ? String(r.level_override) : ''} options={[['1', 'Level 1'], ['2', 'Level 2'], ['3', 'Level 3']]}
+          onChange={v => setField(s.id, x => { x.level_override = v ? +v : null; x.level_override_by = meName(); x.level_override_at = St().now(); })} />
+        <label className="p9-sel"><span>Reason for teacher-set level</span><input type="text" defaultValue={s.level_override_reason || ''} onChange={e => { const v = e.target.value; setField(s.id, x => { x.level_override_reason = v; }); }} /></label>
+      </div>
+      {r.complete ? <div className="row small"><span className="muted">Starting level used today:</span>{r.start_level ? <LevelPill L={r.start_level} /> : <span className="pill re">teacher to set</span>}
+        {r.level_override ? <span className="muted">set by {s.level_override_by || 'teacher'}</span> : null}</div>
+        : !saved ? <p className="small muted">Save the screen when you are done; blank rows are then recorded as not administered.</p> : null}
+    </section>);
+}
+
+function Recheck({ s }: { s: Student }) {
+  const router = useRouter(), sm = summary(), list = students(), ix = list.findIndex(x => x.id === s.id), r = sm.students[ix];
+  const N = Sc().RECHECK_N;
+  const anyMark = Sc().ITEMS.some(n => Sc().rowsOf(St().toRec(s), n).marks.some(Boolean));
+  const rank = !anyMark ? 'not scored yet'
+    : (r.start_total === null ? 'incomplete record · ' : '') + `total ${r.start_total ?? r.partial_total} of 9 · independently correct ${r.independent} of 9 · receptive vocabulary ${r.receptive} of 5`;
+  return (
+    <section className="card pad stack sm p9-sec" id="recheck">
+      <h2>Recheck</h2>
+      <p className="p9-note"><b>Who:</b> the bottom {N} children of the class with complete results{list.length ? ` (${N} of ${list.length})` : ''}. Ranked by lowest total, then fewer independently correct responses, then lower receptive vocabulary.
+        The teacher settles a tie at the cut-off and may add or remove a child with a reason. Incomplete records are never ranked as zero.</p>
+      <p className="p9-note"><b>How:</b> at the end of the lesson, the child takes <b>this same screen again</b> (items 3–7, same cards, prompts and accommodations). It is recorded on its own and compared with the first screen.</p>
+      <p className="p9-note"><b>This child, for ranking:</b> {rank}{r.recheck_rank ? ` · ranks ${r.recheck_rank} of ${sm.recheck_complete}` : ''}</p>
+      {r.recheck_tie ? <span className="pill re">Tie at the cut-off: teacher decides</span> : null}
+      <label className="p9-pick"><input type="checkbox" checked={r.recheck_selected} onChange={e => { const on = e.target.checked;
+        setField(s.id, x => { x.recheck_pick = on === r.recheck_auto ? null : on; }); }} /> Recheck this child{r.recheck_auto ? ` (in the bottom ${N})` : ''}
+        {s.recheck_pick === true || s.recheck_pick === false ? <span className="pill">{s.recheck_pick ? 'added' : 'removed'} by the teacher</span> : null}</label>
+      <label className="p9-sel"><span>Reason, if added or removed by the teacher</span><input type="text" defaultValue={s.recheck_reason || ''} onChange={e => { const v = e.target.value; setField(s.id, x => { x.recheck_reason = v; }); }} /></label>
+      {r.recheck_selected ? <div className="row">
+        {r.rescreened ? <span className="pill">{r.start_total ?? '–'} → {r.re_total ?? r.re_partial_total}/9{r.re_change !== null ? ` (${r.re_change >= 0 ? '+' : ''}${r.re_change})` : ''}</span> : null}
+        <button type="button" className="btn warn" onClick={() => router.push(`/assess/primary/?id=${s.id}&re=1`)}>{r.rescreen_done ? 'Open the recheck' : r.rescreened ? 'Continue the recheck' : 'Start the recheck'}</button></div> : null}
+    </section>);
 }
 
 function Evidence({ s }: { s: Student }) {
   const ev = Object.values(todayEvidence(s)).filter(e => e.source.startsWith('Primary'));
   if (!ev.length) return null;
-  return <div className="stack sm"><h3>Big 5 evidence from this screen</h3><div className="b5ev">{ev.map(e =>
+  return <div className="stack sm noprint"><h3>Big 5 evidence from this screen</h3><div className="b5ev">{ev.map(e =>
     <span key={e.ind} className="chip" title={e.source}><span className="sw" style={{ background: domainOf(e.ind).color }} />{STATUS_ICON[e.status]} {INDICATOR[e.ind].text}</span>)}</div></div>;
-}
-
-/** Teacher override: required when an item was not administered, optional otherwise. */
-function LevelPicker({ s }: { s: Student }) {
-  const r = result(s), need = r.not_administered.length > 0;
-  return (
-    <div className="card pad stack sm">
-      <h3>{need ? 'Teacher sets the starting level' : 'Change the starting level'}</h3>
-      <p className="small muted" style={{ margin: 0 }}>{need ? `Item ${r.not_administered.join(', ')} was not administered, so there is no automatic level.` : `Automatic level: ${r.auto_level}. Only change it if the teacher decides to.`}</p>
-      <div className="row">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (r.level_override === L ? ' on' : '')}
-        onClick={() => setField(s.id, x => { x.level_override = x.level_override === L ? null : L; x.level_override_by = meName(); x.level_override_at = St().now(); })}>Level {L}</button>)}</div>
-      {r.level_override ? <><input type="text" defaultValue={s.level_override_reason || ''} placeholder="Reason (saved with the level)" onChange={e => { const v = e.target.value; setField(s.id, x => { x.level_override_reason = v; }); }} />
-        {s.level_override_by ? <span className="small muted">Set by {s.level_override_by}</span> : null}</> : null}
-    </div>);
-}
-
-function Summary({ s, onEdit, onContinue, onNextStu }: { s: Student; onEdit: () => void; onContinue: () => void; onNextStu: () => void }) {
-  const r = result(s);
-  if (!r.complete) return <div className="stack"><p>This screen isn’t finished. Missing item {r.missing.join(', ')}.</p><button className="btn pri" type="button" onClick={onContinue}>Continue screen</button></div>;
-  const dur = s.started_at && s.finished_at ? Date.parse(s.finished_at) - Date.parse(s.started_at) : null;
-  const notes = [...r.teacher_flags.map(teacherFlagText), ...r.flags.map(flagText)];
-  return (
-    <div className="stack">
-      <h2>{s.name} · saved</h2>
-      <div className="sumbox">
-        {r.start_total !== null ? <><div className="stat"><small>Total</small><b>{r.start_total}<em> / 9</em></b></div>
-          <div className="stat"><small>Target ({Sc().TARGET}+)</small><b>{r.target_met ? 'Met' : 'Not yet'}</b></div></>
-          : <div className="stat"><small>Total</small><b>–<em> {r.partial_total} on the items given</em></b></div>}
-        <div className="stat"><small>Level</small><b>{r.start_level ?? '–'}{r.level_override ? <em> teacher</em> : null}</b></div>
-        {given(s.bonus) ? <div className="stat"><small>Bonus</small><b>{s.bonus}</b></div> : null}
-        {dur ? <div className="stat"><small>Time</small><b>{fmtSecs(dur)}</b></div> : null}
-      </div>
-      {notes.length ? <div className="reco">{notes.map(t => <div key={t}>{t}</div>)}</div> : null}
-      <div className="tablewrap"><table className="res"><thead><tr><th>Item</th><th>Score</th><th>Status</th></tr></thead><tbody>
-        {r.items.map(i => <tr key={i.n}><td>{i.n} · {Sc().ITEM_INFO[i.n].area}</td><td className="n">{i.score === null ? '' : `${i.score} / ${Sc().MAX[i.n]}`}</td><td>{i.status ? Sc().STATUS[i.status] : ''}</td></tr>)}</tbody></table></div>
-      <LevelPicker s={s} />
-      {r.rescreen_needed ? <p className="small muted">Second screen later on item {r.flagged_items.join(', ')}.</p> : null}
-      <Evidence s={s} />
-      <div className="navrow"><button type="button" className="btn" onClick={onEdit}>Edit scores</button><button type="button" className="btn pri big" onClick={onNextStu}>Next child →</button></div>
-    </div>);
-}
-
-function ReSummary({ s, onEdit, onDone }: { s: Student; onEdit: () => void; onDone: () => void }) {
-  const r = result(s);
-  return (
-    <div className="stack">
-      <h2>{s.name} · second screen</h2>
-      <div className="tablewrap"><table className="res"><thead><tr><th>Reassessed item</th><th>Start</th><th>Now</th></tr></thead><tbody>
-        {r.flagged_items.map(n => { const it = itemByN(n), b = s[fieldKey(it, true)];
-          return <tr key={n}><td>Item {n} · {it.area}</td><td className="n">{String(s[it.key])}</td><td className="n">{given(b) ? String(b) : '–'}</td></tr>; })}</tbody></table></div>
-      <div className="sumbox">
-        <div className="stat"><small>Start → end</small><b>{r.start_total} → {r.end_total}</b></div>
-        <div className="stat"><small>Change</small><b>{r.growth! >= 0 ? '+' : ''}{r.growth}</b></div>
-        <div className="stat"><small>Level</small><b>{r.start_level} → {r.end_level}</b></div>
-      </div>
-      <p className="small muted">Performance on reassessed items only. Unchanged scores are useful for tomorrow’s plan.</p>
-      <div className="navrow"><button type="button" className="btn" onClick={onEdit}>Edit</button><button type="button" className="btn pri big" onClick={onDone}>Done</button></div>
-    </div>);
 }

@@ -34,11 +34,16 @@
   // ---------- state ----------
   function freshGame(){ return { phase:'intro', place:null, pending:null, signal:null, rot:0, spinning:false, round:[] }; }
   function fresh(){ return { cur:1, notes:false, flow:true, word:0, letter:0, introPart:'all', dateShown:false, dateStep:0, here:0, total:0, names:[], bb:null, game:freshGame(),
-    level:null, levelLog:[], page:0, seq:{placed:[], checked:false, shuffle:[]} }; }
+    level:null, levelLog:[], page:0, seq:{placed:[], checked:false, shuffle:[]}, comp:freshComp() }; }
+  // Box 8 after the story order: the level's follow-up (packet p. 4–6). who/where = the class's picks,
+  // ext = optional extension shown, places = Level 2 extension order, checked = answers revealed.
+  function freshComp(){ return { part:'order', who:null, where:null, ext:false, places:[], checked:false }; }
   var state = fresh();
   try{ var s = JSON.parse(localStorage.getItem(KEY)||'null'); if(s && typeof s.cur==='number'){ for(var k in state) if(s[k]!==undefined) state[k]=s[k]; } }catch(e){}
   (function(){ var g = freshGame(); for(var k in g) if(state.game[k]===undefined) state.game[k] = g[k]; })();
   if(state.cur>LAST+1) state.cur = 1;
+  if(!state.comp || typeof state.comp!=='object') state.comp = freshComp();
+  if(state.game.phase==='close') state.game.phase = 'intro';   // saved before “Who helps here?” was removed
   if(state.dateStep===undefined) state.dateStep = state.dateShown ? 4 : 0;   // saved before piece-by-piece dates
   if(state.game.spinning){ state.game.spinning = false; state.game.place = state.game.pending; state.game.pending = null; }   // reloaded mid-spin
   var chan = null; try{ chan = new BroadcastChannel('dreams-platform-board'); }catch(e){}
@@ -49,7 +54,8 @@
   function snapshot(){ var g = state.game;
     return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, open:typeof pres!=='undefined' && pres.mode!=='overview', date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
       here:state.here, total:state.total, bb:state.bb, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
-      level:state.level, page:state.page, seq:{placed:state.seq.placed, checked:state.seq.checked}}; }
+      level:state.level, page:state.page, seq:{placed:state.seq.placed, checked:state.seq.checked},
+      comp:{part:state.comp.part, who:state.comp.who, where:state.comp.where, ext:state.comp.ext, places:state.comp.places, checked:state.comp.checked}}; }
   function announce(){ if(MIRROR) return; var snap = snapshot(); snap.full = fullState(); if(chan) chan.postMessage({type:'state', state:snap}); try{ window.dispatchEvent(new CustomEvent('wehelp-board-state', {detail:snap})); }catch(e){} }
   function save(){ if(MIRROR) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} announce(); }
   // everything a mirror needs to draw the same board (the level log and helper notes stay on the board)
@@ -86,12 +92,19 @@
       + '<div class="wk">'+C.weekdays.map(function(w, k){ return '<span'+(k===today.getDay()?' class="tdw"':'')+'>'+bi(w.en, w.es)+'</span>'; }).join('')+'</div>'
       + '<div class="days">'+cells+'</div></div>';
   }
+  // The place's Spanish name only (Nov 30), on one or two lines, articles kept with their noun:
+  // "El Morro", "Escuela / La Esperanza", "Parque / de Bombas", "Plaza / las Américas"
+  function wheelName(name){
+    var w = String(name).split(' '), cut = w.length < 3 ? w.length : 1, l1 = w.slice(0, cut).join(' '), l2 = w.slice(cut).join(' ');
+    if(!l2) return '<text class="wl-nm" text-anchor="middle" y="6">'+esc(l1)+'</text>';
+    return '<text class="wl-nm" text-anchor="middle">'+esc(l1)+'</text><text class="wl-nm" text-anchor="middle" y="13">'+esc(l2)+'</text>';
+  }
   function wheelSVG(){
     var r = 97, out = '<svg viewBox="-100 -100 200 200" aria-hidden="true">';
     C.places.forEach(function(p, i){
       var a0 = (-90+i*360/NP)*Math.PI/180, a1 = (-90+(i+1)*360/NP)*Math.PI/180, c = (i+.5)*360/NP;
       out += '<path d="M0 0L'+(r*Math.cos(a0)).toFixed(2)+' '+(r*Math.sin(a0)).toFixed(2)+'A'+r+' '+r+' 0 0 1 '+(r*Math.cos(a1)).toFixed(2)+' '+(r*Math.sin(a1)).toFixed(2)+'Z" fill="'+p.color+'" stroke="#fff" stroke-width="3"/>'
-        + '<g transform="rotate('+c.toFixed(1)+') translate(0 -62)"><text class="wl-en" text-anchor="middle">'+esc(p.en)+'</text><text class="wl-es" text-anchor="middle" y="13">'+esc(p.es)+'</text></g>';
+        + '<g transform="rotate('+c.toFixed(1)+') translate(0 -62)">'+wheelName(p.landmark)+'</g>';
     });
     return out + '<circle r="98" fill="none" stroke="#2A3D66" stroke-width="4"/></svg>';
   }
@@ -101,7 +114,7 @@
     intro: function(){
       return '<div class="intro" id="intro">'
         + '<section class="isec iatt"><h4 class="ititle">'+bi(C.attendance.en, C.attendance.es)+'</h4><ol class="alist" id="alist"></ol><div class="att" id="att"></div><div class="attn" id="attN"></div></section>'
-        + '<section class="isec ical" id="iDate" data-act="date"><div class="qrow"><h4 class="ititle">'+bi('What is the date?', '¿Qué fecha es hoy?')+'</h4>'
+        + '<section class="isec ical" id="iDate" data-act="date"><div class="qrow"><h4 class="ititle">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</h4>'
         +   '<div class="dval"><b><span class="f f1" data-s="1">'+esc(D.weekday)+',</span><span class="f2"><span class="f" data-s="2">'+esc(D.month)+'</span> <span class="f" data-s="3">'+D.day+',</span> <span class="f" data-s="4">'+D.year+'</span></span></b>'
         +   '<i><span class="f" data-s="1">'+esc(D.weekdayEs)+',</span> <span class="f" data-s="3">'+D.day+'</span> <span class="f" data-s="2">de '+esc(D.monthEs)+'</span> <span class="f" data-s="4">de '+D.year+'</span></i></div></div>' + monthGrid() + '</section>'
         + '</div>';
@@ -120,7 +133,7 @@
       return '<div class="mv" id="mv" data-phase="intro">'
         + '<div class="mv-list"><div class="mv-h" id="mvH"></div><div class="mv-places">'
         + C.places.map(function(p, i){ return '<div class="mvp" data-i="'+i+'" style="--pc:'+p.color+'">'+media(p.img, p.landmark, p.color)
-            + '<div class="mvp-t"><b class="lm">'+esc(p.landmark)+'</b>'+bi(p.en, p.es, 'kind')+'<span class="hlp">'+bi(p.helper, p.helperEs)+'</span></div></div>'; }).join('')
+            + '<div class="mvp-t"><b class="lm">'+esc(p.landmark)+'</b><span class="hlp">'+bi(p.helper, p.helperEs)+'</span></div></div>'; }).join('')
         + '</div></div>'
         + '<div class="mv-game"><div class="mv-wheel"><div class="wheel-box"><div class="wheel" id="wheel">'+wheelSVG()+'</div><div class="pointer"></div>'
         + '<button class="hub" type="button" data-act="spin">'+bi('SPIN', 'GIRA')+'</button></div></div><div class="mv-now" id="mvNow"></div></div>'
@@ -211,7 +224,7 @@
   function renderMove(){
     var g = state.game, mv = $('#mv'), wheel = $('#wheel');
     mv.dataset.phase = g.phase;
-    $('#mvH').innerHTML = g.phase==='close' ? bi(C.game.closeQ, C.game.closeQEs) : bi(C.game.title, C.game.titleEs);
+    $('#mvH').innerHTML = bi(C.game.title, C.game.titleEs);
     $$('.mvp').forEach(function(el){ el.classList.toggle('on', g.phase==='play' && +el.dataset.i===g.place); });
     if(wheelRot!==g.rot){
       if(wheelRot===null){ wheel.style.transition = 'none'; }
@@ -224,15 +237,15 @@
     var key = [g.spinning, g.place, g.signal].join('|');
     if(key===lastNow) return; lastNow = key;
     var now = $('#mvNow'), p = g.place!=null ? C.places[g.place] : null;
-    if(g.spinning){ now.innerHTML = '<div class="now-wait spin">'+bi('Where will we go?', '¿A dónde vamos?')+'</div>'; return; }
+    if(g.spinning){ now.innerHTML = '<div class="now-wait spin">'+bi('Where will we go?', '¿Adónde vamos?')+'</div>'; return; }
     if(!p){ now.innerHTML = '<div class="now-wait">'+bi('Spin the wheel!', '¡Gira la rueda!')+'</div>'; return; }
     now.innerHTML = '<div class="now" style="--pc:'+p.color+'">'
       + '<div class="now-pic">'+media(p.img, p.landmark, p.color)+'</div>'
-      + '<div class="now-txt"><div class="now-lm"><b>'+esc(p.landmark)+'</b><span class="pill">'+esc(p.city)+'</span></div>'
-      +   bi(p.goEn, p.goEs, 'now-go')
-      +   '<div class="now-move">'+bi(p.move, p.moveEs, 'mv-m')+bi(p.how, p.howEs, 'mv-how')+'</div></div>'
-      + '<div class="cuebar">'+C.cues.map(function(c){ return '<span class="cue '+c.id+(g.signal===c.id?' on':'')+'"><i></i>'+bi(c.en, c.es)+'</span>'; }).join('')+'</div>'
-      + (g.signal==='stop' ? '<div class="stopov"><div class="oct">'+bi('STOP', '¡PARA!')+'</div><div class="freeze">'+bi('Freeze!', '¡Congélate!')+'<span class="cd"><em>3</em><em>2</em><em>1</em></span></div></div>' : '')
+      + '<div class="now-txt"><div class="now-lm"><b>'+esc(p.landmark)+'</b></div>'
+      +   bi(p.goEn, '', 'now-go')
+      +   '<div class="now-move">'+bi(p.move, '', 'mv-m')+bi(p.how, '', 'mv-how')+'</div></div>'
+      + '<div class="cuebar">'+C.cues.map(function(c){ return '<span class="cue '+c.id+(g.signal===c.id?' on':'')+'"><i></i>'+bi(c.en, '')+'</span>'; }).join('')+'</div>'
+      + (g.signal==='stop' ? '<div class="stopov"><div class="oct">'+bi('STOP', '')+'</div><div class="freeze">'+bi('Freeze!', '')+'<span class="cd"><em>3</em><em>2</em><em>1</em></span></div></div>' : '')
       + '</div>';
   }
   var lastWall = null, lastLtr = null;
@@ -311,32 +324,87 @@
   // English story text with the five unit words in bold blue, as in the printed reader
   var BIG_RE = new RegExp('\\b('+C.bigWords.join('|')+')\\b', 'gi');
   function bigWords(t){ return esc(t).replace(BIG_RE, '<span class="b5">$1</span>'); }
-  // comprehension: n pictures from the reader at the class level (the reader's `seq` list for n), in story order
-  function seqCards(){
-    var r = reader(), pages = r.pages, n = C.sequenceCount[state.level||1] || 3, idx = (r.seq && r.seq[n]) || [];
-    if(idx.length!==n){ idx = []; for(var j=0;j<n;j++) idx.push(n===1?0:Math.round(j*(pages.length-1)/(n-1))); }
-    return idx.map(function(i, k){ var p = pages[i]; return {k:k, en:p.en, es:p.es, img:p.img, no:p.no}; });
+  // ---------- Box 8: comprehension (Dec 1 class packet) ----------
+  // Primary activity at every level: put the three story cards in order (First B, Next C, Last A).
+  // The cards sit in the pool as A, B, C (the packet's letters; keys 1–3).
+  var CP = C.comp;
+  function seqCards(){ return CP.cards.map(function(c, k){ return {k:k, id:c.id, en:c.en, es:c.es, img:c.img, help:c.help}; }); }
+  function ensureShuffle(){
+    var want = CP.pool.map(function(id){ for(var k=0;k<CP.cards.length;k++) if(CP.cards[k].id===id) return k; return 0; });
+    if(state.seq.shuffle.join()!==want.join()) state.seq = {placed:[], checked:false, shuffle:want};
+    return want;
   }
-  function ensureShuffle(n){
-    var sh = state.seq.shuffle;
-    if(sh.length!==n){ sh = []; for(var i=0;i<n;i++) sh.push(i);
-      for(var j=n-1;j>0;j--){ var r = Math.floor(Math.random()*(j+1)), t = sh[j]; sh[j]=sh[r]; sh[r]=t; }
-      if(n>1 && sh.every(function(v,i){ return v===i; })){ sh.push(sh.shift()); }
-      state.seq = {placed:[], checked:false, shuffle:sh}; }
-    return sh;
+  function slotName(k){ var sl = CP.slots[k] || CP.slots[CP.slots.length-1]; return bi(sl.en, sl.es); }
+  function cardText(c){ return c.help ? '<span class="bi"><b>'+esc(c.en).replace('help', '<span class="b5">help</span>')+'</b><i>'+esc(c.es)+'</i></span>' : bi(c.en, c.es); }
+  function compLevel(){ return state.level || 1; }
+  function compHead(title, titleEs, right){
+    return '<div class="cp-head">'+bi(title, titleEs, 'cp-q')+'<span class="cp-tag">'+(right||'')+'</span></div>';
   }
-  function slotName(k, n){ return k===0 ? bi('First', 'Primero') : k===n-1 ? bi('Last', 'Último') : (n>3 ? bi('Next '+k, 'Luego '+k) : bi('Next', 'Luego')); }
-  function renderComp(){
-    var cards = seqCards(), n = cards.length, sh = ensureShuffle(n), placed = state.seq.placed, chk = state.seq.checked;
-    function card(c, key){ return '<div class="scard" data-act="seq" data-k="'+c.k+'">'+(key?'<span class="k">'+key+'</span>':'')+media(c.img, 'Picture')+'<b>'+esc(c.en)+'</b></div>'; }
+  function renderComp(){ if(state.comp.part==='follow') renderFollow(); else renderOrder(); }
+  function renderOrder(){
+    var cards = seqCards(), n = cards.length, sh = ensureShuffle(), placed = state.seq.placed, chk = state.seq.checked;
+    function card(c, pos){ return '<div class="scard" data-act="seq" data-k="'+c.k+'"><span class="k">'+c.id+'</span>'+media(c.img, 'Picture')+cardText(c)+'</div>'; }
     var right = 0;
     var slots = cards.map(function(_, s){ var pk = placed[s], cls = '';
       if(chk && pk!=null){ cls = pk===s ? ' ok' : ' no'; if(pk===s) right++; }
-      return '<div class="slot'+cls+'">'+slotName(s,n)+'<div class="well" data-act="unplace" data-s="'+s+'">'+(pk!=null?card(cards[pk]):'')+'</div></div>'; }).join('');
-    var pool = sh.map(function(k, pos){ var c = cards[k]; return card(c, pos+1).replace('class="scard"', 'class="scard'+(placed.indexOf(k)>=0?' used':'')+'"'); }).join('');
-    $('#cp').innerHTML = '<div class="slots" style="--n:'+n+'">'+slots+'</div><div class="pool" style="--n:'+n+'">'+pool+'</div>'
-      + '<div class="cp-foot"><span class="pill">'+(state.level ? bi(n+' pictures · Level '+state.level, n+' dibujos · Nivel '+state.level) : bi(n+' pictures', n+' dibujos'))+'</span>'
-      + (chk ? '<span class="res">'+bi(right+' of '+n+' in order', right+' de '+n+' en orden')+'</span>' : bi('Put the pictures in order', 'Ordena los dibujos')) + '</div>';
+      return '<div class="slot'+cls+'">'+slotName(s)+'<div class="well" data-act="unplace" data-s="'+s+'">'+(pk!=null?card(cards[pk]):'')+'</div></div>'; }).join('<span class="cp-arrow">→</span>');
+    var pool = sh.map(function(k){ var c = cards[k]; return card(c).replace('class="scard"', 'class="scard'+(placed.indexOf(k)>=0?' used':'')+'"'); }).join('');
+    var L = state.level, tag = L ? bi(CP.levels[L].tag, CP.levels[L].tagEs) : '';
+    $('#cp').innerHTML = compHead(CP.title, CP.titleEs, '<b class="cp-story">'+esc(CP.story)+'</b>'+tag)
+      + '<div class="slots" style="--n:'+n+'">'+slots+'</div><div class="pool" style="--n:'+n+'">'+pool+'</div>'
+      + '<div class="cp-foot">'+(chk ? '<span class="res">'+bi(right+' of '+n+' in order', right+' de '+n+' en orden')+'</span>' : bi('What happened first, next and last?', '¿Qué pasó primero, luego y al final?'))+'</div>';
+  }
+  function byId(list, id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
+  function blank(x, es){ return x ? '<u class="fill">'+esc(es ? x.es : x.en)+'</u>' : '<u class="gap"></u>'; }
+  function pickCard(kind, x, chosen, right){
+    var cls = 'pk'+(chosen?' on':'')+(state.comp.checked && chosen ? (right ? ' ok' : ' no') : '');
+    return '<button type="button" class="'+cls+'" data-act="'+kind+'" data-id="'+x.id+'">'+(x.key?'<span class="k">'+x.key+'</span>':'')+placeImg(x)+bi(x.en, x.es)+'</button>';
+  }
+  // Level 1 only: “Thank you, ___ / Gracias, ___” filled with the helper the class chose
+  function thanks(){
+    var who = byId(CP.helpers, state.comp.who);
+    return '<div class="cp-thanks">'+'<span class="bi"><b>Thank you, '+blank(who)+'.</b><i>Gracias, '+blank(who, true)+'.</i></span></div>';
+  }
+  // one numbered, labelled step of the follow-up (its own panel on the board)
+  function step(n, en, es, body, kind, tag){
+    return '<section class="cp-step '+kind+'"><div class="cp-sh"><span class="n">'+n+'</span>'+bi(en, es)+(tag ? '<span class="cp-opt">'+esc(tag)+'</span>' : '')+'</div>'+body+'</section>';
+  }
+  // places reuse the reader's photos; `pos` frames the part that shows the place (the bus stop shares the street sweeper's photo)
+  function placeImg(p){ return '<img class="media" src="'+esc(p.img)+'" alt="'+esc(p.en)+'"'+(p.pos ? ' style="object-position:'+esc(p.pos)+'"' : '')+'>'; }
+  // Which optional extension shows: Level 2 has the place order only; Level 3 has the place order and how two helpers
+  // helped differently (the teacher picks one; `ext: true` from older iPads means the helpers one).
+  function extKind(){ var c = state.comp, L = compLevel(); if(!c.ext || L===1) return null;
+    if(L===2) return 'order'; return c.ext==='order' ? 'order' : 'helpers'; }
+  function renderFollow(){
+    var L = compLevel(), lv = CP.levels[L], c = state.comp, out = '', kind = extKind(), lv2 = CP.levels[2];
+    var whoCards = CP.helpers.map(function(h){ return pickCard('who', h, c.who===h.id, h.id===CP.found); }).join('');
+    out += compHead(lv.title, lv.titleEs, bi(lv.tag, lv.tagEs)+(lv.sub ? '<b class="cp-sub">'+esc(lv.sub)+'</b>' : ''));
+    if(L===1){
+      out += '<div class="cp-picks two">'+whoCards+'</div>' + thanks() + '<div class="cp-modes">'+esc(CP.modes)+'</div>';
+    } else {
+      var who = byId(CP.helpers, c.who), where = byId(CP.places, c.where);
+      var whereCards = CP.places.map(function(p){ return pickCard('where', p, c.where===p.id, p.id===CP.where); }).join('');
+      // The funnel (Nov 30 review): 1 Who? and 2 Where? side by side, each in its own labelled panel, then the sentence
+      // they fill, then (only when switched on) the optional extension as a separate step 3, then the thank-you.
+      if(!kind) out += '<div class="cp-steps">'
+        + step(1, 'Who?', '¿Quién?', '<div class="cp-picks two">'+whoCards+'</div>', 'who')
+        + step(2, 'Where?', '¿Dónde?', '<div class="cp-picks three">'+whereCards+'</div>', 'where') + '</div>';
+      out += '<div class="cp-frame'+(kind ? ' done' : '')+'"><span class="bi"><b>The '+blank(who)+' found it by the '+blank(where)+'.</b></span></div>';
+      if(!kind){}
+      else if(kind==='order'){
+        var slots = CP.placeSlots.map(function(sl, i){ var id = c.places[i], p = id ? byId(CP.places, id) : null, cls = '';
+          if(c.checked && id) cls = id===CP.placeOrder[i] ? ' ok' : ' no';
+          return '<div class="slot'+cls+'">'+bi(sl.en, sl.es)+'<div class="well" data-act="unplace2" data-s="'+i+'">'+(p ? bi(p.en, p.es) : '')+'</div></div>'; }).join('<span class="cp-arrow">→</span>');
+        out += step(3, lv2.ext, lv2.extEs, '<div class="cp-picks three">'+CP.places.map(function(p){ return '<button type="button" class="pk row'+(c.places.indexOf(p.id)>=0?' used':'')+'" data-act="place" data-id="'+p.id+'">'+placeImg(p)+bi(p.en, p.es)+'</button>'; }).join('')+'</div>'
+          + '<div class="slots" style="--n:3">'+slots+'</div>', 'ext', 'Optional extension');
+      } else {
+        out += step(3, lv.ext, lv.extEs, '<div class="cp-picks two">'+CP.helpers.map(function(h){ return '<div class="pk static">'+(h.key?'<span class="k">'+h.key+'</span>':'')+media(h.img, h.en)+bi(h.en, h.es)
+              +'<div class="cp-did"><b>The '+esc(h.en)+' helped by '+(c.checked ? '<u class="fill">'+esc(h.did)+'</u>' : '<u class="gap"></u>')+'.</b></div></div>'; }).join('')+'</div>'
+          + '<div class="cp-detail">'+bi(lv.detail, lv.detailEs)+'<span>'+esc(lv.detailHow)+' <u class="gap"></u></span></div>', 'ext', 'Optional extension');
+      }
+      // no thank-you line at Levels 2 and 3 (Nov 30 review); Level 1 keeps “Thank you, ___ / Gracias, ___”
+    }
+    $('#cp').innerHTML = out;
   }
   function render(){
     var finished = state.cur > LAST;
@@ -376,9 +444,10 @@
   function showDate(on){ setDateStep((on===undefined ? state.dateStep!==4 : !!on) ? 4 : 0); }  // all at once (the pilot portal uses this)
   // Brain Break: the teacher picks one; null goes back to the four choices
   function setBrainBreak(id){ state.bb = C.brainBreaks.some(function(b){ return b.id===id; }) ? id : null; renderReady(); save(); }
-  // Move together game: intro (the four places) → play (wheel left, current place right) → close (who helps here?)
+  // Move together game: intro (the four places) → play (wheel left, current place right)
   var spinT = null, SPIN_MS = 4200;
-  function gamePhase(p){ if(['intro','play','close'].indexOf(p)<0) return; var g = state.game; g.phase = p; if(p!=='play') g.signal = null; renderMove(); save(); }
+  // No closing “Who helps here?” part any more (Nov 30): an older iPad asking for 'close' gets the places again
+  function gamePhase(p){ if(p==='close') p = 'intro'; if(['intro','play'].indexOf(p)<0) return; var g = state.game; g.phase = p; if(p!=='play') g.signal = null; renderMove(); save(); }
   function pickPlace(){ var g = state.game, left = [], i;
     for(i=0;i<NP;i++) if(g.round.indexOf(i)<0 && i!==g.place) left.push(i);
     if(!left.length) for(i=0;i<NP;i++) if(i!==g.place) left.push(i);
@@ -408,7 +477,8 @@
   // Say a word aloud in English on the board computer. The Power Words and the letter cards play recorded clips
   // (audio/*.m4a, one clear voice on every computer; built-in voices drop the final p, so "help" sounded like "hell").
   // Anything else, or a clip that can't play, uses the speech built into the browser.
-  var CLIPS = { 'help':'help', 'do':'do', 'see':'see', 'go':'go', 'stop':'stop', 'h. help':'h-help', 'd. do':'d-do', 's. see':'s-see', 'g. go':'g-go' }, clipAudio = null;
+  // help-p / h-help-p (Nov 30): the final p is cut from “help us”, so it is released and clearly heard (the first clip still sounded like “hell”)
+  var CLIPS = { 'help':'help-p', 'do':'do', 'see':'see', 'go':'go', 'stop':'stop', 'h. help':'h-help-p', 'd. do':'d-do', 's. see':'s-see', 'g. go':'g-go' }, clipAudio = null;
   function talking(on){ $$('.speak').forEach(function(b){ b.classList.toggle('talking', on); }); }
   function say(text){
     var clip = CLIPS[String(text || '').trim().toLowerCase()];
@@ -443,14 +513,37 @@
   }
   function setLevel(L, source){ L = L ? Math.max(1, Math.min(3, +L)) : null; if(L===state.level) return;
     state.levelLog.push({at:new Date().toISOString(), from:state.level, to:L, source:source||'board'});
-    state.level = L; state.page = 0; state.seq = {placed:[], checked:false, shuffle:[]}; render(); }
+    state.level = L; state.page = 0; state.seq = {placed:[], checked:false, shuffle:[]}; state.comp = freshComp(); render(); }
   function turn(d){ var n = reader().pages.length, p = state.page + (d>0 ? 1 : -1); if(p<0 || p>=n) return; state.page = p; renderRead(); save(); }
   function seqPlace(k){ var pl = state.seq.placed; if(pl.indexOf(k)>=0) return; var s = 0; while(pl[s]!=null) s++;
     if(s>=seqCards().length) return; pl[s] = k; state.seq.checked = false; renderComp(); save(); }
   function seqUnplace(s){ if(state.seq.placed[s]==null) return; state.seq.placed[s] = null; state.seq.checked = false; renderComp(); save(); }
   function seqUndo(){ var pl = state.seq.placed; for(var s=pl.length-1;s>=0;s--){ if(pl[s]!=null){ seqUnplace(s); return; } } }
-  function seqCheck(){ state.seq.checked = true; renderComp(); save(); }
-  function seqNew(){ state.seq = {placed:[], checked:false, shuffle:[]}; renderComp(); save(); }
+  function seqCheck(){ if(state.comp.part==='follow'){ state.comp.checked = true; } else state.seq.checked = true; renderComp(); save(); }
+  function seqNew(){ if(state.comp.part==='follow') state.comp = freshComp(), state.comp.part = 'follow'; else state.seq = {placed:[], checked:false, shuffle:[]}; renderComp(); save(); }
+  // Box 8 follow-up commands (iPad and board clicks)
+  function compPart(part){ part = part==='follow' ? 'follow' : 'order'; if(state.comp.part===part) return; state.comp.part = part; renderComp(); save(); }
+  function compPick(field, id){ if(field!=='who' && field!=='where') return; state.comp[field] = state.comp[field]===id ? null : id; state.comp.checked = false; renderComp(); save(); }
+  // compExt(true|false) turns the extension on or off; compExt('order'|'helpers') picks the Level 3 one
+  function compExt(on){ state.comp.ext = on===undefined ? !state.comp.ext : (on==='order' || on==='helpers') ? on : !!on; state.comp.checked = false; renderComp(); save(); }
+  function compPlace(id){ var pl = state.comp.places; if(pl.indexOf(id)>=0 || !byId(CP.places, id)) return; var s = 0; while(pl[s]) s++; if(s>=3) return; pl[s] = id; state.comp.checked = false; renderComp(); save(); }
+  function compUnplace(i){ if(!state.comp.places[i]) return; state.comp.places[i] = null; state.comp.checked = false; renderComp(); save(); }
+  // Drag from the iPad: put an item into one slot. If it already sits in another slot it moves there (swapping with what
+  // was in the target slot); slot null takes it off the board. Story cards by index k (story order), places by id.
+  function putAt(list, n, slot, item){
+    var from = list.indexOf(item), cur;
+    if(slot===null || slot===undefined){ if(from>=0) list[from] = null; return true; }
+    slot = +slot; if(!(slot>=0 && slot<n)) return false;
+    cur = list[slot]; if(cur===item) return false;
+    list[slot] = item; if(from>=0) list[from] = (cur==null ? null : cur);
+    for(var i=0;i<n;i++) if(list[i]===undefined) list[i] = null;
+    return true;
+  }
+  function seqSet(slot, k){ k = +k; if(!(k>=0 && k<seqCards().length)) return; ensureShuffle();
+    if(putAt(state.seq.placed, seqCards().length, slot, k)){ state.seq.checked = false; renderComp(); save(); } }
+  function compPlaceAt(slot, id){ if(!byId(CP.places, id)) return;
+    if(putAt(state.comp.places, 3, slot, id)){ state.comp.checked = false; renderComp(); save(); } }
+  function compClear(){ var p = state.comp.part; state.comp = freshComp(); state.comp.part = p; renderComp(); save(); }
 
   // ---------- clicks ----------
   boardEl.addEventListener('click', function(e){
@@ -468,6 +561,9 @@
       if(act==='level'){ setLevel(+a.dataset.l===state.level?null:+a.dataset.l, 'board'); return; }
       if(act==='seq'){ seqPlace(+a.dataset.k); return; }
       if(act==='unplace'){ seqUnplace(+a.dataset.s); return; }
+      if(act==='who' || act==='where'){ compPick(act, a.dataset.id); return; }
+      if(act==='place'){ compPlace(a.dataset.id); return; }
+      if(act==='unplace2'){ compUnplace(+a.dataset.s); return; }
     }
     var p = e.target.closest('.panel'); if(p && pres.mode==='overview') jump(+p.dataset.step);
   });
@@ -538,7 +634,7 @@
       if(num && num<=NP){ setPlace(num-1); return true; }
       if(kl==='w' || k===' '){ spin(); return true; }
       if(kl==='g'){ signal('go'); return true; } if(kl==='s'){ signal('stop'); return true; }
-      if(kl==='i'){ gamePhase('intro'); return true; } if(kl==='p'){ gamePhase('play'); return true; } if(kl==='c'){ gamePhase('close'); return true; }
+      if(kl==='i'){ gamePhase('intro'); return true; } if(kl==='p'){ gamePhase('play'); return true; }
     }
     if(id==='wall' || id==='pep'){
       var n = id==='wall' ? C.words.length : C.letters.length, cur = id==='wall' ? state.word : state.letter, set = id==='wall' ? setWord : setLetter;
@@ -551,8 +647,10 @@
       if(k==='ArrowRight'||k===' '||k==='PageDown'){ turn(1); return true; } if(k==='ArrowLeft'||k==='PageUp'){ turn(-1); return true; }
     }
     if(id==='comp'){
-      if(num){ var k2 = state.seq.shuffle[num-1]; if(k2!==undefined) seqPlace(k2); return true; }
-      if(k==='Backspace'){ seqUndo(); return true; } if(kl==='c'){ seqCheck(); return true; } if(kl==='x'){ seqNew(); return true; }
+      if(kl==='f'){ compPart(state.comp.part==='follow' ? 'order' : 'follow'); return true; }
+      if(kl==='e' && state.comp.part==='follow'){ compExt(); return true; }
+      if(num && state.comp.part!=='follow'){ var k2 = state.seq.shuffle[num-1]; if(k2!==undefined) seqPlace(k2); return true; }
+      if(k==='Backspace' && state.comp.part!=='follow'){ seqUndo(); return true; } if(kl==='c'){ seqCheck(); return true; } if(kl==='x'){ seqNew(); return true; }
     }
     return false;
   }
@@ -593,6 +691,7 @@
     gamePhase:gamePhase, spin:spin, setPlace:setPlace, signal:signal,
     setWord:setWord, setLetter:setLetter, say:say, sayCurrent:sayCurrent, setFlow:setFlow,
     setLevel:setLevel, turn:turn, reset:reset, seqCheck:seqCheck, seqUndo:seqUndo, seqNew:seqNew,
+    compPart:compPart, compPick:compPick, compExt:compExt, compPlace:compPlace, compUnplace:compUnplace, compClear:compClear, seqSet:seqSet, compPlaceAt:compPlaceAt,
     announce:function(){ announce(); }, mirror:function(s){ if(MIRROR) mirror(s); }, getState:function(){ return JSON.parse(JSON.stringify(state)); } };
   window.board = API;
   // mirror: take the real board's state, draw it, and open or close the full-size box to match

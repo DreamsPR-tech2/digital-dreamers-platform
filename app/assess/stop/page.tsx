@@ -35,7 +35,6 @@ function Stop() {
   const status = !conn ? { cls: '', t: 'Board not open', s: 'Stops still appear here when the lesson lead presses STOP on the Lesson screen.' }
     : !onGame ? { cls: '', t: `The board is on part ${bs?.cur} · ${c.boxes[(bs?.cur || 1) - 1]?.title}`, s: 'The game is part 4. Pick the children to watch now; each STOP will open here.' }
     : bs?.phase === 'intro' ? { cls: 'go', t: 'Game starting: showing the four places', s: 'Get ready to watch your children.' }
-    : bs?.phase === 'close' ? { cls: '', t: 'Game over: “Who helps here?”', s: 'Finish any blank marks, then add a note if needed.' }
     : bs?.spinning ? { cls: 'go', t: 'Spinning the wheel…', s: 'GO comes next.' }
     : live ? { cls: 'stop', t: `STOP${place ? ' at ' + place.landmark : ''}: mark stop ${latest} now`, s: 'Did each child freeze within about 3 seconds, in their own way?' }
     : bs?.signal === 'go' ? { cls: 'go', t: `GO${place ? ': going to ' + place.landmark : ''}`, s: 'Everyone is moving. Watch your children; STOP comes next.' }

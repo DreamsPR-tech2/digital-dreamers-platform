@@ -55,7 +55,7 @@ export const BOX_OBS: Record<string, { label: string; question: string; b5: stri
   intro: { label: 'Answers at “Who is here?”', question: 'Did they respond to “Who is here?”', b5: 'bk1', short: 'Here' },
   today: { label: 'Follows the plan on the board', question: 'Did they follow the plan on the board?', b5: 'bk4', short: 'Plan' },
   ready: { label: 'Gets their body ready with the Brain Break', question: 'Did they get their body ready with the Brain Break?', b5: null, short: 'Ready' },
-  move:  { label: 'Names who helps at the place', question: 'Did they name who helps at the place?', b5: 'bk2', short: 'Helper' },
+  move:  { label: 'Goes to the place and does its action', question: 'Did they go to the place and do its action?', b5: 'ol1', short: 'Action' },   // Nov 30: no more “Who helps here?”
   wall:  { label: 'Shows or says the Power Words', question: 'Did they show or say the Power Words?', b5: 'ol3', short: 'Words' },
   pep:   { label: 'Links H, D, S, G to their sounds', question: 'Did they link each letter to its sound?', b5: 'ak3', short: 'Letters' },
   read:  { label: 'Answers who or what about the reader', question: 'Did they answer who or what about the reader?', b5: 'cp3', short: 'Reader' },
@@ -97,7 +97,20 @@ export function todayEvidence(s: LiveStudent): Record<string, Evidence> {
     const rk = 'r' + k.slice(1), re = x[rk], useRe = given(re) && x[rk + '_status'] !== 'not_administered';
     const v = useRe ? re : x[k];
     if (given(v) && x[(useRe ? rk : k) + '_status'] !== 'not_administered')
-      add(ind, scoreToB5(k, v, x[(useRe ? rk : k) + '_support']), `Primary screen · item ${QC_ITEM[k]}${useRe ? ' (2nd screen)' : ''}`);
+      add(ind, scoreToB5(k, v, x[(useRe ? rk : k) + '_support']), `Primary screen · item ${QC_ITEM[k]}${useRe ? ' (recheck)' : ''}`);
+  }
+  // Board 8 recording sheet (class packet p. 9): retell order → cp4, who/where → cp3. First individual attempt;
+  // Y + I observed, Y with an extra cue or a modeled answer emerging, N not yet. The English print word check stays out
+  // of the Big 5 (reported on its own, against a matching baseline only).
+  const b8 = x.b8 as { items?: Record<string, { res?: string | null; sup?: string | null }> } | undefined;
+  if (b8?.items) {
+    const st = (m?: { res?: string | null; sup?: string | null }): B5Status | null => !m?.res || m.res === 'NR' ? null : m.res === 'N' ? 'not' : (m.sup || 'I') === 'I' ? 'obs' : 'emg';
+    const ev = ['first', 'next', 'last'].map(k => b8.items![k]);
+    if (ev.every(m => m?.res)) {
+      const y = ev.filter(m => m!.res === 'Y'), yi = y.filter(m => (m!.sup || 'I') === 'I');
+      add('cp4', yi.length === 3 ? 'obs' : y.length === 3 ? 'emg' : 'not', 'Comprehension check · story order');
+    }
+    for (const k of ['who', 'where']) { const v = st(b8.items[k]); if (v) add('cp3', v, `Comprehension check · ${k} found the phone`); }
   }
   // the teacher's own checklist mark (child record → Big 5) always wins over automatic evidence
   for (const [ind, st] of Object.entries(s.b5 || {})) if (INDICATOR[ind] && st) out[ind] = { ind, status: st, source: 'Teacher observation' };

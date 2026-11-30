@@ -70,9 +70,10 @@ test('sample lesson scores follow the 9-point rules', () => {
   assert.deepEqual(sm.level_counts, { 1: 1, 2: 5, 3: 2 });
   const joaquin = S.student(rec(d.students[1]));
   assert.equal(joaquin.start_total, 5);
-  assert.deepEqual(joaquin.flagged_items, [4, 6]);
-  assert.equal(joaquin.end_total, 7);
-  assert.equal(joaquin.end_level, 3);
+  // recheck: the bottom three of 8 are Luna (2), Aurora (4) and Joaquín (5)
+  assert.deepEqual(sm.rescreen_list, [1, 4, 7]);
+  const j = sm.students[1];
+  assert.equal(j.re_total, 8); assert.equal(j.re_change, 3); assert.equal(j.rescreen_done, true);   // same screen again: 5 → 8
   assert.ok(sm.stop_percent! > 50);
 });
 
@@ -94,7 +95,7 @@ test('tomorrow’s plan explains every change and presets the board', () => {
   assert.ok(P.stats.points > 40 && P.stats.decisions > 3 && P.stats.individual > 0, JSON.stringify(P.stats));
   assert.ok(P.boardWhy.word.includes('DO') && P.boardWhy.level.includes('Level 2'));
   assert.ok(P.boxes.wall.some(l => l.kind === 'chg' && /DO \(5\)/.test(l.text)));
-  assert.ok(P.boxes.comp.some(l => /Second screen still open/.test(l.text)));
+  assert.ok(P.boxes.comp.some(l => /Recheck still open/.test(l.text)));
   assert.ok(P.focus && BIG5.some(b => b.id === P.focus!.dom));
   assert.equal(Object.values(P.groups).flat().length, 8);
 });

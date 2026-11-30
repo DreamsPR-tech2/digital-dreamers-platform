@@ -19,6 +19,7 @@ import { boardEvents, boxIndicator, coverage, dataEvents, type Device, type Feed
 import { dataPoints, generatePlan } from '@/lib/plan';
 import { useMidLessonBoard } from '@/lib/demoBoard';
 import { Avatar, LevelPill, fmtTime } from '@/components/ui';
+import ExecDashboard, { Scaled } from '@/components/ExecDashboard';
 
 const FEED_KEY = (d: string) => `dreams-observer:feed:v1:${d}${isDemo() ? ':' + demoRoom() : ''}`;
 const MAX_FEED = 250;
@@ -51,17 +52,6 @@ function useDevices() {
   return (who: string): Device => (roles[who] === 'lead' ? 'lead' : 'assess');
 }
 
-/** A page drawn at a fixed design width (an iPad screen), scaled to fit its pane. View only: no clicks reach it. */
-function Scaled({ src, w, title }: { src: string; w: number; title: string }) {
-  const box = useRef<HTMLDivElement>(null), [sz, setSz] = useState({ s: 0.5, h: 800 });
-  useEffect(() => {
-    const el = box.current; if (!el) return;
-    const fit = () => { const s = Math.min(el.clientWidth / w, 1.4); setSz({ s, h: el.clientHeight / s }); };
-    fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect();
-  }, [w]);
-  return <div ref={box} className="mirror"><iframe src={src} title={title} tabIndex={-1} style={{ width: w, height: sz.h, transform: `scale(${sz.s})` }} /></div>;
-}
-
 const ExpandIcon = ({ open }: { open: boolean }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {open ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>);
@@ -88,7 +78,7 @@ function Live() {
   useMidLessonBoard();
   const deviceOf = useDevices();
   const [feed, setFeed] = useState<FeedEvent[]>([]), [open, setOpen] = useState<string | null>(null), [, tick] = useState(0);
-  const [max, setMax] = useState<Pane | null>(null), [present, setPresent] = useState(false);
+  const [max, setMax] = useState<Pane | null>(null), [present, setPresent] = useState(false), [view, setView] = useState<'exec' | 'detail'>('exec');
   const prevData = useRef<FeedStudent[] | null>(null), prevBoard = useRef<FeedBoard | null>(null), lastAt = useRef<string | null>(null);
   useEffect(() => { setFeed(loadFeed(date)); }, [date]);
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 15000); return () => clearInterval(t); }, []);
@@ -103,7 +93,8 @@ function Live() {
     const onFs = () => { if (!document.fullscreenElement && document.documentElement.classList.contains('presenting')) { document.documentElement.classList.remove('presenting'); setPresent(false); } };
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
-      if (e.key >= '1' && e.key <= '4') { const p = PANES[+e.key - 1]; setMax(m => (m === p ? null : p)); }
+      if (e.key.toLowerCase() === 'd') { setView(v => (v === 'exec' ? 'detail' : 'exec')); setMax(null); }
+      else if (e.key >= '1' && e.key <= '4') { const p = PANES[+e.key - 1]; setView('detail'); setMax(m => (m === p ? null : p)); }
       else if (e.key === 'Escape' || e.key === '0') setMax(null);
       else if (e.key.toLowerCase() === 'p') togglePresent();
     };
@@ -138,6 +129,9 @@ function Live() {
   const goalsHit = Object.keys(ELOF).filter(k => cov.goals[k]).length, goalsAll = Object.keys(ELOF).length;
   const marked = list.filter(s => s.present !== undefined).length;
 
+  if (view === 'exec') return <ExecDashboard feed={feed} lastAt={lastAt.current} plan={plan} present={present} onPresent={togglePresent}
+    onDetail={() => setView('detail')} dataLive={dataLive} synced={synced} />;
+
   return (
     <div className={'liveview' + (present ? ' presenting' : '')}>
       <div className="livebar">
@@ -147,6 +141,7 @@ function Live() {
           <span className={'dotlive' + (dataLive ? ' on' : '')}>{synced ? (dataLive ? 'iPads live' : 'Reconnecting…') : 'This device only'}</span>
           <span className={'dotlive' + (rt.connected ? ' on' : '')}>{rt.connected ? 'Board live' : 'Board not open'}</span>
           <span className="lsince">{lastAt.current ? `Last change ${fmtTime(lastAt.current)}` : 'Waiting for a change'}</span>
+          <button type="button" className="btn white sm" onClick={() => setView('exec')} title="Back to the overview (D)">Overview</button>
           <button type="button" className="btn white sm" onClick={togglePresent} title="Full screen (P)">{present ? 'Exit full screen' : 'Present full screen'}</button></div>
       </div>
 

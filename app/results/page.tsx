@@ -15,6 +15,7 @@ export default function Page() { const rt = useRuntime(); return <Shell tab="res
 function Results() {
   const router = useRouter(), sm = summary(), list = students(), d = St().get(), act = d.activity;
   const here = list.filter(s => s.present === true).length, re = sm.students.filter(r => r.rescreened);
+  const b8 = list.map(s => window.WeHelpScoring.comprehension(St().toRec(s))), b8done = b8.filter(c => c.events_tested === 3);
   const evs = list.map(s => todayEvidence(s));
   const dom = BIG5.map(b => { const xs = evs.map(e => todayDomainScore(e, b.id)).filter((x): x is number => x !== null);
     return { b, n: xs.length, a: xs.length ? Math.round(xs.reduce((p, q) => p + q, 0) / xs.length) : null }; });
@@ -34,14 +35,14 @@ function Results() {
         <div className="stat"><small>Met target ({window.WeHelpScoring.TARGET}+ of 9)</small><b>{sm.target_met}<em> of {sm.with_total}</em></b></div>
         {sm.needs_teacher_level ? <div className="stat"><small>Teacher sets level</small><b>{sm.needs_teacher_level}</b></div> : null}
         <div className="stat"><small>Class level</small><b>{sm.class_level || '–'}</b></div>
-        <div className="stat"><small>Levels 1 · 2 · 3</small><b>{sm.level_counts[1]} · {sm.level_counts[2]} · {sm.level_counts[3]}</b></div>
         <div className="stat"><small>Stop check</small><b>{sm.stop_percent === null ? '–' : sm.stop_percent + '%'}<em> {sm.stop_yes + sm.stop_no ? `${sm.stop_yes} of ${sm.stop_yes + sm.stop_no}` : ''}</em></b></div>
-        <div className="stat"><small>Second screen</small><b>{re.length}<em> of {sm.rescreen_list.length} done</em></b></div>
+        <div className="stat"><small>Recheck</small><b>{sm.students.filter(r => r.rescreen_done).length}<em> of {sm.rescreen_list.length} done</em></b></div>
+        <div className="stat"><small>Comprehension check · all 3 in order</small><b>{b8done.filter(c => c.positions === 3).length}<em> of {b8done.length} · {b8done.filter(c => c.positions_indep === 3).length} independent</em></b></div>
       </div>
       <div className="g2">
         <div className="card pad stack sm"><h3>What to do tomorrow · primary screen flags</h3>
           {sm.recommendations.length ? <div className="reco">{sm.recommendations.map(r => <div key={r.flag}>{flagText(r.flag)}{r.students ? <small> ({r.students} of {sm.screened} children)</small> : null}</div>)}</div> : <p className="muted small">No flags yet.</p>}
-          {re.length ? <p className="small muted">Second-screen results are performance on reassessed items only, not whole-class growth.</p> : null}
+          {re.length ? <p className="small muted">Recheck (same screen again, bottom {window.WeHelpScoring.RECHECK_N}): {re.map(r => { const k = sm.students.indexOf(r); return `${list[k].name} ${r.start_total ?? '–'} → ${r.re_total ?? r.re_partial_total}`; }).join(' · ')}.</p> : null}
           <Link href="/tomorrow/" className="small">See the full plan for tomorrow, box by box →</Link></div>
         <div className="card pad stack sm"><h3>Big 5 · evidence from today’s lesson</h3>
           {dom.map(({ b, n, a }) => <div key={b.id} className="bar" style={{ gridTemplateColumns: '1fr 120px 92px' }}>
@@ -53,17 +54,17 @@ function Results() {
       <div className="card pad stack sm"><h3>Brain Break and game</h3>
         <p className="small"><b>Brain Break:</b> {act.brainBreaks.length ? act.brainBreaks.map(u => `${bbName(u.id)} (${fmtTime(u.at)}${u.by ? ', ' + u.by : ''})`).join(' · ') : 'none picked'}</p>
         <p className="small"><b>Game:</b> {ev.length ? ev.map((e, i) => <span key={i}>{i ? ' → ' : ''}{e.t} <span className="muted">{fmtTime(e.at)}</span></span>) : 'not played yet'}</p></div>
-      <div className="tablewrap"><table className="res"><thead><tr><th>#</th><th>Child</th><th>Here</th><th>Boxes ✓</th><th>Start</th><th>Target</th><th>Start level</th><th>Engaged</th><th>2nd screen</th><th>End</th><th>End level</th><th>Change</th><th>Stop</th><th>Game notes</th></tr></thead>
+      <div className="tablewrap"><table className="res"><thead><tr><th>#</th><th>Child</th><th>Here</th><th>Boxes ✓</th><th>Start</th><th>Target</th><th>Start level</th><th>Recheck</th><th>Comprehension check</th><th>Stop</th><th>Game notes</th></tr></thead>
         <tbody>{list.map((s, i) => { const r = sm.students[i], st = (s.stop || []).filter(Boolean), ob = Object.values(s.obs || {});
           return <tr key={s.id} className="click" onClick={() => router.push(`/child/?id=${s.id}`)}>
             <td>{s.no}</td><td><span className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><Avatar name={s.name} /><b>{s.name}</b></span></td>
             <td>{s.present === true ? 'Yes' : s.present === false ? 'No' : ''}</td>
             <td className="n">{ob.length ? `${ob.filter(v => v === 'ok').length}/${ob.length}` : ''}</td>
             <td className="n">{r.complete && r.start_total !== null ? r.start_total : '–'}</td>
-            <td>{r.complete ? (r.start_total === null ? <span className="pill wait">Item {r.not_administered.join(',')} not given</span> : r.target_met ? <span className="pill ok">Yes</span> : <span className="pill no">No</span>) : <span className="pill wait">{r.invalid ? 'Old scores' : r.missing.length < 5 ? 'Missing ' + r.missing.join(',') : 'Not screened'}</span>}</td>
-            <td>{r.needs_teacher_level ? <Link className="pill re" href={`/assess/primary/?id=${s.id}&step=7`}>Teacher sets level</Link> : <><LevelPill L={r.start_level} />{r.level_override ? <small> teacher</small> : null}</>}{r.teacher_flags.includes('zero_total') ? <span className="pill re">Total 0</span> : null}</td><td>{s.engaged === true ? 'Y' : s.engaged === false ? 'N' : ''}</td>
-            <td>{r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">Done</span> : <span className="pill re">Items {r.flagged_items.join(',')}</span>) : null}</td>
-            <td className="n">{r.rescreened ? r.end_total : ''}</td><td>{r.rescreened ? <LevelPill L={r.end_level} /> : null}</td><td className="n">{r.rescreened ? (r.growth! >= 0 ? '+' : '') + r.growth : ''}</td>
+            <td>{r.complete ? (r.start_total === null ? <span className="pill wait">Item {r.unscored.join(',')} not scored</span> : r.target_met ? <span className="pill ok">Yes</span> : <span className="pill no">No</span>) : <span className="pill wait">{r.invalid ? 'Old scores' : r.missing.length < 5 ? 'Missing ' + r.missing.join(',') : 'Not screened'}</span>}</td>
+            <td>{r.needs_teacher_level ? <Link className="pill re" href={`/assess/primary/?id=${s.id}`}>Teacher sets level</Link> : <><LevelPill L={r.start_level} />{r.level_override ? <small> teacher</small> : null}</>}{r.teacher_flags.includes('zero_total') ? <span className="pill re">Total 0</span> : null}</td>
+            <td>{r.rescreen_needed ? (r.rescreened ? <span className={'pill ' + (r.rescreen_done ? 'ok' : 're')}>{r.re_total ?? r.re_partial_total}/9{r.re_change !== null ? ` (${r.re_change >= 0 ? '+' : ''}${r.re_change})` : ''}</span> : <span className="pill re">to do</span>) : null}</td>
+            <td className="n">{b8[i].positions !== null ? `${b8[i].positions}/3 (${b8[i].positions_indep} ind.)` : ''}{b8[i].level ? <small> L{b8[i].level}</small> : null}</td>
             <td className="n">{st.length ? `${st.filter(v => v === 'Y').length}/${st.length}` : ''}</td>
             <td className="small">{[...HELP.filter(([k]) => s[k]).map(([, l]) => l), ...(s.game_engaged ? ['Engaged'] : []), ...(s.game_note ? [`“${s.game_note}”`] : [])].join(' · ')}</td></tr>; })}</tbody></table></div>
       {d.levelLog.length ? <div className="card pad"><h3>Reader level log</h3><div className="log">{d.levelLog.map((l, i) => <div key={i}>{fmtTime(l.at)} · Level {l.level} · {l.source}{l.recommended ? ` (recommended ${l.recommended})` : ''}{l.reason ? ` · “${l.reason}”` : ''}{l.by ? ' · ' + l.by : ''}</div>)}</div></div> : null}

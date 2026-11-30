@@ -22,7 +22,7 @@ The board is at `/board/board.html` (add `?date=2026-12-01` to rehearse).
 |---|---|---|
 | Today | everyone | Unit timeline (Unit 1 → Unit 2 Nov 10 → today → tomorrow), live tiles, who to watch, the lesson box by box |
 | Lesson | lesson lead | Drives the classroom board + **class panel**: every child, every box, recorded live (✓ ◐ ○) |
-| Assess | assistant (screener) · classroom teacher | One tab, four parts, in this order: **By part** (default; every child × every board part: ✓ ◐ ○ buttons for the part on the board now, a dropdown for finished parts, blank for later parts; same data as the Lesson class panel) · **Primary screen** (the 9-point screen: items 3–7, item 3 by tapping the Power Words the child shows (0–5), items 4–7 scored 0–1 from what the screener records (count, steps, sound, words of “We help.”, mode, support), No response / Not administered on every item, item 8 bonus not scored, 5-second wait, mode, engagement, teacher level override) · **Stop check** (follows the lesson: shows what the board is doing, jumps to each new STOP; Yes/No per stop; add or remove stops) · **Second screen** (flagged children and items, start → end) |
+| Assess | assistant (screener) · classroom teacher | One tab, five parts: **By part** (default; every child × every board part: ✓ ◐ ○ for the part on the board now, a dropdown for finished parts; same data as the Lesson class panel) · **Primary screen** (the Dec 1 Pilot Screen, 9-point scoring, laid out as `LVBD_Dec1_Pilot_Screen_9pt.html`: one row per response, Correct / Incorrect / NR + Supported, mode and support type per item, item 8 bonus never added, scoring summary, teacher-set level with reason) · **Stop check** · **Recheck** (targeted recheck: lowest third of complete results, rounded up) · **Board 8** (the class packet's teacher recording sheet: retell order, who/where, English print words) |
 | Results | tech / everyone | Totals, levels, stop check, Big 5 evidence by domain, game log, reader-level log, CSV (no names) |
 | Tomorrow | lesson lead | Plan for the next school day, box by box. Every line has a short **Why** and, on each change, **How the data got us here** (recorded → Big 5 / ELOF → rule). **Plan without data / with today’s data** toggle; “How this plan is built”; groups; per-child lines with reasons; family note; **Set up the board for tomorrow** |
 | Live view | visitor (observer) · anyone | For the Secretary’s own computer: the lead iPad’s board part now, what that part teaches and the ELOF goal it meets, each child’s evidence, a live feed of every tap by iPad, Big 5 and ELOF coverage so far, and tomorrow’s plan as it builds |
@@ -64,21 +64,54 @@ The platform's copies also use their own browser-storage keys (`dreams-platform:
   with the weekday, the month header with the month, and today’s circle with the day. The pilot’s `showDate` still
   fills it all at once.
 - **Game:** GO and STOP only (GO: everyone moves; STOP: freeze; GO again). No MOVE cue.
+  No closing “Who helps here?” (Nov 30); the box 4 class-panel question is now “Did they go to the place and do its action?”
+  (Big 5 ol1, two-step direction). The open box shows the four places as a 2 × 2 grid.
+- **Audio:** “help” plays `audio/help-p.m4a` (and the letter card `h-help-p.m4a`): the final p is cut from “help us” so it is
+  released and clearly heard.
+- **Nov 30 team review:** box 1 asks “¿Cuál es la fecha de hoy?”; box 3 “Marcha en lugar”; box 4 names each place by its
+  Spanish name only (El Morro, Escuela La Esperanza, Parque de Bombas, Plaza las Américas) on the cards and the wheel;
+  “¿Adónde vamos?”; after the wheel spins the game directions are English only.
+- **Box 8 (Dec 1 class packet):** every level puts the same three story cards in order (A My phone! · B No phone. · C I ask
+  for help.; answer B → C → A). Then the follow-up for the board's reader level: Level 1 who found Lily's phone (doctor /
+  street sweeper) + “Thank you, ___”; Level 2 who and where, optional place order (clinic → supermarket → bus stop);
+  Level 3 who and where, optional how two helpers helped differently + which detail. Board commands `compPart`,
+  `compPick`, `compExt`, `compPlace`, `compClear` (`seqCheck` checks whichever part shows). Pictures in
+  `public/board/img/comp/`: the packet's own story cards at full size, helpers and places from the reader's 1032 px photos.
 
 ### Lesson-day changes from the pilot portal (platform only)
-- Primary screen: same 9-point rules and fields as the pilot portal (`a1`–`a5` = items 3–7, `a1_words` = Power Words shown,
-  per-item `_status`, `level_override`). No card mat. Old 0–3 scores still on a device show as “Old 0–3 scores · screen again”.
+- **Primary screen (Nov 30): the Dec 1 Pilot Screen tool.** One mark per response row (`q3`–`q7`: C / I / NR / blank, plus
+  `q3_sup`… Supported ticks); `scoring.applyRows()` writes the same stored fields as before (`a1`–`a5`, `_status`, `a1_words`,
+  `a2_count`), so the database, Big 5, results and plan read them unchanged. Rules that changed from the pilot:
+  **NR is not scored** (never 0); any core item not fully scored → no automatic level, the teacher sets it (reason saved);
+  blank rows become Not administered when the screen is saved. Levels by thirds (1–3 · 4–6 · 7–9; 0 → Level 1, flagged).
+  `public/runtime/scoring.js` and `lib/wehelp/scoring.js` now differ from the pilot's `site/js/scoring.js`.
+- **Recheck (Nov 30 team decision; replaces the second screen).** The bottom three children with complete results (3 of 8
+  on Dec 1), ranked by lowest total → fewer independently correct responses → lower receptive vocabulary; a tie at the
+  cut-off and incomplete records go to the teacher, who can add or remove a child with a reason (`recheck_pick`,
+  `recheck_reason`). At the end of the lesson each takes **the exact same screen again** (items 3–7, same rows and rules),
+  recorded as `rq3`–`rq7` → `r1`–`r5`; Results and the CSV show first screen → recheck total and the change.
+- **Comprehension check** (box 8; `b8` on the child, class packet p. 9): retell First B / Next C / Last A, who found it,
+  where (Y / N / NR · I / P / M). It sets the box 8 class-panel mark (all three in place independently ✓, with a cue ◐,
+  otherwise ○), Big 5 evidence (cp4 order, cp3 who/where), Results and the CSV (`b8_…` columns, file `…_v03.csv`).
+  The packet's English print word check is not collected.
+- **Lesson page (Nov 30):** a read-only progress bar (the parts' colours blending, previous/next part light, current part
+  bold) instead of tappable parts. On the whole board the controls are ← Back · Open box full size · Done, next →; with a
+  box open, Close box is the only control. The phone remote follows the same rule.
 - Lesson: right after STOP, the lead (or whoever has the Lesson screen) marks which watched children stopped.
   The marks are the same ones as on the Stop check tab.
 - Stop check: the number of stops follows the game: the first STOP sets it to 1 and each STOP adds one. The
   teacher can add or remove stops (database range 1–20).
 
 ### Reader and game (Nov 26, from the pilot)
-- Read together uses “The Lost Phone / El teléfono perdido” (Levels 1–3, `public/board/img/reader/`): one story page per
-  spread, picture left and words right, with a 3D page turn. Comprehension cards come from the reader's `seq` pages.
+- Read together uses “The Lost Phone / El celular perdido” (Levels 1–3, `public/board/img/reader/`): one story page per
+  spread, picture left and words right, with a 3D page turn. Text and pictures follow the final mini reader (Nov 30):
+  pages x-03 to x-14 at each level, all three levels sharing the same 12 pictures (shown whole, not cropped), then
+  “The End / Fin” with the new cover (`cover-final.jpg`).
 - The four game places have their photos (`public/board/img/place-*.jpg`).
 
 ### Brand (Nov 27, DREAMS Brand Use Guide v1.0)
+- Logo (Nov 30): `Dreams_logo_color_website.pdf`, as `public/brand/dreams-logo.png` (iPad header, sign-in) and
+  `public/board/img/dreams-logo.png` (board header).
 - Fonts: Baloo 2 ExtraBold for headings and display, Nunito (400, 600, 700, italic) for text. Self-hosted in
   `public/fonts/` and `public/board/fonts/` (Fontsource 5.3.0, OFL), no CDN.
 - Colours: primary palette (Blue #2E86D1, Yellow #FFC20E, Red #E63946, Charcoal #2B2B2B, Light Neutral #F6F6F6),

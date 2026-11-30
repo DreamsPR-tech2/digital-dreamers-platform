@@ -6,6 +6,7 @@
  */
 import Link from 'next/link';
 import { useState } from 'react';
+import CompControls from '@/components/CompControls';
 import Shell, { canControlBoard, NOT_LEAD } from '@/components/Shell';
 import { C, demoRoom, isDemo, meName, setField, St, students, useRuntime, withRoom, type BoardState, type Obs, type Student } from '@/lib/runtime';
 import { BOX_OBS, domainOf } from '@/lib/big5';
@@ -58,13 +59,15 @@ function Remote() {
 
       <section className="rm-now">
         <div className="rm-part"><i>{box.n}</i><div><small>On the board · part {box.n} of {c.boxes.length}</small><b>{box.title}</b></div></div>
-        <div className="rm-nav">
-          <button type="button" className="btn big" onClick={() => send('back')} disabled={cur <= 1} aria-label="Previous part">← Back</button>
-          <button type="button" className={'btn big' + (bs.open ? '' : ' pri')} onClick={() => send(bs.open ? 'close' : 'open')}>{bs.open ? 'Show all parts' : 'Show full size'}</button>
-          <button type="button" className="btn big warn" onClick={() => send('next')} aria-label="Next part">Next →</button>
+        {/* same rule as the Lesson page (Nov 30): with a part open, only close it; on the whole board, move or open */}
+        <div className="rm-nav">{bs.open
+          ? <button type="button" className="btn big pri" style={{ gridColumn: '1 / -1' }} onClick={() => send('close')}>Close box</button>
+          : <><button type="button" className="btn big" onClick={() => send('back')} disabled={cur <= 1} aria-label="Previous part">← Back</button>
+            <button type="button" className="btn big pri" onClick={() => send('open')}>Open box</button>
+            <button type="button" className="btn big warn" onClick={() => send('next')} aria-label="Next part">Done, next →</button></>}
         </div>
-        <div className="rm-dots" role="group" aria-label="Go to a part">{c.boxes.map((b: { id: string; n: number; title: string }) =>
-          <button key={b.id} type="button" className={b.n === cur ? 'on' : b.n < cur ? 'done' : ''} style={{ ['--bc' as string]: color(b.id) }} onClick={() => send('goto', b.n)} aria-label={`${b.n} ${b.title}`}>{b.n}</button>)}</div>
+        <div className="rm-dots" aria-label={`Part ${box.n} of ${c.boxes.length}`}>{c.boxes.map((b: { id: string; n: number; title: string }) =>
+          <span key={b.id} className={b.n === cur ? 'on' : b.n < cur ? 'done' : ''} style={{ ['--bc' as string]: color(b.id) }}>{b.n}</span>)}</div>
       </section>
 
       <section className="rm-ctl"><PartControls box={box.id} bs={bs} /></section>
@@ -148,9 +151,8 @@ function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
     <div className="rm-nav two"><button type="button" className="btn big" onClick={() => send('turn', -1)}>← Page</button><button type="button" className="btn big" onClick={() => send('turn', 1)}>Page →</button></div>
   </>;
   if (box === 'comp') return <>
-    <h2>Put the pictures in order</h2>
-    <p className="small">Children place the pictures on the board. Then check the order together.</p>
-    <div className="rm-chips"><button type="button" className="btn pri" onClick={() => send('seqCheck')}>Check the order</button><button type="button" className="btn" onClick={() => send('seqUndo')}>Undo a card</button><button type="button" className="btn ghost" onClick={() => send('seqNew')}>New pictures</button></div>
+    <h2>Comprehension</h2>
+    <CompControls bs={bs} send={send} />
   </>;
   return <><h2>Plan</h2><p className="small">Point to each picture on the board as you name the part of the lesson.</p></>;
 }

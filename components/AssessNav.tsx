@@ -1,9 +1,9 @@
 'use client';
-/* Assess: everything the assistant records, in one place. By part (default) · Primary screen · Stop check · Second screen. */
+/* Assess: everything the assistant records, in one place. By part (default) · Primary screen · Stop check · Recheck · Comprehension check. */
 import Link from 'next/link';
 import { C, St, students, summary } from '@/lib/runtime';
 
-export type AssessView = 'parts' | 'primary' | 'stop' | 'second';
+export type AssessView = 'parts' | 'primary' | 'stop' | 'second' | 'board8';
 
 export default function AssessNav({ current }: { current: AssessView }) {
   const list = students(), sm = summary(), d = St().get();
@@ -14,7 +14,8 @@ export default function AssessNav({ current }: { current: AssessView }) {
     ['parts', '/assess/', 'By part', `${Math.round((obs / max) * 100)}% recorded`],
     ['primary', '/assess/primary/', 'Primary screen', `${sm.screened} of ${list.length} screened`],
     ['stop', '/assess/stop/', 'Stop check', d.activity.stops.length ? `${d.activity.stops.length} stop${d.activity.stops.length === 1 ? '' : 's'} called` : 'no stops yet'],
-    ['second', '/assess/second/', 'Second screen', pending ? `${pending} waiting` : sm.rescreen_list.length ? 'all done' : 'none yet'],
+    ['second', '/assess/second/', 'Recheck', pending ? `${pending} waiting` : sm.rescreen_list.length ? 'all done' : 'none yet'],
+    ['board8', '/assess/board8/', 'Comprehension check', `${list.filter(s => window.WeHelpScoring.comprehension(St().toRec(s)).events_tested === 3).length} of ${list.length} retells`],
   ];
   return (
     <div className="stack sm">
