@@ -272,6 +272,11 @@ footer b{color:var(--yellow)}
 .pg-txt .b5{color:#2E86D1;font-weight:800}
 .pg em{font-style:normal;text-align:right;font-weight:600;font-size:10px;color:var(--muted)}
 .pg.blank{visibility:hidden}
+/* Mini reader pages use Poppins, the font of the printed final mini reader (Nov 30), for the story text, page
+ * numbers, time tags and The End. The rest of the board keeps the brand fonts. */
+.pg,.pg .pg-txt b,.pg .pg-txt i,.pg-end b,.pg-end i,.pg em,.pg-t,.pg-t .bi{font-family:'Poppins',var(--body)}
+.pg .pg-txt b{font-weight:600;letter-spacing:-.005em}
+.pg-end b{font-weight:700}
 @keyframes pgIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 .rd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:12px;color:var(--navy)}
 .rd-bar .pill{background:var(--c5l)}
