@@ -103,7 +103,8 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
             {viewer ? null : <Link href="/setup/" className={'icnbtn' + (tab === 'setup' ? ' on' : '')} aria-label="Setup"><Ico n="gear" s={20} /></Link>}
           </div>
         </div>
-        {demo ? <div className="demobar">{isDemo() ? 'Live demo · all 8 children and their data are fictional.' : 'Demo roster · all 8 children and their data are fictional. Enter the class roster in Rooms before class.'}</div> : null}
+        {/* Dec 1: no "fictional" banner on the live demo (classes may run there with their own roster) */}
+        {demo && !isDemo() ? <div className="demobar">Demo roster · all 8 children and their data are fictional. Enter the class roster in Rooms before class.</div> : null}
       </header>
       <main className={'main' + (tab === 'observer' ? ' wide' : '')}>{body}</main>
       <footer className="foot noprint">DREAMS Inclusive Early Learning Framework™ · All Access Academics, LLC · The board never shows scores; only first names at “Who is here?”.</footer>
