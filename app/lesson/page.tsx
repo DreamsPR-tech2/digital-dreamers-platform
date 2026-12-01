@@ -15,7 +15,7 @@ import { Avatar, fmtTime, Ico, toast } from '@/components/ui';
 // Board commands: lesson lead only (Assess sees the screen and gets a message instead).
 const send = (cmd: string, ...a: unknown[]) => { if (leadOnly()) St().board.send(cmd, ...a); };
 // Taps on board controls are stopped before they change anything, for everyone but the lesson lead.
-// Recording children (marked data-any: who stopped, sample data) stays open to Assess.
+// Recording children (marked data-any: sample data) stays open to Assess.
 function guardBoard(e: React.MouseEvent) {
   if (canControlBoard()) return;
   const t = (e.target as HTMLElement).closest('button, a.btn, input, select');
@@ -61,27 +61,6 @@ function DateSteps({ bs }: { bs: Partial<BoardState> }) {
         {step < 4 ? <button type="button" className="btn" onClick={() => setStep(4)}>Fill in all</button> : null}
         {step > 0 ? <button type="button" className="btn ghost" onClick={() => setStep(0)}>Clear</button> : null}
       </div>
-    </div>);
-}
-
-/* Right after STOP: mark which of the watched children stopped (same data as the Executive function tab). */
-function WhoStopped({ bs }: { bs: Partial<BoardState> }) {
-  const d = St().get(), list = students(), stops = d.activity.stops, n = stops.length;
-  const watched = list.filter(s => d.stop.watched.includes(s.id));
-  const toggleWatch = (id: string) => St().update(x => { const i = x.stop.watched.indexOf(id); if (i >= 0) x.stop.watched.splice(i, 1); else x.stop.watched.push(id); });
-  const mark = (id: string, v: 'Y' | 'N') => setField(id, x => { const st = (x.stop || []).slice(); while (st.length < n) st.push(null); st[n - 1] = st[n - 1] === v ? null : v; x.stop = st; });
-  const last = n ? stops[n - 1] : null, place = last ? placeById(last.place) : null, live = bs.signal === 'stop';
-  const picker = <div className="chips">{list.map(s => <button key={s.id} type="button" className={'chip' + (d.stop.watched.includes(s.id) ? ' on' : '')} onClick={() => toggleWatch(s.id)}>{s.name}{s.present === false ? ' · not here' : ''}</button>)}</div>;
-  return (
-    <div className={'whostop' + (live ? ' live' : '')} data-any>
-      <div className="spread"><h3>{last ? `Stop ${n}${place ? ' · ' + place.landmark : ''}: who stopped?` : 'Who stopped?'}</h3>{live ? <span className="pill no">STOP is on the board</span> : null}</div>
-      {!watched.length ? <><p className="small muted">Pick 4–5 children to watch. After each STOP, mark whether each one froze within about 3 seconds, in their own way.</p>{picker}</>
-        : !last ? <p className="small muted">Press STOP to start the first stop. Watching: {watched.map(s => s.name).join(', ')}.</p>
-        : <div className="stack sm">{watched.map(s => { const v = (s.stop || [])[n - 1];
-            return <div key={s.id} className="row" style={{ flexWrap: 'nowrap' }}><Avatar name={s.name} /><b className="grow" style={{ color: 'var(--navy)' }}>{s.name}</b>
-              <span className="yn"><button type="button" className={'btn y' + (v === 'Y' ? ' on' : '')} onClick={() => mark(s.id, 'Y')}>Yes · stopped</button><button type="button" className={'btn n' + (v === 'N' ? ' on' : '')} onClick={() => mark(s.id, 'N')}>No · kept going</button></span></div>; })}
-            <p className="tiny muted">A blank is not a No: leave it if you could not see. These marks are the same ones on the Executive function tab.</p></div>}
-      {watched.length ? <details><summary className="small">Change who you are watching ({watched.length})</summary><div style={{ marginTop: 8 }}>{picker}</div></details> : null}
     </div>);
 }
 
@@ -153,8 +132,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       <div className="row">
         <button type="button" className="btn cue go" disabled={!pl} onClick={() => signal('go')}>GO</button>
         <button type="button" className="btn cue st" disabled={!pl} onClick={() => signal('stop')}>STOP</button></div>
-      <p className="small muted">GO: everyone moves. STOP: everyone freezes. GO again to keep playing. Each STOP adds a stop to the executive function check.</p>
-      <WhoStopped bs={bs} />
+      <p className="small muted">GO: everyone moves. STOP: everyone freezes. GO again to keep playing. Each STOP opens its column in Assess → Executive function, where the assistant marks every child.</p>
       <details><summary className="small">Show a place without spinning (a student drew a paper card)</summary>
         <div className="chips" style={{ marginTop: 8 }}>{c.places.map((p: { landmark: string }, i: number) => <button key={i} type="button" className={'chip' + (bs.place === i ? ' on' : '')} onClick={() => showPlace(i)}>{p.landmark}</button>)}</div></details>
       {act.draws.length || act.stops.length ? <div className="gamelog"><b>Today so far</b> · {act.draws.length} place{act.draws.length === 1 ? '' : 's'}, {act.stops.length} stop{act.stops.length === 1 ? '' : 's'}<br /><GameTimeline act={act} /></div> : null}
