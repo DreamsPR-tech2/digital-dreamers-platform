@@ -23,7 +23,8 @@ import { useMidLessonBoard } from '@/lib/demoBoard';
 import { Avatar, LevelPill, fmtTime } from '@/components/ui';
 import ExecDashboard, { Scaled } from '@/components/ExecDashboard';
 
-const FEED_KEY = (d: string) => `dreams-observer:feed:v1:${d}${isDemo() ? ':' + demoRoom() : ''}`;
+// one feed per room: the demo room, or the team-site room (school/site), on that date
+const FEED_KEY = (d: string) => `dreams-observer:feed:v1:${d}${isDemo() ? ':' + demoRoom() : window.WEHELP_CONFIG.classRoom ? ':' + window.WEHELP_CONFIG.classRoom.site : ''}`;
 const MAX_FEED = 250;
 const loadFeed = (d: string): FeedEvent[] => { try { const x = JSON.parse(localStorage.getItem(FEED_KEY(d)) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } };
 const saveFeed = (d: string, f: FeedEvent[]) => { try { localStorage.setItem(FEED_KEY(d), JSON.stringify(f.slice(0, MAX_FEED))); } catch { /* storage full or blocked */ } };
@@ -95,8 +96,7 @@ function Live() {
     const onFs = () => { if (!document.fullscreenElement && document.documentElement.classList.contains('presenting')) { document.documentElement.classList.remove('presenting'); setPresent(false); } };
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
-      if (e.key.toLowerCase() === 'd') { setView(v => (v === 'exec' ? 'detail' : 'exec')); setMax(null); }
-      else if (e.key >= '1' && e.key <= '4') { const p = PANES[+e.key - 1]; setView('detail'); setMax(m => (m === p ? null : p)); }
+      if (view === 'detail' && e.key >= '1' && e.key <= '4') { const p = PANES[+e.key - 1]; setMax(m => (m === p ? null : p)); }
       else if (e.key === 'Escape' || e.key === '0') setMax(null);
       else if (e.key.toLowerCase() === 'p') togglePresent();
     };
@@ -130,8 +130,8 @@ function Live() {
   const depr = goalEvidence(list as unknown as ExecStudent[]), goalsHit = DEPR_CODES.filter(k => depr[k]).length, goalsAll = DEPR_CODES.length;
   const marked = list.filter(s => s.present !== undefined).length;
 
-  if (view === 'exec') return <ExecDashboard feed={feed} lastAt={lastAt.current} present={present} onPresent={togglePresent}
-    onDetail={() => setView('detail')} dataLive={dataLive} synced={synced} />;
+  if (view === 'exec') return <ExecDashboard feed={feed} lastAt={lastAt.current} present={present}
+    dataLive={dataLive} synced={synced} />;
 
   return (
     <div className={'liveview' + (present ? ' presenting' : '')}>

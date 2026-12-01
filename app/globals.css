@@ -795,7 +795,7 @@ html.presenting .liveview { height: calc(100vh - 20px); border-radius: 14px; }
  * plum = adaptation and tomorrow. Lesson-part colours only where a part is named. Built for 1920 × 1080 in Present. */
 .xd { --xg: 12px; --ev: var(--teal-d); --ev-soft: var(--teal-soft); --ad: var(--plum); --ad-soft: var(--plum-soft); --li: var(--blue-d); --li-soft: var(--blue-soft);
   font-size: clamp(13px, .86vw, 19px); display: grid; grid-template-rows: auto auto auto auto minmax(0, 1fr); gap: var(--xg);
-  height: calc(100vh - 112px); min-height: 720px; background: #EEF2F6; border-radius: 18px; padding: var(--xg); color: var(--ink); }
+  height: max(calc(100vh - 112px), 1000px); background: #EEF2F6;   /* in a window: never squeezed below a readable height (the page scrolls) */ border-radius: 18px; padding: var(--xg); color: var(--ink); }
 html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .xd h2 { font-family: var(--body); font-size: 1em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
 .xd h3 { font-size: .82em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
@@ -1091,3 +1091,60 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .tsec small { display: block; font-size: .72em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
 .tsec > div { font-size: .88em; margin-bottom: 3px; }
 @media (max-width: 800px) { .tstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tline { flex-direction: column; } .tcodes { justify-content: flex-start; } }
+/* Live view: progress toward the DEPR standards */
+.xd-dgrid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 2px 14px; flex: 1; min-height: 0; overflow: hidden; align-content: stretch; }
+.xd-dr { --fl: var(--teal); position: relative; display: grid; grid-template-columns: 6.2em minmax(0, 1fr) 2.6em; align-items: center; gap: 6px; font-size: .76em; padding: 0 4px; border-radius: 6px; min-height: 0; max-height: 2.2em; }
+.xd-dr.now { background: var(--teal-soft); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.xd-dr .c { font-weight: 800; color: var(--navy); white-space: nowrap; }
+.xd-dr .b { display: flex; height: 8px; border-radius: 5px; overflow: hidden; background: #E7ECF2; }
+.xd-dr .b i { display: block; height: 100%; transition: width .6s ease; }
+.xd-dr .b i.met { background: var(--teal-d); } .xd-dr .b i.sup { background: var(--gold-b); } .xd-dr .b i.not { background: var(--ink-3); }
+.xd-dr .n { text-align: right; color: var(--ink-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Live view bottom: Assess → Adapt → Grow */
+.xd-flow { column-gap: 30px; }
+.xd-flow > .xd-p:not(:last-child)::after { content: '→'; position: absolute; right: -24px; top: 50%; transform: translateY(-50%); font-size: 1.6em; font-weight: 800; color: var(--navy); z-index: 3; }
+.xd-flow > .xd-p { overflow: visible; }
+.xd-flow > .xd-p > .xd-feed, .xd-flow > .xd-p > .xd-loop, .xd-flow > .xd-p > .xd-dgrid { overflow: hidden; }
+.xd-stepn { display: inline-flex; align-items: center; gap: 8px; font-size: 1.25em !important; letter-spacing: .02em !important; }
+.xd-stepn i { font-style: normal; width: 1.45em; height: 1.45em; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: .8em; }
+.xd-now .xd-stepn i { background: var(--blue); } .xd-plan .xd-stepn i { background: var(--plum); } .xd-trend .xd-stepn i { background: var(--teal); }
+.xd-tag { flex: none; margin: -2px 0 2px; font-size: .9em; font-weight: 600; color: #3C4757; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* observers: the live view alone */
+.main.obsbare { padding: 10px; max-width: none; }
+.main.obsbare .xd { height: max(calc(100vh - 20px), 1000px); }
+
+.xd-flow.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.xd-ev-main .xd-stepn i { background: var(--blue); }
+.xd-ev-h { align-items: center; }
+/* the arrow from Assess (the evidence box) down into Adapt and Grow */
+.xd-ev { position: relative; }
+.xd-ev::after { content: '↓'; position: absolute; left: 25%; bottom: -21px; font-size: 1.4em; font-weight: 800; color: var(--navy); line-height: 1; z-index: 3; }
+/* Live view colors: one per box, and its numbers match it.
+ * Standards = navy · 1 Assess (evidence box, latest record, precheck) = blue · 2 Adapt = purple · 3 Grow = teal. */
+.xd-ev-main, .xd-latest { border-top-color: var(--blue); }
+.xd-m { --fl: var(--blue); } .xd-m b { color: var(--blue-d); }
+.xd-latest { --fl: var(--blue); } .xd-latest h3, .xd-l-goal { color: var(--blue-d); }
+.xd-n { --fl: var(--blue); }
+.xd-n .ring { background: conic-gradient(var(--blue) var(--p), #DDE4EC 0); }
+.xd-n.upcoming .ring { background: #E7ECF2; }
+.xd-n.done .ring > span { background: var(--blue); }
+.xd-n.active .ring { box-shadow: 0 0 0 4px var(--blue-soft); }
+.xd-n.sub { background: var(--blue-soft); }
+.xd-n.sub.upcoming { background: #F1F4F7; }
+.xd-ev::after { color: var(--blue-d); }
+.xd-pre { --fl: var(--mist); border-left-color: var(--blue); }
+.xd-pre .xd-sc-k, .xd-pre-fig b { color: var(--blue-d); }
+.xd-pre-now.on { background: var(--blue-soft); }
+.xd-pre-dot { background: var(--blue); }
+.xd-saw i { color: var(--blue-d); }                         /* Adapt: the evidence comes from Assess (blue) … */
+.xd-plan .xd-plan-fig b, .xd-plan .xd-stepn + .xd-p-sub { color: var(--plum); }   /* … and the change is Adapt's (purple) */
+.xd-trend .xd-trend-fig b { color: var(--teal-d); }
+.xd-flow > .xd-p:not(:last-child)::after { color: var(--plum); }
+/* Assess: light highlighter blue on the circles only (progress rings and the step badge). */
+.xd-ev-main .xd-stepn i { background: #5CCBFF; color: #fff; }
+.xd-ev-main .xd-stepn { color: var(--navy); }
+.xd-n .ring { background: conic-gradient(#5CCBFF var(--p), #DCEAF3 0); }
+.xd-n.upcoming .ring { background: #E7ECF2; }
+.xd-n.done .ring > span { background: #5CCBFF; }
+.xd-n.active .ring { box-shadow: 0 0 0 4px #C9EEFF; }

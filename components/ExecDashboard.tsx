@@ -2,7 +2,7 @@
 /* Executive Live view (the Secretary's screen, Dec 1): the feedback loop of the platform on one 1920 × 1080 screen.
  *   lesson progress → the standards this part teaches and assesses → evidence recorded live → teaching now ·
  *   tomorrow's plan · progress over time.
- * Everything comes from the shared data and the board state (lib/exec.ts, lib/plan.ts, lib/big5.ts, lib/standards.ts);
+ * Everything comes from the shared data and the board state (lib/exec.ts, lib/plan.ts, lib/standards.ts);
  * nothing is staged. When an adult records something, the screen walks the eye through what it touched, in order:
  * the counters and the checkpoint, then the standard, then tomorrow's plan, then the trend (only the ones it changed).
  * Children are shown by student code unless the presenter switches names on (N).
@@ -10,13 +10,11 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BASE, C, comp, isDemo, St, students, summary, useRuntime, withRoom, type BoardState } from '@/lib/runtime';
-import { MONTHS } from '@/lib/big5';
-import { anonymize, assessed, checkpoints, precheck, classTrend, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type StdCard } from '@/lib/exec';
-import { DEPR, DEPR_CODES } from '@/lib/standards';
+import { anonymize, assessed, checkpoints, precheck, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type StdCard } from '@/lib/exec';
+import { DEPR, DEPR_CODES, deprStatus } from '@/lib/standards';
 import { useSettings } from '@/lib/settings';
 import type { FeedEvent } from '@/lib/feed';
 import { useTomorrow } from '@/lib/useTomorrow';
-import B5Chart from '@/components/B5Chart';
 import LessonProgress from '@/components/LessonProgress';
 import { Logo, fmtTime } from '@/components/ui';
 
@@ -54,15 +52,15 @@ interface Pulse { id: number; cps: string[]; goals: string[]; plan: string[]; tr
 const NO_PULSE: Pulse = { id: 0, cps: [], goals: [], plan: [], trend: false, records: false };
 const PLAN_KEY = (d: string) => `dreams-plan:v3:${d}`;
 
-export default function ExecDashboard({ feed, lastAt, present, onPresent, onDetail, dataLive, synced }: {
-  feed: FeedEvent[]; lastAt: string | null; present: boolean; onPresent: () => void; onDetail: () => void; dataLive: boolean; synced: boolean;
+export default function ExecDashboard({ feed, lastAt, present, dataLive, synced }: {
+  feed: FeedEvent[]; lastAt: string | null; present: boolean; dataLive: boolean; synced: boolean;
 }) {
   const rt = useRuntime(), c = C(), d = St().get(), list = students() as unknown as ExecStudent[], sm = summary();
   const bs: Partial<BoardState> = rt.board || {}, N = c.boxes.length, cur = bs.cur || 0, box = cur >= 1 && cur <= N ? c.boxes[cur - 1] : null;
-  const [names, setNames] = useState(false), [big, setBig] = useState(false), [feedSrc, setFeedSrc] = useState<'lead' | 'board'>('lead');
+  const [names, setNames] = useState(false);
   const here = list.filter(s => s.present !== false);
   const who = (t: string) => (names ? t : anonymize(t, list));
-  const childLabel = (name?: string) => { if (!name) return ''; const s = list.find(x => x.name === name); return names || !s ? name : `Student #${s.no}`; };
+  const childLabel = (name?: string) => { if (!name) return ''; const s = list.find(x => x.name === name); return s ? (names ? name : `Student #${s.no}`) : 'A student'; };   // never a raw name
 
   // ---- what the screen shows (all derived) ----
   const records = list.reduce((a, s) => a + evidenceRecords(s), 0);
@@ -78,7 +76,12 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
   const showPre = cur >= 1 && cur <= 4, pre = precheck({ students: list as never, results: sm.students });
   const screenCodes = std.cards.filter(x => x.role === 'screen').map(x => x.code);
   const stdCards = showPre ? std.cards.filter(x => x.role !== 'screen') : std.cards;
-  const trend = useMemo(() => classTrend(list), [rt.v]); // eslint-disable-line react-hooks/exhaustive-deps
+  // progress toward the DEPR standards: each child's result on each standard today (the Class page's numbers)
+  const deprRows = useMemo(() => { const st = here.map(s => deprStatus(s as never, { parts: byPart }));
+    return DEPR_CODES.map(code => { const n = { code, met: 0, sup: 0, not: 0 }; st.forEach(r => { const m = r[code]?.mark; if (m) n[m]++; }); return n; });
+  }, [rt.v, byPart]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tot = deprRows.reduce((a, r) => ({ met: a.met + r.met, all: a.all + r.met + r.sup + r.not }), { met: 0, all: 0 });
+  const trend = { overall: deprRows.map(r => [r.met, r.sup, r.not]) };
   const plan = useTomorrow()!;   // tomorrow's plan, built from today's records by DEPR standard (lib/tomorrow.ts)
   const changes = useMemo(() => plan.lines.filter(l => l.scope !== 'same').map(l => ({ b: l.part, l, key: l.id + '|' + l.text })), [plan]);
 
@@ -107,7 +110,7 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
       const k = e.key.toLowerCase();
-      if (k === 'n') setNames(x => !x); else if (k === 't') setBig(x => !x); else if (e.key === 'Escape') setBig(false);
+      if (k === 'n') setNames(x => !x);
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -118,7 +121,7 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
   const color = (id?: string) => (id ? `var(--${c.boxes.find((b: { id: string }) => b.id === id)?.color})` : 'var(--navy)');
 
   return (
-    <div className={'xd' + (present ? ' presenting' : '') + (big ? ' has-big' : '')}>
+    <div className={'xd' + (present ? ' presenting' : '')}>
       {/* 1 · header */}
       <header className="xd-top">
         <Logo h={34} />
@@ -129,10 +132,6 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
           <span className={'xd-live' + (dataLive ? ' on' : '')}>{synced ? (dataLive ? 'Records live' : 'Reconnecting…') : 'This device only'}</span>
           <span className={'xd-live' + (rt.connected ? ' on' : '')}>{rt.connected ? 'Board live' : 'Board not open'}</span>
           <span className="xd-since">{lastAt ? `Updated ${fmtTime(lastAt)}` : 'Waiting for the first record'}</span>
-          <span className="xd-ctl">
-            <button type="button" onClick={() => setNames(x => !x)} aria-pressed={names} title="Show names or student codes (N)">{names ? 'Names' : 'Codes'}</button>
-            <button type="button" onClick={onDetail} title="Every child and every tap (D)">Detail</button>
-            <button type="button" onClick={onPresent} title="Full screen (P)">{present ? 'Exit' : 'Present'}</button></span>
         </div>
       </header>
 
@@ -142,7 +141,7 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
       {/* 3 · standards in this part */}
       <section className={'xd-std' + (showPre ? ' with-pre' : '')} aria-label="Standards in this part">
         <div className="xd-std-h">
-          <h2>Standards in this part</h2>
+          <h2>Department of Education standards in this part</h2>
           <p>Puerto Rico Department of Education (DEPR): Grade 8 expectations and the instructional-level (K) targets of the Dec 1 pilot. Each card counts the children with a record for it today.</p>
         </div>
         <div className="xd-std-cards">
@@ -172,10 +171,10 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
       {/* 4 · live evidence */}
       <section className="xd-ev" aria-label="Live evidence collection">
         <div className="xd-ev-main">
-          <div className="xd-ev-h"><h2>Evidence collected during instruction</h2><span>No separate test: each record is made while the lesson runs.</span></div>
+          <div className="xd-ev-h"><h2 className="xd-stepn"><i>1</i>Assess</h2><span className="xd-tag">Evidence is recorded while the teacher teaches: no separate test</span></div>
           <div className="xd-metrics">
             <Metric v={assessedN} of={here.length} label="children with evidence today" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
-            <Metric v={records} label="evidence records, each tied to a goal" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
+            <Metric v={records} label="evidence records, each tied to a DEPR standard" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
             <Metric v={goalsHit} of={DEPR_CODES.length} label="DEPR standards with evidence today" flash={<Flash on={pulse.goals.length > 0} id={pulse.id} delay={STEP.std} />} />
           </div>
           <Timeline cps={cps} cur={cur} pulse={pulse} byPart={byPart} />
@@ -192,27 +191,13 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
       </section>
 
       {/* 5 · teaching now · tomorrow · over time */}
-      <div className="xd-three">
-        <section className={'xd-p xd-now' + (big ? ' big' : '')} aria-label="Teaching now">
-          <header className="xd-p-h"><h2>Teaching now</h2>
-            {box ? <span className="xd-chip" style={{ ['--bc' as string]: color(box.id) } as CSSProperties}><i>{box.n}</i>{box.title}</span> : null}
-            <span className="xd-seg" role="group" aria-label="Which screen">
-              <button type="button" aria-pressed={feedSrc === 'lead'} onClick={() => setFeedSrc('lead')}>Teacher</button>
-              <button type="button" aria-pressed={feedSrc === 'board'} onClick={() => setFeedSrc('board')}>Class board</button></span>
-            <button type="button" className="xd-x" onClick={() => setBig(x => !x)} aria-pressed={big} title="Expand (T) · Esc to close">{big ? 'Close' : 'Expand'}</button>
-          </header>
-          <p className="xd-now-line">{nowLine(box?.id, bs, c, here.length, list.length)}</p>
-          <div className="xd-feed">
-            {feedSrc === 'lead' ? <Scaled src={withRoom(`${BASE}/lesson/?embed=1`)} w={1180} title="The teacher’s Lesson screen, view only" className="mirror xd-mirror" />
-              : <div className="mirror board xd-mirror"><iframe src={withRoom(`${BASE}/board/board.html?mirror=1&date=${d.session.date}`)} title="Classroom board, view only" tabIndex={-1} /></div>}
-            {feedSrc === 'board' && !rt.connected ? <div className="offcover"><b>The board isn’t on yet</b><span>It appears here when the teacher opens it.</span></div> : null}
-          </div>
-        </section>
+      {/* the product in three steps: 1 Assess (the evidence box above) → 2 Adapt → 3 Grow, the same loop in every classroom */}
+      <div className="xd-three xd-flow two">
 
         <section className="xd-p xd-plan" aria-label="Tomorrow’s plan">
-          <header className="xd-p-h"><h2>Tomorrow’s plan</h2><span className="xd-p-sub">{plan.label}</span></header>
-          <div className="xd-plan-fig"><b><Num v={plan.stats.changes} /></b><span>changes from today’s evidence<br /><em>{plan.stats.children} of {plan.stats.total} children get a support of their own</em></span></div>
-          <span className={'xd-state' + (saved ? ' ok' : '')}>{saved ? `Teacher saved a version${saved.by ? ' (' + saved.by + ')' : ''} · ${fmtTime(saved.at)} · on this computer` : 'Draft, built automatically · the teacher reviews it before tomorrow'}</span>
+          <header className="xd-p-h"><h2 className="xd-stepn"><i>2</i>Adapt</h2><span className="xd-p-sub">{plan.label}</span></header>
+          <p className="xd-tag">Tomorrow’s lesson closes today’s gaps</p>
+          <div className="xd-plan-fig"><b><Num v={plan.stats.changes} /></b><span>changes for tomorrow<br /><em>{plan.stats.children} of {plan.stats.total} children get their own support · {saved ? 'saved by the teacher' : 'draft for the teacher'}</em></span></div>
           <ol className="xd-loop">
             {shownChanges.length ? shownChanges.map(x => <li key={x.key} className={pulse.plan.includes(x.key) ? 'new' : ''}>
               <Flash on={pulse.plan.includes(x.key)} id={pulse.id} delay={STEP.plan} />
@@ -220,21 +205,22 @@ export default function ExecDashboard({ feed, lastAt, present, onPresent, onDeta
               <span className="xd-do"><i>Response</i><b className="xd-part" style={{ ['--bc' as string]: color(x.b) } as CSSProperties}>{c.boxes.find((b: { id: string }) => b.id === x.b)?.n}</b>{who(x.l.text)}</span></li>)
               : <li className="xd-empty">No changes yet: each part stays as planned until the evidence shows a child needs something different.</li>}
           </ol>
-          <Link className="xd-more" href={withRoom('/tomorrow/')}>The whole plan, with the reason for each line →</Link>
+          <Link className="xd-more" href={withRoom('/tomorrow/')}>The full plan →</Link>
         </section>
 
-        <section className="xd-p xd-trend" aria-label="Progress over time">
+        <section className="xd-p xd-trend" aria-label="Grow: progress toward the Department of Education standards">
           <Flash on={pulse.trend} id={pulse.id} delay={STEP.trend} />
-          <header className="xd-p-h"><h2>Progress over time</h2><span className="xd-p-sub">Big 5 checkpoints · DEPR standards</span></header>
-          {trend.withHistory ? <>
-            <div className="xd-trend-fig">{(() => { const o = trend.overall, last = o[3] ?? o[2], first = o.find(v => v !== null);
-              return <><b>{last ?? '–'}</b><span>class average, Big 5 checkpoints (0–100)<br /><em>{first !== undefined && first !== null && last !== null ? `${MONTHS[o.indexOf(first)]} ${first} → Dec ${last} (provisional)` : ''}</em></span></>; })()}</div>
-            <div className="xd-chart"><B5Chart data={trend.data} h={150} /></div>
-            <p className="xd-note">Sep–Nov: checkpoint history of {trend.withHistory} children{isDemo() ? ' (fictional)' : ''}. Dec: November blended with today’s evidence, provisional until the December checkpoint. A score shows evidence, not mastery.</p>
-          </> : <p className="xd-empty">No checkpoint history for this roster yet: today’s records start it.</p>}
-          <div className="xd-goals" aria-label="DEPR standards: children with evidence today">
-            {DEPR_CODES.map(k => <span key={k} className={'xd-g' + (goals[k] ? ' on' : '') + (std.cards.some(s => s.code === k) ? ' now' : '')} title={`${DEPR[k].level} · ${DEPR[k].text} · children with evidence today`}>
-              <Flash on={pulse.goals.includes(k)} id={pulse.id} delay={STEP.trend} />{k}{goals[k] ? <em>· {goals[k]}</em> : null}</span>)}</div>
+          <header className="xd-p-h"><h2 className="xd-stepn"><i>3</i>Grow</h2><span className="xd-p-sub">today · {here.length} children</span></header>
+          <p className="xd-tag">Every child moves toward the Department of Education standards</p>
+          <div className="xd-trend-fig"><b>{tot.all ? Math.round((tot.met / tot.all) * 100) + '%' : '–'}</b><span>of today’s results met on their own<br /><em>{tot.met} of {tot.all} results · evidence, not mastery</em></span></div>
+          <div className="xd-dgrid" aria-label="Each DEPR standard: met, with support, not yet" title="Bars: children met · with support · not yet, of the children here">
+            {deprRows.map(r => { const ev = r.met + r.sup + r.not, w = (n: number) => (here.length ? (n / here.length) * 100 : 0) + '%';
+              return <div key={r.code} className={'xd-dr' + (std.cards.some(s => s.code === r.code) ? ' now' : '')} title={`${DEPR[r.code].level} · ${DEPR[r.code].text} · ${r.met} met · ${r.sup} with support · ${r.not} not yet`}>
+                <Flash on={pulse.goals.includes(r.code)} id={pulse.id} delay={STEP.trend} />
+                <span className="c">{r.code}</span>
+                <span className="b"><i className="met" style={{ width: w(r.met) }} /><i className="sup" style={{ width: w(r.sup) }} /><i className="not" style={{ width: w(r.not) }} /></span>
+                <span className="n">{ev ? `${r.met}/${ev}` : '–'}</span></div>; })}
+          </div>
         </section>
       </div>
     </div>);

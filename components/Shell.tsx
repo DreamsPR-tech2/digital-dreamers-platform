@@ -79,6 +79,8 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
   const demo = ok && st!.get().demo;
   if (embed) return <main className="main embed">{body}</main>;
   if (bare) return <><main className="main bare">{body}</main><Toaster /></>;   // phone remote: its own compact header
+  // an observer (e.g. the Secretary) sees only the live view itself: no app bar, no banner
+  if (viewer && tab === 'observer' && ok && !needSignIn) return <><main className="main wide obsbare">{body}</main><Toaster /></>;
   return (
     <>
       <header className="hdr noprint">
