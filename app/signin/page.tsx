@@ -49,6 +49,8 @@ export default function SignIn() {
       <label className="f">Password<input type="password" name="p" autoComplete="current-password" required /></label>
       <span className="small" style={{ color: 'var(--red)', minHeight: 18 }}>{err}</span>
       <button className="btn pri big" type="submit" disabled={busy}>Sign in</button>
+      {/* No team account yet: drop this device's database connection and use the site without signing in (data stays on this device) */}
+      <button className="btn ghost" type="button" onClick={() => { try { localStorage.removeItem('dreams-platform:wehelp-connect:v1'); } catch { /* ignore */ } window.location.reload(); }}>Use without signing in (this device only)</button>
     </form>);
   const signedIn = (
     <div className="card pad stack">
