@@ -1033,3 +1033,10 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .cc-tab td:nth-child(5), .cc-tab td:nth-child(6) { width: 15%; }
 .cc-tab select, .cc-tab input { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 16px; }
 .cc-tab td { padding: 5px 6px; }
+
+/* Lesson page, game part: the executive function grid (prompted while the assistant is still screening) */
+.efhere { padding: 10px 12px; display: block; }
+.efhere > summary { cursor: pointer; padding: 2px 0; }
+.efhere.prompt { border: 2px solid var(--c8); background: var(--orange-soft); }
+.efhere .efnote { margin: 8px 0; font-size: .9em; color: #3C2A12; }
+.efhere .parts.ef { background: #fff; border-radius: 10px; }

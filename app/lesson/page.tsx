@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Shell, { canControlBoard, leadOnly, NOT_LEAD } from '@/components/Shell';
 import ClassPulse from '@/components/ClassPulse';
+import EfGrid from '@/components/EfGrid';
+import { precheck } from '@/lib/exec';
 import { useSettings } from '@/lib/settings';
 import CompControls from '@/components/CompControls';
 import LessonProgress from '@/components/LessonProgress';
@@ -62,6 +64,21 @@ function DateSteps({ bs }: { bs: Partial<BoardState> }) {
         {step > 0 ? <button type="button" className="btn ghost" onClick={() => setStep(0)}>Clear</button> : null}
       </div>
     </div>);
+}
+
+/* Executive function in the game: the same grid as Assess → Executive function. While the assistant is still doing
+ * initial screens (1:1, parts 1–4), they can't watch the game, so the teacher is prompted to mark it here. */
+function EfHere() {
+  const list = students(), sm = summary(), pre = precheck({ students: list as never, results: sm.students as never });
+  const screening = pre.of > 0 && pre.done < pre.of;
+  const who = pre.now ? ` · now: ${pre.now.name}` : '';
+  return (
+    <details className={'efhere card' + (screening ? ' prompt' : '')} open={screening} data-any>
+      <summary><b>Executive function</b> <span className="small muted">· did each child stop on the cue?</span></summary>
+      {screening ? <p className="efnote"><b>Your assistant is still doing initial screens</b> ({pre.done} of {pre.of} done{who}). Mark executive function here after each STOP: ✓ stopped within about 3 seconds, in their own way · ✗ kept going. A blank is never a ✗.</p>
+        : <p className="small muted">The assistant marks this in Assess → Executive function. You can mark it here too: it is the same grid.</p>}
+      <div style={{ overflowX: 'auto' }}><EfGrid /></div>
+    </details>);
 }
 
 function Controls({ bs }: { bs: Partial<BoardState> }) {
@@ -132,7 +149,8 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       <div className="row">
         <button type="button" className="btn cue go" disabled={!pl} onClick={() => signal('go')}>GO</button>
         <button type="button" className="btn cue st" disabled={!pl} onClick={() => signal('stop')}>STOP</button></div>
-      <p className="small muted">GO: everyone moves. STOP: everyone freezes. GO again to keep playing. Each STOP opens its column in Assess → Executive function, where the assistant marks every child.</p>
+      <p className="small muted">GO: everyone moves. STOP: everyone freezes. GO again to keep playing. Each STOP opens its column in the executive function grid.</p>
+      <EfHere />
       <details><summary className="small">Show a place without spinning (a student drew a paper card)</summary>
         <div className="chips" style={{ marginTop: 8 }}>{c.places.map((p: { landmark: string }, i: number) => <button key={i} type="button" className={'chip' + (bs.place === i ? ' on' : '')} onClick={() => showPlace(i)}>{p.landmark}</button>)}</div></details>
       {act.draws.length || act.stops.length ? <div className="gamelog"><b>Today so far</b> · {act.draws.length} place{act.draws.length === 1 ? '' : 's'}, {act.stops.length} stop{act.stops.length === 1 ? '' : 's'}<br /><GameTimeline act={act} /></div> : null}
