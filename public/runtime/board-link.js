@@ -10,7 +10,7 @@
   if(CFG.demo){
     var MIR = /[?&]mirror=1/.test(location.search), room = CFG.demoRoom, dc = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: false } });
     var badge = function(on, text){ if(MIR) return; var b = document.getElementById('demoRoomBadge');
-      if(!b){ b = document.createElement('div'); b.id = 'demoRoomBadge'; b.style.cssText = 'position:fixed;right:12px;top:6px;z-index:50;font:700 12px Nunito,system-ui,sans-serif;color:#fff;opacity:.8;display:flex;gap:6px;align-items:center'; document.body.appendChild(b); }
+      if(!b){ b = document.createElement('div'); b.id = 'demoRoomBadge'; b.style.cssText = 'position:fixed;right:12px;top:6px;z-index:50;font:700 12px Poppins,system-ui,sans-serif;color:#fff;opacity:.8;display:flex;gap:6px;align-items:center'; document.body.appendChild(b); }
       b.innerHTML = '<i style="width:9px;height:9px;border-radius:50%;background:' + (on ? '#3FA35B' : '#8A94A3') + ';display:inline-block"></i>' + text; };
     if(!room){ badge(false, 'No demo room: open the board from the demo start page'); return; }
     var dch = dc.channel('board-demo-' + room, { config: { broadcast: { self: false } } });

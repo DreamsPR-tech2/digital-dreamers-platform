@@ -1,16 +1,17 @@
 /* DREAMS platform · brand tokens from the DREAMS Brand Use Guide v1.0 (2026).
- * Type: Baloo 2 ExtraBold for headings and display, Nunito (Regular, SemiBold, Bold, Italic) for everything else.
+ * Type: Poppins for everything (Nov 30): headings and display, and all text.
  * Fonts are self-hosted (Fontsource 5.3.0, SIL Open Font License) so nothing loads from a CDN in class. */
-@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 800; font-display: swap; src: url(../public/fonts/baloo-2-latin-800-normal.woff2) format('woff2'); }
-@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400; font-display: swap; src: url(../public/fonts/nunito-latin-400-normal.woff2) format('woff2'); }
-@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 600; font-display: swap; src: url(../public/fonts/nunito-latin-600-normal.woff2) format('woff2'); }
-@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 700; font-display: swap; src: url(../public/fonts/nunito-latin-700-normal.woff2) format('woff2'); }
-@font-face { font-family: 'Nunito'; font-style: italic; font-weight: 400; font-display: swap; src: url(../public/fonts/nunito-latin-400-italic.woff2) format('woff2'); }
-@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 800; font-display: swap; src: url(../public/fonts/baloo-2-latin-ext-800-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400; font-display: swap; src: url(../public/fonts/nunito-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 600; font-display: swap; src: url(../public/fonts/nunito-latin-ext-600-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 700; font-display: swap; src: url(../public/fonts/nunito-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Nunito'; font-style: italic; font-weight: 400; font-display: swap; src: url(../public/fonts/nunito-latin-ext-400-italic.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Poppins everywhere (Nov 30): the whole platform, titles and text. Official TTFs, SIL Open Font License (public/fonts/poppins/OFL.txt). */
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(../public/fonts/poppins/Poppins-Regular.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:400;font-display:swap;src:url(../public/fonts/poppins/Poppins-Italic.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(../public/fonts/poppins/Poppins-Medium.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:500;font-display:swap;src:url(../public/fonts/poppins/Poppins-MediumItalic.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(../public/fonts/poppins/Poppins-SemiBold.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:600;font-display:swap;src:url(../public/fonts/poppins/Poppins-SemiBoldItalic.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(../public/fonts/poppins/Poppins-Bold.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:700;font-display:swap;src:url(../public/fonts/poppins/Poppins-BoldItalic.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:800;font-display:swap;src:url(../public/fonts/poppins/Poppins-ExtraBold.ttf) format('truetype');}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:800;font-display:swap;src:url(../public/fonts/poppins/Poppins-ExtraBoldItalic.ttf) format('truetype');}
 
 :root {
   color-scheme: light;   /* light only: stops browsers from auto-darkening the brand colours */
@@ -32,7 +33,7 @@
   --r: 14px; --r-sm: 10px;
   --shadow: none;   /* guide: no shadows or gradients; cards use a 1px line instead */
   /* Type */
-  --display: 'Baloo 2', 'Nunito', system-ui, sans-serif; --body: 'Nunito', system-ui, sans-serif;
+  --display: 'Poppins', system-ui, sans-serif; --body: 'Poppins', system-ui, sans-serif;
   /* Lesson parts = board box colours. Kept from the board as approved (Nov 27), an exception to the brand guide's
    * one-alternate-palette rule: Today gold, Plan green, Brain Break purple, Move together orange, Word wall red,
    * Letters blue, Read together pink, Comprehension teal. */
@@ -493,7 +494,7 @@ svg.chart text { font-family: var(--body); }
 
 /* ---------- Live view (observer): split screen ----------
  * Reading path: the part on now (top left) → who has been recorded on it (bottom left) → the goal it meets (bottom right).
- * Each pane leads with one figure in Baloo 2; everything else in the pane supports that figure. */
+ * Each pane leads with one figure; everything else in the pane supports that figure. */
 .main.wide { max-width: none; padding: 10px 14px 14px; }
 .main.embed { max-width: none; padding: 14px; }
 .main.embed .viewonly, .main.embed .boardhint { display: none; }

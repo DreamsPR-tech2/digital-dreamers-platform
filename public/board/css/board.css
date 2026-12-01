@@ -14,8 +14,8 @@
   --c7:#1FA594; --c7l:#E3F5F2;   /* together we fly – teal */
   --c8:#F28C28; --c8l:#FEF0E2;   /* exercise – orange */
   --c9:#E0A800; --c9l:#FFF6D6;   /* closing – yellow/gold */
-  --display:'Baloo 2','Nunito',"Segoe UI",Arial,sans-serif;   /* DREAMS Brand Use Guide: Baloo 2 ExtraBold */
-  --body:'Nunito',"Segoe UI",Arial,sans-serif;                 /* DREAMS Brand Use Guide: Nunito */
+  --display:'Poppins',"Segoe UI",Arial,sans-serif;   /* Poppins everywhere (Nov 30) */
+  --body:'Poppins',"Segoe UI",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#1B2A4A;font-family:var(--body);color:var(--charcoal);overflow:hidden}
@@ -272,8 +272,8 @@ footer b{color:var(--yellow)}
 .pg-txt .b5{color:#2E86D1;font-weight:800}
 .pg em{font-style:normal;text-align:right;font-weight:600;font-size:10px;color:var(--muted)}
 .pg.blank{visibility:hidden}
-/* Mini reader pages use the board's own fonts (Nov 30): the English sentence in the title font (Baloo 2, like the
- * board's headings and big words), the Spanish line in the text font (Nunito, italic), Power Words in the board blue. */
+/* Mini reader pages use the board's own fonts (Poppins): the English sentence set like the board's headings and big
+ * words, the Spanish line like its text (italic), Power Words in the board blue. */
 .pg .pg-txt b{font-family:var(--display);font-weight:700;color:var(--navy);line-height:1.18}
 .pg .pg-txt i{font-family:var(--body);font-style:italic;font-weight:600;color:var(--muted)}
 .pg .pg-txt .b5{color:#2E86D1;font-weight:800;text-decoration:none}
