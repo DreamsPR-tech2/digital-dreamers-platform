@@ -778,3 +778,152 @@ u.fill{text-decoration:none;border-bottom:2.5px solid var(--c7);color:var(--c7);
 .panel.big .cp-step .pk.row .bi b{font-size:16px}.panel.big .cp-step .pk.row .bi i{font-size:12.5px}
 .cp-step .pk.row{grid-template-columns:44% 1fr}
 .panel:not(.presenting) .cp-steps{display:none}
+
+/* ---- Dec 1: the Nov 10 demo's illustrated kids ---- */
+/* Plan: green rows like the Nov 10 "Today we will" box: number · English/Spanish · the kids on the right */
+.prow .p-art{flex:none;margin-left:auto;height:120%;max-height:30px;width:auto;object-fit:contain}
+.panel.big .prow .p-art{height:34px;max-height:none}
+.panel.big .prow{position:relative}
+/* Today: the three kids saying "I am ready!" under who is here */
+.iatt{position:relative}
+.i-ready{display:block;width:100%;max-height:30%;object-fit:contain;object-position:center bottom;margin-top:auto}
+.panel:not(.big) .i-ready{max-height:34px}
+/* Brain Break: the illustrated kids on the choices and on the open card */
+.bbt img.art{object-fit:contain;padding:4px 2px 0}
+.bb-scene{height:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:6%;flex:0 1 55%}
+.bb-anim{position:relative;height:100%;aspect-ratio:.62}
+.bb-anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;animation:bbFrame 2.4s steps(1) infinite;animation-delay:calc(var(--i) * .8s - 2.4s)}
+@keyframes bbFrame{0%{opacity:1}33.333%{opacity:0}100%{opacity:0}}
+.bb-art{height:100%;width:100%;object-fit:contain;object-position:center bottom}
+.bb-art.breathe{animation:bbBreathe 10s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bbBreathe{0%,100%{transform:scale(1)}40%{transform:scale(1.05)}60%{transform:scale(1.05)}}
+.panel.big .bb-side .pill.bb-how .bi{font-size:14px}
+.panel.big .bb-one .bb-side{gap:9px}
+.panel.big .bb-one .bb-ttl{font-size:26px}
+@media (prefers-reduced-motion: reduce){.bb-anim img{animation:none}.bb-anim img[style="--i:1"]{opacity:1}.bb-art.breathe{animation:none}}
+/* Word wall: Pep cheering in the top right; Letters: Bella cheering in the bottom right (open box only) */
+.cheer{display:none}
+.panel.big .cheer{display:flex;position:absolute;z-index:3;pointer-events:none;align-items:flex-end;gap:2px}
+.cheer img{height:100%;width:auto;filter:drop-shadow(0 3px 4px rgba(42,61,102,.18))}
+.cheer-b{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:3px 9px 4px;white-space:nowrap;align-self:flex-start;box-shadow:0 3px 0 rgba(42,61,102,.12)}
+.cheer-b .bi{font-size:11px}.cheer-b .bi i{font-size:.8em}
+.panel.big .pep-cheer{right:6px;top:-4px;height:92px}
+.panel.big .bella-cheer{right:4px;bottom:2px;height:110px}
+.panel.big .bella-cheer .cheer-b{align-self:center}
+/* Move together: Bella in the lower right says GO, then STOP, with the game */
+.mv{position:relative}
+.mv-bella{display:none}
+.panel.big .mv-bella:not([data-s=""]){display:flex;position:absolute;right:2px;bottom:0;height:118px;z-index:4;pointer-events:none;align-items:flex-end;gap:2px}
+.mv-bella img{height:100%;width:auto}
+.mv-bella .cheer-b{align-self:flex-start}
+.mv-bella[data-s="go"] .cheer-b{border-color:#3FA35B;color:#2C7A43}
+.mv-bella[data-s="stop"] .cheer-b{border-color:var(--red);color:var(--red)}
+.mv-bella .cheer-b .bi{font-size:14px;font-weight:800}
+.panel.big .mv[data-phase="play"] .mv-now{margin-right:64px}
+.panel.big .bb-side .pill.bb-how .bi b{white-space:nowrap}
+/* Letters: Bella gets her own strip on the right so she never covers the card or Listen */
+.panel.big .ltr-wl{padding-right:96px}
+.panel.big .bella-cheer{flex-direction:column;align-items:center;width:92px;height:auto;right:2px;bottom:4px;gap:4px}
+.panel.big .bella-cheer img{height:118px;width:auto}
+.panel.big .bella-cheer .cheer-b{align-self:center;white-space:normal;text-align:center;padding:3px 6px 4px}
+.panel.big .bella-cheer .cheer-b .bi{font-size:10px}
+/* Dec 1 (2): Move together: Bella bigger in the card's lower right; STOP shows Bella's stop graphic */
+.panel.big .mv[data-phase="play"] .mv-now{margin-right:96px}
+.panel.big .mv-bella:not([data-s=""]){height:170px;right:0;bottom:0}
+.stop-bella{height:62%;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+/* Word wall and Letters: Pep / Bella have a big spot of their own in the lower right (as on the Nov 10 board) */
+.panel.big .wl{padding-right:21%}
+.panel.big .ltr-wl{padding-right:21%}
+.panel.big .pep-cheer,.panel.big .bella-cheer{top:auto;right:0;bottom:0;height:96%;width:20%;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.panel.big .pep-cheer img,.panel.big .bella-cheer img{height:auto;max-height:78%;width:auto;max-width:100%;object-fit:contain}
+.panel.big .pep-cheer .cheer-b,.panel.big .bella-cheer .cheer-b{align-self:center;white-space:normal;text-align:center;padding:5px 10px 6px;border-radius:14px}
+.panel.big .pep-cheer .cheer-b .bi,.panel.big .bella-cheer .cheer-b .bi{font-size:15px}
+.panel.big .pep-cheer .cheer-b .bi i,.panel.big .bella-cheer .cheer-b .bi i{font-size:.75em}
+
+/* Brain Break: still steps 1 → 2 (no animation), like the Nov 10 exercise cards */
+.bb-scene.steps{flex-direction:column;align-items:stretch;justify-content:center;gap:10px}
+.bb-steps{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.bb-step{position:relative;height:100%;aspect-ratio:.82;background:#fff;border:3px solid var(--c3);border-radius:14px;display:flex;align-items:flex-end;justify-content:center;padding:6px 4px 4px;min-height:0}
+.bb-step img{height:100%;width:100%;object-fit:contain;object-position:center bottom}
+.bb-n{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;background:var(--c3);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.bb-arrow{font-size:26px;font-weight:800;color:var(--c3)}
+/* Today · calendar (Dec 1): the girl asking "What is the date?" (Nov 10 art), Spanish beside her hand, a line, then the date */
+.date-ask{flex:none;display:flex;align-items:flex-end;gap:2px;padding-right:10px;border-right:2px solid var(--c9);align-self:stretch}
+.date-girl{display:block;height:58px;width:auto}
+.date-es{display:block;font-size:8px;font-weight:500;color:var(--navy);line-height:1.1;max-width:58px;padding-bottom:3px}
+.panel.big .date-ask{gap:6px;padding-right:20px;border-right-width:4px}
+.panel.big .date-girl{height:150px}
+.panel.big .date-es{font-size:17px;max-width:170px;padding-bottom:10px}
+.panel.big .intro[data-part="all"] .date-girl{height:112px}
+.panel.big .intro[data-part="all"] .date-es{font-size:13px;max-width:120px;padding-bottom:6px}
+.panel.big .intro[data-part="date"] .date-girl{height:170px}
+.panel.big .intro[data-part="date"] .date-es{font-size:19px;max-width:200px}
+/* the small Today box has no room for her: the short question as before; the open box shows the girl */
+.panel:not(.big) .date-ask{display:none}
+.panel.big .date-txt{display:none}
+/* calendar header sizes that leave room for every week of the month */
+.panel.big .intro[data-part="date"] .date-girl{height:112px}
+.panel.big .intro[data-part="date"] .date-es{font-size:15px;max-width:150px;padding-bottom:6px}
+.panel.big .intro[data-part="date"] .qrow .dval b{font-size:26px}
+.panel.big .intro[data-part="date"] .qrow .dval i{font-size:14px}
+.panel.big .intro[data-part="all"] .date-girl{height:88px}
+.panel.big .intro[data-part="all"] .date-es{font-size:11px;max-width:96px;padding-bottom:4px}
+.panel.big .qrow .dval{min-width:0;overflow-wrap:anywhere}
+.panel.big .intro[data-part="date"] .date-girl{height:84px}
+.panel.big .intro[data-part="date"] .qrow{padding:0 0 2px}
+.panel.big .intro[data-part="all"] .date-girl{height:72px}
+/* the question is a real bubble (English and Spanish) above-right of the girl, tail pointing at her */
+.date-ask{position:relative;align-items:flex-start}
+.date-es{display:none}
+.date-girl{align-self:flex-end}
+.date-bub{position:relative;align-self:flex-start;margin-left:-14px;background:#fff;border:3px solid var(--c9);border-radius:22px;padding:6px 14px 8px;text-align:center;box-shadow:0 3px 0 rgba(224,168,0,.18);z-index:1}
+.date-bub::after{content:"";position:absolute;left:8px;bottom:-11px;width:16px;height:16px;background:#fff;border:3px solid var(--c9);border-width:0 0 3px 3px;transform:rotate(-30deg) skewX(-10deg)}
+.date-bub .bi{align-items:center}
+.date-bub .bi b{font-family:var(--display);font-weight:800;color:var(--navy);line-height:1.05}
+.date-bub .bi i{color:var(--navy);margin-top:3px;line-height:1.1}
+.panel.big .intro[data-part="all"] .date-bub .bi b{font-size:17px}
+.panel.big .intro[data-part="all"] .date-bub .bi i{font-size:12px}
+.panel.big .intro[data-part="all"] .date-girl{height:96px}
+.panel.big .intro[data-part="date"] .date-bub{padding:8px 18px 10px;border-radius:26px}
+.panel.big .intro[data-part="date"] .date-bub .bi b{font-size:24px}
+.panel.big .intro[data-part="date"] .date-bub .bi i{font-size:16px}
+.panel.big .intro[data-part="date"] .date-girl{height:104px}
+/* Move together: GO / ¡VAMOS! in a bubble above Bella's head */
+.panel.big .mv-bella:not([data-s=""]){flex-direction:column;align-items:center;gap:6px}
+.mv-bella .cheer-b{position:relative;align-self:center!important;text-align:center}
+.mv-bella .cheer-b::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;margin-left:-6px;background:#fff;border:2px solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mv-bella[data-s="go"] .cheer-b::after{border-color:#3FA35B}
+.panel.big .mv-bella img{height:auto;max-height:150px}
+.panel.big .intro[data-part="date"] .date-bub{max-width:250px}
+.panel.big .intro[data-part="all"] .date-bub{max-width:150px;padding:5px 10px 7px}
+.panel.big .intro[data-part="all"] .qrow .dval b,.panel.big .intro[data-part="all"] .dval b{font-size:19px;white-space:normal}
+.panel.big .intro[data-part="all"] .qrow .dval i,.panel.big .intro[data-part="all"] .dval i{font-size:11px}
+.panel.big .intro[data-part="all"] .date-girl{height:84px}
+.panel.big .intro[data-part="all"] .date-bub{max-width:136px}
+.panel.big .intro[data-part="all"] .date-bub .bi b{font-size:15px}
+.panel.big .intro[data-part="all"] .date-bub .bi i{font-size:11px}
+.panel.big .intro[data-part="all"] .qrow{gap:6px 16px;padding:0 0 2px}
+.panel.big .intro[data-part="date"] .date-bub{max-width:300px;padding:6px 16px 8px}
+.panel.big .intro[data-part="date"] .date-bub .bi b{font-size:21px}
+.panel.big .intro[data-part="date"] .date-bub .bi i{font-size:14px}
+.panel.big .intro[data-part="date"] .date-girl{height:90px}
+.panel.big .intro[data-part="date"] .qrow .dval i{font-size:14px;white-space:nowrap}
+.panel.big .intro[data-part="date"] .qrow .dval b{font-size:24px}
+/* ---- Letters, open box (Dec 1): letter buttons in a row on top; one white learning area underneath with the big
+   letter pair, the lesson photo, and Bella ("Say it with me! / ¡Dilo conmigo!") leading on the right ---- */
+.wc-bella{display:none}
+.panel.big .ltr-wl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;padding-right:0}
+.panel.big .ltr-wl .wl-list{flex-direction:row;gap:12px}
+.panel.big .ltr-wl .wl-list li{flex:1 1 0;padding:8px 0;min-height:0;justify-content:center}
+.panel.big .ltr-wl .wl-list li.on{transform:none}
+.panel.big .ltr-wl .wl-list .L{font-size:34px;min-width:0}
+.panel.big .ltr-wl .wc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.05fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);align-items:center;column-gap:18px;row-gap:0;border:3px solid #CFE3F5;border-radius:24px;padding:12px 8px 0 18px;background:#fff}
+.panel.big .ltr-wl .wc .L{grid-column:1;grid-row:1;justify-self:center;align-self:center;font-size:118px;line-height:.9}
+.panel.big .ltr-wl .wc .media,.panel.big .ltr-wl .wc .phd{grid-column:2;grid-row:1;align-self:center;justify-self:center;max-height:84%;width:auto;max-width:100%}
+.panel.big .ltr-wl .wc-bella{display:block;grid-column:3;grid-row:1;align-self:end;justify-self:end;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:right bottom}
+.panel.big .ltr-wl .wc{grid-template-columns:minmax(0,.78fr) minmax(0,.95fr) minmax(0,1.6fr);column-gap:14px;padding:6px 4px 0 18px}
+.panel.big .ltr-wl .wc .L{font-size:128px}
+.panel.big .ltr-wl .wc{grid-template-columns:minmax(0,.72fr) minmax(0,1.2fr) minmax(0,1.45fr)}
+.panel.big .ltr-wl .wc .media,.panel.big .ltr-wl .wc .phd{max-height:80%}
+.panel.big .ltr-wl .wc{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.4fr)}
+.panel.big .ltr-wl .wc .L{font-size:104px}

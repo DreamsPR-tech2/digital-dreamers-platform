@@ -31,24 +31,27 @@ window.WEHELP = {
   ],
 
   // Box 2. Plan rows (boxes 3–8).
+  // Dec 1: green rows with the Nov 10 demo's illustrated kids (Pep for Letters), as on the Nov 10 board
   plan: [
-    { box: 'ready', icon: 'breath' },
-    { box: 'move',  icon: 'move' },
-    { box: 'wall',  icon: 'words' },
-    { box: 'pep',   icon: 'letters' },
-    { box: 'read',  icon: 'book' },
-    { box: 'comp',  icon: 'order' }
+    { box: 'ready', icon: 'breath', art: 'img/illo-plan-ready.png' },
+    { box: 'move',  icon: 'move',   art: 'img/illo-plan-move.png' },
+    { box: 'wall',  icon: 'words',  art: 'img/illo-plan-words.png' },
+    { box: 'pep',   icon: 'letters', art: 'img/illo-pep-wave.png' },
+    { box: 'read',  icon: 'book',   art: 'img/illo-plan-read.png' },
+    { box: 'comp',  icon: 'order',  art: 'img/illo-plan-comp.png' }
   ],
 
   // Box 3. Brain Break. The teacher picks one from the iPad, based on how the class is doing.
   // `when` is a hint shown on the iPad only.
-  // Brain Breaks (Nov 30): the three DREAMS cards. Keys 1–3 on the board.
+  // Brain Breaks (Dec 1): the two with the Nov 10 illustrated kids. Keys 1–2 on the board. `frames` animate the open
+  // card (standing and seated, one frame after another); `how` is the instruction shown beside it.
   brainBreaks: [
-    { id: 'march',     en: 'Marching in Place',  es: 'Marchar en el lugar',     img: 'img/bb-march-v2.jpg',
+    { id: 'march',     en: 'Marching in Place',  es: 'Marchar en el lugar',     img: 'img/bb-march-v2.jpg', art: 'img/illo-march-st-2.png',
+      frames: [['img/illo-march-st-1.png', 'img/illo-march-st-2.png', 'img/illo-march-st-3.png'], ['img/illo-march-se-1.png', 'img/illo-march-se-2.png', 'img/illo-march-se-3.png']],
+      how: 'Lift one knee, then switch.', howEs: 'Levanta una rodilla y cambia.',
       when: 'When energy is low · rhythm and self-regulation', time: '1 minute', timeEs: '1 minuto' },
-    { id: 'stompclap', en: 'Stomp-Clap',         es: 'Pisa y aplaude',          img: 'img/bb-stomp-clap.jpg',
-      when: 'To practise waiting for the cue (response inhibition)', time: 'Wait · stomp · clap', timeEs: 'Espera · pisa · aplaude' },
-    { id: 'calm',      en: 'Calm Breathing',     es: 'Respiración tranquila',   img: 'img/bb-calm-v2.jpg',
+    { id: 'calm',      en: 'Calm Breathing',     es: 'Respiración tranquila',   img: 'img/bb-calm-v2.jpg', art: 'img/illo-calm.png',
+      how: 'Breathe in 4 · hold 2 · out 4', howEs: 'Inhala 4 · sostén 2 · exhala 4',
       when: 'When the class is excited or upset', time: '4 rounds', timeEs: '4 rondas' }
   ],
 

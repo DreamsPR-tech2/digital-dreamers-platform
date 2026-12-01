@@ -113,20 +113,20 @@
     // the part chosen on the iPad (attend, date) fills the box, or 'all' shows both.
     intro: function(){
       return '<div class="intro" id="intro">'
-        + '<section class="isec iatt"><h4 class="ititle">'+bi(C.attendance.en, C.attendance.es)+'</h4><ol class="alist" id="alist"></ol><div class="att" id="att"></div><div class="attn" id="attN"></div></section>'
-        + '<section class="isec ical" id="iDate" data-act="date"><div class="qrow"><h4 class="ititle">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</h4>'
+        + '<section class="isec iatt"><h4 class="ititle">'+bi(C.attendance.en, C.attendance.es)+'</h4><ol class="alist" id="alist"></ol><div class="att" id="att"></div><div class="attn" id="attN"></div><img class="i-ready" src="img/illo-ready-trio.png" alt=""></section>'
+        + '<section class="isec ical" id="iDate" data-act="date"><div class="qrow"><div class="date-ask"><img class="date-girl" src="img/illo-date-girl.png" alt=""><span class="date-bub">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</span></div><h4 class="ititle date-txt">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</h4>'
         +   '<div class="dval"><b><span class="f f1" data-s="1">'+esc(D.weekday)+',</span><span class="f2"><span class="f" data-s="2">'+esc(D.month)+'</span> <span class="f" data-s="3">'+D.day+',</span> <span class="f" data-s="4">'+D.year+'</span></span></b>'
         +   '<i><span class="f" data-s="1">'+esc(D.weekdayEs)+',</span> <span class="f" data-s="3">'+D.day+'</span> <span class="f" data-s="2">de '+esc(D.monthEs)+'</span> <span class="f" data-s="4">de '+D.year+'</span></i></div></div>' + monthGrid() + '</section>'
         + '</div>';
     },
     today: function(){
       return '<div class="today"><div class="td-plan">'
-        + C.plan.map(function(p){ var b = boxById(p.box); return '<div class="prow" data-box="'+p.box+'" style="--pc:var(--'+b.color+');--pcl:var(--'+b.color+'l)"><span class="pn">'+b.n+'</span>'+ICON[p.icon]+bi(b.title, b.es)+'</div>'; }).join('')
+        + C.plan.map(function(p){ var b = boxById(p.box); return '<div class="prow" data-box="'+p.box+'" style="--pc:var(--c2);--pcl:var(--c2l)"><span class="pn">'+b.n+'</span>'+bi(b.title, b.es)+(p.art ? '<img class="p-art" src="'+esc(p.art)+'" alt="">' : ICON[p.icon])+'</div>'; }).join('')
         + '</div></div>';
     },
     ready: function(){
       return '<div class="bb" id="bb" data-chosen=""><div class="bb-grid">'
-        + C.brainBreaks.map(function(b, i){ return '<button class="bbt" type="button" data-act="bb" data-id="'+b.id+'"><span class="k">'+(i+1)+'</span><img src="'+esc(b.img)+'" alt="">'+bi(b.en, b.es)+'</button>'; }).join('')
+        + C.brainBreaks.map(function(b, i){ return '<button class="bbt" type="button" data-act="bb" data-id="'+b.id+'"><span class="k">'+(i+1)+'</span><img'+(b.art ? ' class="art"' : '')+' src="'+esc(b.art || b.img)+'" alt="">'+bi(b.en, b.es)+'</button>'; }).join('')
         + '</div><div class="bb-one" id="bbOne" data-act="bbclear"></div></div>';
     },
     move: function(){
@@ -137,16 +137,17 @@
         + '</div></div>'
         + '<div class="mv-game"><div class="mv-wheel"><div class="wheel-box"><div class="wheel" id="wheel">'+wheelSVG()+'</div><div class="pointer"></div>'
         + '<button class="hub" type="button" data-act="spin">'+bi('SPIN', 'GIRA')+'</button></div></div><div class="mv-now" id="mvNow"></div></div>'
+        + '<div class="mv-bella" id="mvBella" data-s=""><span class="cheer-b"></span><img alt=""></div>'
         + '</div>';
     },
     // Word wall and Letters: a vertical list on the left, the highlighted item as a big card on the right
     wall: function(){
-      return '<img class="pep-head" src="img/pep-head.png" alt=""><div class="wl" id="wall"><ol class="wl-list">'
+      return '<div class="cheer pep-cheer"><span class="cheer-b">'+bi('Say it with me!', '¡Dilo conmigo!')+'</span><img src="img/illo-pep-wave.png" alt=""></div><div class="wl" id="wall"><ol class="wl-list">'
         + C.words.map(function(w, i){ return '<li data-act="word" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+bi(w.en, w.es)+'</li>'; }).join('')
         + '</ol><div class="wl-card" id="wallCard"></div></div>';
     },
     pep: function(){
-      return '<img class="pep-head" src="img/pep-head.png" alt=""><div class="wl ltr-wl" id="ltrs"><ol class="wl-list">'
+      return '<div class="wl ltr-wl" id="ltrs"><ol class="wl-list">'
         + C.letters.map(function(l, i){ return '<li data-act="letter" data-i="'+i+'" style="--lc:'+l.color+'"><b class="L">'+l.L+'<span>'+l.L.toLowerCase()+'</span></b></li>'; }).join('')   // letters only (no words) on the Letters cards
         + '</ol><div class="wl-card" id="ltrCard"></div></div>';
     },
@@ -217,8 +218,17 @@
     $('#bb').dataset.chosen = b ? b.id : '';
     $$('.bbt').forEach(function(t){ t.classList.toggle('on', !!b && t.dataset.id===b.id); });
     if(lastBB===(b&&b.id)) return; lastBB = b && b.id;
-    $('#bbOne').innerHTML = b ? '<img class="bb-card" src="'+esc(b.img)+'" alt="'+esc(b.en)+'"><div class="bb-side">'+bi(b.en, b.es, 'bb-ttl')
+    $('#bbOne').innerHTML = b ? bbScene(b)+'<div class="bb-side">'+bi(b.en, b.es, 'bb-ttl')
+      + (b.how ? '<span class="pill bb-how">'+bi(b.how, b.howEs)+'</span>' : '')
       + '<span class="pill">'+bi(b.time, b.timeEs)+'</span>'+bi('Seated or standing', 'Sentado o de pie', 'bb-seat')+'</div>' : '';
+  }
+  // Brain Break scene: the Nov 10 illustrated kids, still. Steps shown as numbered cards 1 → 2 (one row standing, one
+  // seated), like the Nov 10 exercise cards; Calm Breathing is one picture. Without art, the photo card as before.
+  function bbScene(b){
+    if(b.frames) return '<div class="bb-scene steps">'+b.frames.map(function(set){ return '<div class="bb-steps">'+set.slice(0, 2).map(function(f, i){
+      return '<div class="bb-step"><span class="bb-n">'+(i+1)+'</span><img src="'+esc(f)+'" alt=""></div>'; }).join('<span class="bb-arrow">→</span>')+'</div>'; }).join('')+'</div>';
+    if(b.art) return '<div class="bb-scene"><img class="bb-art" src="'+esc(b.art)+'" alt="'+esc(b.en)+'"></div>';
+    return '<img class="bb-card" src="'+esc(b.img)+'" alt="'+esc(b.en)+'">';
   }
   var lastNow = null, wheelRot = null;
   function renderMove(){
@@ -234,6 +244,9 @@
       wheelRot = g.rot;
     }
     mv.classList.toggle('spinning', !!g.spinning);
+    var bel = $('#mvBella'), bs = g.phase==='play' && !g.spinning && g.place!=null && g.signal==='go' ? 'go' : '';
+    if(bel.dataset.s!==bs){ bel.dataset.s = bs; if(bs){ bel.querySelector('img').src = 'img/illo-bella-'+bs+'.png';
+      bel.querySelector('.cheer-b').innerHTML = bs==='go' ? bi('GO!', '¡VAMOS!') : bi('STOP!', '¡ALTO!'); } }
     var key = [g.spinning, g.place, g.signal].join('|');
     if(key===lastNow) return; lastNow = key;
     var now = $('#mvNow'), p = g.place!=null ? C.places[g.place] : null;
@@ -245,7 +258,7 @@
       +   bi(p.goEn, '', 'now-go')
       +   '<div class="now-move">'+bi(p.move, '', 'mv-m')+bi(p.how, '', 'mv-how')+'</div></div>'
       + '<div class="cuebar">'+C.cues.map(function(c){ return '<span class="cue '+c.id+(g.signal===c.id?' on':'')+'"><i></i>'+bi(c.en, '')+'</span>'; }).join('')+'</div>'
-      + (g.signal==='stop' ? '<div class="stopov"><div class="oct">'+bi('STOP', '')+'</div><div class="freeze">'+bi('Freeze!', '')+'<span class="cd"><em>3</em><em>2</em><em>1</em></span></div></div>' : '')
+      + (g.signal==='stop' ? '<div class="stopov"><img class="stop-bella" src="img/illo-bella-stopsign.png" alt="Stop!"><div class="freeze">'+bi('Freeze!', '')+'<span class="cd"><em>3</em><em>2</em><em>1</em></span></div></div>' : '')
       + '</div>';
   }
   var lastWall = null, lastLtr = null;
@@ -254,13 +267,13 @@
     var i = clampI(state.word, C.words.length), w = C.words[i];
     $$('#wall .wl-list li').forEach(function(li){ var k = +li.dataset.i; li.classList.toggle('on', k===i); li.classList.toggle('seen', k<i); });
     if(lastWall===i) return; lastWall = i;
-    $('#wallCard').innerHTML = '<div class="wc">'+media(w.img, w.en)+bi(w.en, w.es, 'wc-w')+speakBtn(w.en)+'</div>';
+    $('#wallCard').innerHTML = '<div class="wc">'+media(w.img, w.en)+bi(w.en, w.es, 'wc-w')+'</div>';
   }
   function renderLetters(){
     var i = clampI(state.letter, C.letters.length), l = C.letters[i];
     $$('#ltrs .wl-list li').forEach(function(li){ var k = +li.dataset.i; li.classList.toggle('on', k===i); li.classList.toggle('seen', k<i); });
     if(lastLtr===i) return; lastLtr = i;
-    $('#ltrCard').innerHTML = '<div class="wc" style="--lc:'+l.color+'"><b class="L">'+l.L+'<span>'+l.L.toLowerCase()+'</span></b>'+media(l.img, l.word, l.color)+speakBtn(l.L+'. '+l.word)+'</div>';   // no word on the card; Listen still says "H. help"
+    $('#ltrCard').innerHTML = '<div class="wc" style="--lc:'+l.color+'"><b class="L">'+l.L+'<span>'+l.L.toLowerCase()+'</span></b>'+media(l.img, l.word, l.color)+'<img class="wc-bella" src="img/illo-bella-say.png" alt="Say it with me! ¡Dilo conmigo!"></div>';   // no word on the card; no Listen button; Bella leads (Dec 1)
   }
   function clampI(i, n){ i = +i||0; return Math.max(0, Math.min(n-1, i)); }
   function reader(){ return C.readers[state.level||1]; }
@@ -616,6 +629,7 @@
       body.style.width = body.style.height = body.style.transform = body.style.transition = body.style.opacity = '';
       if(ph.parentNode) ph.parentNode.removeChild(ph);
       asideEl.classList.remove('locked'); pres.el = null; pres.ph = null; pres.mode = 'overview';
+      if(BOXES[+el.dataset.step-1] && BOXES[+el.dataset.step-1].id==='ready') state.bb = null;   // Brain Break: back to choosing between the two next time (Dec 1)
       if(advance!==false && state.cur<LAST) state.cur++;
       render();
     }, Math.max(PD+80, FADE+510));
