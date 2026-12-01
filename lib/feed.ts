@@ -1,9 +1,10 @@
 /* Live feed for the observer view: turns each change in the shared data or on the board into one plain-English event,
- * with who recorded it (which iPad) and what it gives evidence for (Big 5 → Head Start ELOF).
+ * with who recorded it (which iPad) and the DEPR standards it gives evidence for (lib/standards.ts).
  * Pure functions: no window, so they run in tests.
  */
 import { BOX_OBS, COMP_B5, COMP_LABEL, DOMAIN, INDICATOR, QC_B5, QC_ITEM, domainOf, todayEvidence, type DomainId, type LiveStudent } from './big5.ts';
 import { REGULATION, elofOf } from './elof.ts';
+import { deprLabel } from './standards.ts';
 
 export type Device = 'lead' | 'assess' | 'board';
 export interface FeedEvent { id: string; at: string; device: Device; who: string; child?: string; what: string; align: string; dom: DomainId | 'reg' | null }
@@ -32,13 +33,13 @@ export function dataEvents(prev: FeedStudent[], next: FeedStudent[], C: FeedCont
     const who = String(s.recorded_by || 'Team'), device = deviceOf(who), x = s as Record<string, unknown>, y = o as Record<string, unknown>;
     const push = (what: string, align: string, dom: FeedEvent['dom']) => out.push(ev({ at, device, who, child: s.name, what, align, dom }));
     if (s.present !== o.present && s.present !== undefined)
-      push(s.present ? 'marked here at “Who is here?”' : 'marked not here', alignShort('bk1'), s.present ? 'bk' : null);
+      push(s.present ? 'marked here at “Who is here?”' : 'marked not here', 'Attendance (no DEPR literacy standard)', s.present ? 'bk' : null);
     const ob = s.obs || {}, oo = o.obs || {};
     for (const box of Object.keys({ ...ob, ...oo })) {
       if (ob[box] === oo[box]) continue;
       const m = BOX_OBS[box], b = C.boxes.find(q => q.id === box);
-      if (!ob[box]) { push(`${b?.n ?? ''} ${b?.title ?? box}: mark cleared`, alignShort(m?.b5), domOf(m?.b5)); continue; }
-      push(`${b?.n ?? ''} ${b?.title ?? box} · ${m?.label ?? ''}: ${OBS_WORD[ob[box]] ?? ob[box]}`, alignShort(m?.b5), domOf(m?.b5));
+      if (!ob[box]) { push(`${b?.n ?? ''} ${b?.title ?? box}: mark cleared`, deprLabel('obs:' + box), domOf(m?.b5)); continue; }
+      push(`${b?.n ?? ''} ${b?.title ?? box} · ${m?.label ?? ''}: ${OBS_WORD[ob[box]] ?? ob[box]}`, deprLabel('obs:' + box), domOf(m?.b5));
     }
     for (const k of Object.keys(QC_B5)) for (const f of k === 'bonus' ? ['bonus'] : [k, 'r' + k.slice(1)]) {
       const a = x[f], b = y[f], st = x[f + '_status'], sb = y[f + '_status'];
@@ -47,7 +48,7 @@ export function dataEvents(prev: FeedStudent[], next: FeedStudent[], C: FeedCont
       let res = given(a) ? (k === 'bonus' ? String(a) : `${a}/${max}`) : st === 'not_administered' ? 'not administered' : st === 'no_response' ? 'no response' : '';
       if (!res) continue;
       if (k === 'a1' && Array.isArray(x.a1_words) && given(a)) res += ` (${(x.a1_words as string[]).map(w => w.toUpperCase()).join(', ') || 'none'})`;
-      push(`${second ? 'Recheck' : 'Initial screen'} · item ${n}, ${ITEM_WHAT[n]}: ${res}`, alignShort(QC_B5[k]), domOf(QC_B5[k]));
+      push(`${second ? 'Recheck' : 'Initial screen'} · item ${n}, ${ITEM_WHAT[n]}: ${res}`, deprLabel('item:' + n), domOf(QC_B5[k]));
     }
     // comprehension check (box 8): one event per item scored or changed
     type CM = { score?: string; mode?: string; support?: string };
@@ -57,11 +58,11 @@ export function dataEvents(prev: FeedStudent[], next: FeedStudent[], C: FeedCont
       if (!m?.score || (m.score === p?.score && (m.support || '') === (p?.support || '') && (m.mode || '') === (p?.mode || ''))) continue;
       const res = m.score === '1' ? 'correct' : m.score === '0' ? 'not yet' : 'not scored';
       push(`Comprehension check · ${COMP_LABEL[k]}: ${res}${m.score !== 'NS' && m.support ? `, ${m.support.toLowerCase()}` : ''}${m.mode ? ` (${m.mode.toLowerCase()})` : ''}`,
-        alignShort(COMP_B5[k]), domOf(COMP_B5[k]));
+        deprLabel('comp:' + k), domOf(COMP_B5[k]));
     }
     const sa = s.stop || [], so = o.stop || [];
     for (let i = 0; i < Math.max(sa.length, so.length); i++) if ((sa[i] || null) !== (so[i] || null) && sa[i])
-      push(`Executive function · STOP ${i + 1}: ${sa[i] === 'Y' ? 'stopped' : 'did not stop'}`, alignShort(null), 'reg');
+      push(`Executive function · STOP ${i + 1}: ${sa[i] === 'Y' ? 'stopped' : 'did not stop'}`, deprLabel(''), 'reg');
     if (s.level_override !== o.level_override && given(s.level_override)) push(`Reader level set to Level ${s.level_override} by the teacher`, 'Teacher judgement over the screen', null);
     const bb = s.b5 || {}, bo = o.b5 || {};
     for (const ind of Object.keys(bb)) if (bb[ind] !== bo[ind] && INDICATOR[ind]) push(`Checklist · ${INDICATOR[ind].text}: ${bb[ind]}`, alignShort(ind), domOf(ind));
@@ -76,15 +77,16 @@ export const boxIndicator = (box: string | undefined) => (box ? BOX_OBS[box]?.b5
 export function boardEvents(prev: FeedBoard | null, next: FeedBoard | null, C: FeedContent, at: string): FeedEvent[] {
   if (!prev || !next) return [];
   const out: FeedEvent[] = [], box = C.boxes[(next.cur || 1) - 1];
-  const push = (what: string, ind: string | null, dom?: FeedEvent['dom']) => out.push(ev({ at, device: 'board', who: 'Lead iPad', what, align: alignShort(ind), dom: dom ?? domOf(ind) }));
-  if (next.cur !== prev.cur && box) push(`Board moved to ${box.n} ${box.title}`, boxIndicator(box.id));
-  if (next.here !== prev.here && next.total) push(`Attendance: ${next.here} of ${next.total} here`, 'bk1');
-  if (next.bb !== prev.bb && next.bb) push(`Brain Break: ${C.brainBreaks.find(b => b.id === next.bb)?.en ?? next.bb}`, null, 'reg');
-  if (next.word !== prev.word && box?.id === 'wall' && C.words[next.word ?? 0]) push(`Word wall shows ${C.words[next.word ?? 0].en.toUpperCase()} / ${C.words[next.word ?? 0].es.toUpperCase()}`, 'ol3');
-  if (next.letter !== prev.letter && box?.id === 'pep' && C.letters[next.letter ?? 0]) push(`Letters: ${C.letters[next.letter ?? 0].L} for ${C.letters[next.letter ?? 0].word}`, 'ak3');
-  if (next.level !== prev.level && next.level) push(`Reader set to Level ${next.level}`, 'cp3');
-  if (next.place !== prev.place && next.place != null && C.places?.[next.place]) push(`Game place: ${C.places[next.place].en}`, 'bk2');
-  if (next.signal !== prev.signal && next.signal) push(next.signal === 'stop' ? 'STOP called: everyone freezes' : 'GO: everyone moves', null, 'reg');
+  // align: the DEPR codes the part assesses (lib/standards.ts); dom: the Big 5 colour of the part, for the feed's swatch
+  const push = (what: string, src: string, ind: string | null, dom?: FeedEvent['dom']) => out.push(ev({ at, device: 'board', who: 'Lead iPad', what, align: deprLabel(src), dom: dom ?? domOf(ind) }));
+  if (next.cur !== prev.cur && box) push(`Board moved to ${box.n} ${box.title}`, 'obs:' + box.id, boxIndicator(box.id));
+  if (next.here !== prev.here && next.total) push(`Attendance: ${next.here} of ${next.total} here`, '', 'bk1');
+  if (next.bb !== prev.bb && next.bb) push(`Brain Break: ${C.brainBreaks.find(b => b.id === next.bb)?.en ?? next.bb}`, '', null, 'reg');
+  if (next.word !== prev.word && box?.id === 'wall' && C.words[next.word ?? 0]) push(`Word wall shows ${C.words[next.word ?? 0].en.toUpperCase()} / ${C.words[next.word ?? 0].es.toUpperCase()}`, 'obs:wall', 'ol3');
+  if (next.letter !== prev.letter && box?.id === 'pep' && C.letters[next.letter ?? 0]) push(`Letters: ${C.letters[next.letter ?? 0].L} for ${C.letters[next.letter ?? 0].word}`, 'obs:pep', 'ak3');
+  if (next.level !== prev.level && next.level) push(`Reader set to Level ${next.level}`, 'reader', 'cp3');
+  if (next.place !== prev.place && next.place != null && C.places?.[next.place]) push(`Game place: ${C.places[next.place].en}`, 'obs:move', 'bk2');
+  if (next.signal !== prev.signal && next.signal) push(next.signal === 'stop' ? 'STOP called: everyone freezes' : 'GO: everyone moves', '', null, 'reg');
   return out;
 }
 

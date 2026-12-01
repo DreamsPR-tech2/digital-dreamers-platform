@@ -2,7 +2,7 @@
 /* Executive Live view (the Secretary's screen, Dec 1): the feedback loop of the platform on one 1920 × 1080 screen.
  *   lesson progress → the standards this part teaches and assesses → evidence recorded live → teaching now ·
  *   tomorrow's plan · progress over time.
- * Everything comes from the shared data and the board state (lib/exec.ts, lib/plan.ts, lib/big5.ts, lib/elof.ts);
+ * Everything comes from the shared data and the board state (lib/exec.ts, lib/plan.ts, lib/big5.ts, lib/standards.ts);
  * nothing is staged. When an adult records something, the screen walks the eye through what it touched, in order:
  * the counters and the checkpoint, then the standard, then tomorrow's plan, then the trend (only the ones it changed).
  * Children are shown by student code unless the presenter switches names on (N).
@@ -11,9 +11,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BASE, C, comp, isDemo, St, students, summary, useRuntime, withRoom, type BoardState } from '@/lib/runtime';
 import { MONTHS } from '@/lib/big5';
-import { ELOF } from '@/lib/elof';
 import { anonymize, assessed, checkpoints, precheck, classTrend, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type StdCard } from '@/lib/exec';
-import { PRDE_SOURCE } from '@/lib/standards';
+import { DEPR, DEPR_CODES } from '@/lib/standards';
 import type { FeedEvent } from '@/lib/feed';
 import type { Plan } from '@/lib/plan';
 import B5Chart from '@/components/B5Chart';
@@ -68,7 +67,7 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
   const records = list.reduce((a, s) => a + evidenceRecords(s), 0);
   const assessedN = here.filter(assessed).length;
   const goals = goalEvidence(list);
-  const elofCodes = Object.keys(ELOF), goalsHit = elofCodes.filter(k => goals[k]).length;
+  const goalsHit = DEPR_CODES.filter(k => goals[k]).length;
   const cps = checkpoints({ students: list, results: sm.students, compDone: list.map(s => comp(s as never).complete), boxes: c.boxes, cur,
     stopsCalled: d.activity?.stops?.length || 0, stopWatched: 0 });   // every child here is marked (Nov 30)
   const screening = cps[0].state === 'active' || cps[0].state === 'partial';
@@ -142,14 +141,12 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
       <section className={'xd-std' + (showPre ? ' with-pre' : '')} aria-label="Standards in this part">
         <div className="xd-std-h">
           <h2>Standards in this part</h2>
-          {std.prde.length ? <p>Department of Education (PRDE){PRDE_SOURCE ? ` · ${PRDE_SOURCE}` : ''}, then the Head Start goals the part is mapped to.</p>
-            : <p><b>PRDE codes: pending verification.</b> Shown meanwhile: the Head Start Early Learning Outcomes (ELOF) goals each part is mapped to.</p>}
+          <p>Puerto Rico Department of Education (DEPR): Grade 8 expectations and the instructional-level (K) targets of the Dec 1 pilot. Each card counts the children with a record for it today.</p>
         </div>
         <div className="xd-std-cards">
-          {std.prde.map(p => <div key={p.code} className="xd-sc prde"><span className="xd-sc-k">PRDE{p.grade ? ` · ${p.grade}` : ''}</span><b className="xd-code">{p.code}</b>
-            <p>{p.text}</p><span className="xd-role">{p.assessed ? 'Taught and assessed now' : 'Taught now'}</span></div>)}
-          {box || stdCards.length ? stdCards.slice(0, std.prde.length ? 2 : showPre ? 2 : 4).map(s => <StdCardView key={s.code + s.role} s={s} here={here.length}
+          {stdCards.length ? stdCards.slice(0, showPre ? 2 : 4).map(s => <StdCardView key={s.code + s.role} s={s} here={here.length}
             flash={<Flash on={pulse.goals.includes(s.code)} id={pulse.id} delay={STEP.std} />} />)
+            : box ? <p className="xd-empty">{box.title} builds routine and self-regulation: the pilot standards assign it no literacy standard.{showPre ? ' The initial screen running alongside is assessed against DEPR standards.' : ''}</p>
             : <p className="xd-empty">The standards for each part appear here as the teacher moves the board.</p>}
         </div>
         {showPre ? <div className="xd-pre" aria-live="polite" aria-label="Concurrent precheck">
@@ -177,7 +174,7 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
           <div className="xd-metrics">
             <Metric v={assessedN} of={here.length} label="children with evidence today" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
             <Metric v={records} label="evidence records, each tied to a goal" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
-            <Metric v={goalsHit} of={elofCodes.length} label="Head Start goals with evidence today" flash={<Flash on={pulse.goals.length > 0} id={pulse.id} delay={STEP.std} />} />
+            <Metric v={goalsHit} of={DEPR_CODES.length} label="DEPR standards with evidence today" flash={<Flash on={pulse.goals.length > 0} id={pulse.id} delay={STEP.std} />} />
           </div>
           <Timeline cps={cps} cur={cur} pulse={pulse} />
         </div>
@@ -226,15 +223,15 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
 
         <section className="xd-p xd-trend" aria-label="Progress over time">
           <Flash on={pulse.trend} id={pulse.id} delay={STEP.trend} />
-          <header className="xd-p-h"><h2>Progress over time</h2><span className="xd-p-sub">Big 5 → Head Start goals</span></header>
+          <header className="xd-p-h"><h2>Progress over time</h2><span className="xd-p-sub">Big 5 checkpoints · DEPR standards</span></header>
           {trend.withHistory ? <>
             <div className="xd-trend-fig">{(() => { const o = trend.overall, last = o[3] ?? o[2], first = o.find(v => v !== null);
               return <><b>{last ?? '–'}</b><span>class average, Big 5 checkpoints (0–100)<br /><em>{first !== undefined && first !== null && last !== null ? `${MONTHS[o.indexOf(first)]} ${first} → Dec ${last} (provisional)` : ''}</em></span></>; })()}</div>
             <div className="xd-chart"><B5Chart data={trend.data} h={150} /></div>
             <p className="xd-note">Sep–Nov: checkpoint history of {trend.withHistory} children{isDemo() ? ' (fictional)' : ''}. Dec: November blended with today’s evidence, provisional until the December checkpoint. A score shows evidence, not mastery.</p>
           </> : <p className="xd-empty">No checkpoint history for this roster yet: today’s records start it.</p>}
-          <div className="xd-goals" aria-label="Head Start goals: children with evidence today">
-            {elofCodes.map(k => <span key={k} className={'xd-g' + (goals[k] ? ' on' : '') + (std.cards.some(s => s.code === k) ? ' now' : '')} title={`${ELOF[k].text} · children with evidence today`}>
+          <div className="xd-goals" aria-label="DEPR standards: children with evidence today">
+            {DEPR_CODES.map(k => <span key={k} className={'xd-g' + (goals[k] ? ' on' : '') + (std.cards.some(s => s.code === k) ? ' now' : '')} title={`${DEPR[k].level} · ${DEPR[k].text} · children with evidence today`}>
               <Flash on={pulse.goals.includes(k)} id={pulse.id} delay={STEP.trend} />{k}{goals[k] ? <em>· {goals[k]}</em> : null}</span>)}</div>
         </section>
       </div>
@@ -246,7 +243,7 @@ function StdCardView({ s, here, flash }: { s: StdCard; here: number; flash: Reac
   const n = s.evidence ?? 0;
   return (
     <div className={'xd-sc ' + s.role}>{flash}
-      <span className="xd-sc-k">Head Start ELOF · {s.domain}</span>
+      <span className="xd-sc-k">DEPR {s.program} · {s.level}</span>
       <b className="xd-code">{s.code}</b>
       <p>{s.text}</p>
       <span className="xd-role">{ROLE[s.role]} · {s.how}</span>

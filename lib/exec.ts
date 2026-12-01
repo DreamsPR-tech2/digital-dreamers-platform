@@ -3,14 +3,13 @@
  *  - a checkpoint counts children here with a record of that assessment;
  *  - an evidence record is one thing an adult recorded on one child (attendance, a part mark, a screen item, a STOP, a
  *    comprehension item, a checklist mark), counted once however often it is changed;
- *  - standards are the Head Start ELOF goals mapped in lib/elof.ts (and PRDE codes once lib/standards.ts has them);
+ *  - standards are the DEPR codes of the Dec 1 pilot standards sheet (lib/standards.ts), tied to the records that count;
  *  - the trend is the Big 5 checkpoint composite from lib/big5.ts (children with a profile only).
  */
 import { BIG5, BOX_OBS, MONTHS, QC_B5, INDICATOR, domainOf, series, todayEvidence, type DomainId, type LiveStudent } from './big5.ts';
-import { ELOF, REGULATION, elofOf } from './elof.ts';
 import { childByName } from './children.ts';
 import { dataPoints } from './plan.ts';
-import { prdeFor, type PrdeStandard } from './standards.ts';
+import { COMP_DEPR, DEPR, PART_DEPR, SCREEN_DEPR, deprEvidence, type DeprLevel } from './standards.ts';
 
 export interface ExecStudent extends LiveStudent {
   id: string; no: number; name: string; present?: boolean; stop?: ('Y' | 'N' | null)[];
@@ -74,37 +73,28 @@ export function checkpoints(i: CheckInput): Checkpoint[] {
   return out;
 }
 
-/** Children here with evidence today, per ELOF goal (and self-regulation: Brain Break and executive function check marks). */
+/** Children here with evidence today, per DEPR standard (lib/standards.ts: which records count toward which code). */
 export function goalEvidence(students: ExecStudent[]) {
-  const here = students.filter(s => s.present !== false), goals: Record<string, number> = {};
-  for (const s of here) {
-    const ev = todayEvidence(s), codes = new Set(Object.values(ev).filter(x => x.status !== 'nop').flatMap(x => elofOf(x.ind)));
-    if (s.obs?.ready || (s.stop || []).some(Boolean)) codes.add(REGULATION.code);
-    codes.forEach(c => (goals[c] = (goals[c] || 0) + 1));
-  }
+  const goals: Record<string, number> = {};
+  for (const s of students.filter(x => x.present !== false)) deprEvidence(s).forEach(c => (goals[c] = (goals[c] || 0) + 1));
   return goals;
 }
 
 export type StdRole = 'part' | 'screen' | 'check';
-export interface StdCard { code: string; framework: 'PRDE' | 'ELOF'; text: string; domain: string; role: StdRole; how: string; evidence: number | null; indicator?: string }
-/** Standards for the part on the board now. Taught: the part's own goal. Assessed: how the platform records it in this
- * part. Evidence: children here with evidence for it so far today. The 1:1 initial screen adds its goals while it runs. */
-export function standardsNow(part: string | null, opt: { screening: boolean; goals: Record<string, number> }): { prde: PrdeStandard[]; cards: StdCard[] } {
+export interface StdCard { code: string; text: string; level: DeprLevel; program: string; role: StdRole; how: string; evidence: number }
+/** DEPR standards for the part on the board now. Part: what the part's class-panel question assesses. Check: the
+ * comprehension check in part 8. Screen: the 1:1 initial screen running alongside (parts 1–4). Evidence: children here
+ * with a record for the code so far today. Grade 8 expectations first, then the instructional-level (K) targets. */
+export function standardsNow(part: string | null, opt: { screening: boolean; goals: Record<string, number> }): { cards: StdCard[] } {
   const cards: StdCard[] = [], seen = new Set<string>();
-  const push = (c: StdCard) => { if (!seen.has(c.code)) { seen.add(c.code); cards.push(c); } };
-  const fromInd = (ind: string, role: StdRole, how: string) => elofOf(ind).forEach(code => push({ code, framework: 'ELOF', text: ELOF[code].text, domain: ELOF[code].domain,
-    role, how, evidence: opt.goals[code] ?? 0, indicator: `Big 5 · ${domainOf(ind).name}: ${INDICATOR[ind].text}` }));
+  const push = (codes: string[], role: StdRole, how: string) => codes.forEach(code => { if (seen.has(code) || !DEPR[code]) return; seen.add(code);
+    cards.push({ code, text: DEPR[code].text, level: DEPR[code].level, program: DEPR[code].program, role, how, evidence: opt.goals[code] ?? 0 }); });
   const m = part ? BOX_OBS[part] : null;
-  if (m) {
-    if (m.b5) fromInd(m.b5, 'part', `Class panel: “${m.question}”`);
-    else push({ code: REGULATION.code, framework: 'ELOF', text: REGULATION.text, domain: REGULATION.domain, role: 'part', how: `Class panel: “${m.question}”`, evidence: opt.goals[REGULATION.code] ?? 0,
-      indicator: 'Outside the Big 5: self-regulation' });
-  }
-  if (part === 'move') push({ code: REGULATION.code, framework: 'ELOF', text: REGULATION.text, domain: REGULATION.domain, role: 'check', how: 'Executive function: did they stop on STOP?',
-    evidence: opt.goals[REGULATION.code] ?? 0, indicator: 'Outside the Big 5: self-regulation' });
-  if (part === 'comp') { fromInd('cp4', 'check', 'Comprehension check: story event, sequencing'); fromInd('cp3', 'check', 'Comprehension check: character, lost object'); fromInd('ol4', 'check', 'Comprehension check: how someone helped'); }
-  if (opt.screening) for (const k of ['a1', 'a3', 'a4', 'a5']) fromInd(QC_B5[k], 'screen', 'Initial screen, 1:1');
-  return { prde: prdeFor(part), cards };
+  if (m && part) push(PART_DEPR[part] || [], 'part', `Class panel: “${m.question}”`);
+  if (part === 'comp') push(COMP_DEPR, 'check', 'Comprehension check, each child');
+  if (opt.screening) push(SCREEN_DEPR, 'screen', 'Initial screen, 1:1');
+  const rank = (c: StdCard) => (c.level === 'Grade 8' ? 0 : 1);
+  return { cards: cards.sort((x, y) => rank(x) - rank(y)) };
 }
 
 /** Class average of the Big 5 checkpoint composite, Sep → Dec, over children with a profile (history). December is

@@ -1,7 +1,7 @@
 'use client';
 /* Live view for a visitor (the Secretary on Dec 1), on their own computer. View only, as a split screen:
  *  ┌ Lead iPad: the teacher's Lesson screen, live ┬ Classroom board, live ┐
- *  └ Assessments: each child + every tap          ┴ Curriculum alignment: Big 5 → Head Start ELOF ┘
+ *  └ Assessments: each child + every tap          ┴ Standards alignment: DEPR (Grade 8 and K)    ┘
  * Each pane leads with one figure. Any pane can be expanded to fill the view (its button, or keys 1–4; Esc returns),
  * and Present hides the app around it and goes full screen.
  * The two top panes are real pages in view-only mirror mode (/lesson/?embed=1, board.html?mirror=1): they draw
@@ -14,7 +14,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import Shell from '@/components/Shell';
 import { BASE, C, demoRoom, isDemo, result, St, students, summary, useRuntime, withRoom, type BoardState, type Student } from '@/lib/runtime';
 import { BIG5, BOX_OBS, DOMAIN, INDICATOR, STATUS_LABEL, domainOf, todayEvidence } from '@/lib/big5';
-import { ELOF, REGULATION, elofOf } from '@/lib/elof';
+import { DEPR, DEPR_CODES, PART_DEPR } from '@/lib/standards';
+import { goalEvidence, type ExecStudent } from '@/lib/exec';
 import { boardEvents, boxIndicator, coverage, dataEvents, type Device, type FeedBoard, type FeedEvent, type FeedStudent } from '@/lib/feed';
 import { dataPoints, generatePlan } from '@/lib/plan';
 import { useMidLessonBoard } from '@/lib/demoBoard';
@@ -117,7 +118,7 @@ function Live() {
   }, [rt.v]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bs: Partial<BoardState> = rt.board || {}, curN = bs.cur || 0, box = curN ? c.boxes[curN - 1] : null;
-  const ind = boxIndicator(box?.id), obsQ = box ? BOX_OBS[box.id] : null, goalsNow = elofOf(ind);
+  const ind = boxIndicator(box?.id), obsQ = box ? BOX_OBS[box.id] : null, goalsNow = box ? PART_DEPR[box.id] || [] : [];
   const here = list.filter(s => s.present !== false), recNow = box ? here.filter(s => s.obs?.[box.id]).length : 0;
   const cov = coverage(list as FeedStudent[]), sm = summary();
   const plan = useMemo(() => generatePlan({ students: list, results: sm.students, summary: sm, brainBreaksUsed: d.activity.brainBreaks.map(b => b.id),
@@ -126,7 +127,7 @@ function Live() {
   const color = (id?: string) => (id ? `var(--${c.boxes.find((b: { id: string }) => b.id === id)?.color})` : 'var(--navy)');
   const st = St().status(), synced = st.mode === 'synced', dataLive = !synced || (!!st.online && !st.error);
   const taps = feed.filter(e => e.device !== 'board');
-  const goalsHit = Object.keys(ELOF).filter(k => cov.goals[k]).length, goalsAll = Object.keys(ELOF).length;
+  const depr = goalEvidence(list as unknown as ExecStudent[]), goalsHit = DEPR_CODES.filter(k => depr[k]).length, goalsAll = DEPR_CODES.length;
   const marked = list.filter(s => s.present !== undefined).length;
 
   if (view === 'exec') return <ExecDashboard feed={feed} lastAt={lastAt.current} plan={plan} present={present} onPresent={togglePresent}
@@ -149,7 +150,7 @@ function Live() {
         <li className="s-lead"><i>1</i><span><b>The teacher</b> runs the lesson from an iPad</span></li>
         <li className="s-board"><i>2</i><span><b>The board</b> shows each part to the class</span></li>
         <li className="s-assess"><i>3</i><span><b>Assistants</b> record what each child does</span></li>
-        <li className="s-align"><i>4</i><span><b>Every record</b> counts toward a Head Start goal and tomorrow’s plan</span></li>
+        <li className="s-align"><i>4</i><span><b>Every record</b> counts toward a DEPR standard and tomorrow’s plan</span></li>
       </ol>
 
       <div className={'quad' + (max ? ' has-max' : '')}>
@@ -188,25 +189,25 @@ function Live() {
           </div>
         </PaneBox>
 
-        <PaneBox id="align" n={4} label="The goal it meets" about="Each part of the lesson gives evidence for a Head Start Early Learning Outcomes (ELOF) goal." max={max} onMax={setMax}
-          figure={box ? (goalsNow.length ? goalsNow.join(' · ') : 'Self-regulation') : 'No part on yet'} unit={box ? (ind ? domainOf(ind).name : 'Approaches to Learning') : 'the goal for each part shows here'}
-          sub={box ? (goalsNow.length ? ELOF[goalsNow[0]].text : REGULATION.text) : undefined}>
+        <PaneBox id="align" n={4} label="The standard it meets" about="Each part gives evidence for Puerto Rico Department of Education (DEPR) standards: Grade 8 and instructional-level (K)." max={max} onMax={setMax}
+          figure={box ? (goalsNow.length ? goalsNow.join(' · ') : 'No literacy standard') : 'No part on yet'} unit={box ? (goalsNow.length ? DEPR[goalsNow[0]].level + ' · DEPR ' + DEPR[goalsNow[0]].program : 'routine and self-regulation') : 'the standard for each part shows here'}
+          sub={box && goalsNow.length ? DEPR[goalsNow[0]].text : undefined}>
           <div className="qb align">
             {box ? <p className="teach"><span className="partfig sm" style={{ ['--bc' as string]: color(box.id) }}><i>{box.n}</i>{box.title}</span>
               teaches {ind ? <>“{INDICATOR[ind].text}”, Big 5 {domainOf(ind).name}.</> : <>self-regulation, outside the Big 5.</>}</p> : null}
             <div className="alstat">
-              <div><b>{goalsHit}<small>/{goalsAll}</small></b><span>ELOF goals with evidence today</span></div>
+              <div><b>{goalsHit}<small>/{goalsAll}</small></b><span>DEPR standards with evidence today</span></div>
               <div><b>{plan.stats.decisions}</b><span>changes in tomorrow’s plan</span></div>
               <div><b>{plan.stats.individual}<small>/{plan.stats.total}</small></b><span>children with a plan of their own</span></div>
             </div>
             <div className="covgrid" aria-label="Big 5 evidence so far">
-              {cov.doms.map(dm => <div key={dm.id} className={'cov' + (ind && domainOf(ind).id === dm.id ? ' now' : '')} title={`ELOF ${DOMAIN[dm.id].elof}`}>
+              {cov.doms.map(dm => <div key={dm.id} className={'cov' + (ind && domainOf(ind).id === dm.id ? ' now' : '')} title={DOMAIN[dm.id].name}>
                 <span><span className="sw" style={{ background: dm.color }} />{dm.name}</span>
                 <div className="meter"><i style={{ width: `${dm.of ? (dm.kids / dm.of) * 100 : 0}%`, background: dm.color }} /></div><em>{dm.kids}/{dm.of}</em></div>)}
               <div className={'cov' + (box && !ind ? ' now' : '')}><span><span className="sw" style={{ background: 'var(--plum)' }} />Self-regulation · executive function check</span>
                 <div className="meter"><i style={{ width: `${sm.stop_percent ?? 0}%`, background: 'var(--plum)' }} /></div><em>{sm.stop_percent === null ? '–' : sm.stop_percent + '%'}</em></div>
             </div>
-            <div className="gchips" aria-label="ELOF goals">{Object.values(ELOF).map(g => { const n = cov.goals[g.code] || 0;
+            <div className="gchips" aria-label="DEPR standards">{DEPR_CODES.map(k => DEPR[k]).map(g => { const n = depr[g.code] || 0;
               return <span key={g.code} className={'gchip' + (n ? ' on' : '') + (goalsNow.includes(g.code) ? ' now' : '')} title={g.text}>{g.code}{n ? <em>{n}</em> : null}</span>; })}</div>
             <p className="tiny muted">Bars: children with Big 5 evidence today. Without this data, every child would get the same lesson tomorrow. <Link href="/tomorrow/">See tomorrow’s plan</Link></p>
           </div>
@@ -227,7 +228,7 @@ function KidRow({ s, boxes, open, onOpen }: { s: Student; boxes: { id: string; n
         <span className="okdoms" aria-label="Big 5 domains with evidence">{doms.map(({ dm, on }) => <i key={dm.id} title={dm.name + (on ? ': evidence today' : ': none yet')} style={on ? { background: dm.color, borderColor: dm.color } : undefined} />)}</span>
       </button>
       {open ? <ul className="okev">{Object.values(ev).length ? Object.values(ev).map(e => <li key={e.ind}>
-        <b>{STATUS_LABEL[e.status]}</b> · {INDICATOR[e.ind].text}<span>{e.source} · {domainOf(e.ind).name}{elofOf(e.ind).length ? ' · ELOF ' + elofOf(e.ind).join(', ') : ''}</span></li>)
+        <b>{STATUS_LABEL[e.status]}</b> · {INDICATOR[e.ind].text}<span>{e.source} · {domainOf(e.ind).name}</span></li>)
         : <li className="muted">Nothing recorded yet.</li>}</ul> : null}
     </div>);
 }

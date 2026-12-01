@@ -113,7 +113,7 @@ test('every Big 5 indicator maps to an ELOF goal, and each domain lists exactly 
   }
 });
 
-test('live feed: each change becomes one event with its iPad and its Big 5 / ELOF alignment', async () => {
+test('live feed: each change becomes one event with its iPad and its DEPR alignment', async () => {
   const { dataEvents, boardEvents, coverage } = await import('../lib/feed.ts');
   const C = { ...CONTENT, places: [{ en: 'School' }] };
   const before: any[] = [{ id: 'a', name: 'Ana', obs: {}, stop: [] }, { id: 'b', name: 'Beto', obs: {}, stop: [] }];
@@ -124,12 +124,12 @@ test('live feed: each change becomes one event with its iPad and its Big 5 / ELO
   const E = dataEvents(before, after, C, '2026-12-01T15:00:00Z', dev);
   assert.equal(E.length, 4, E.map(e => e.what).join(' | '));
   assert.ok(E.every(e => e.child === 'Ana' && e.who === 'Assistant' && e.device === 'assess'));
-  assert.ok(E.find(e => /^5 wall/.test(e.what))!.align.includes('ELOF P-LC 6'));
-  assert.ok(E.find(e => /item 5/.test(e.what))!.align.includes('ELOF P-LC 2'));
+  assert.ok(E.find(e => /^5 wall/.test(e.what))!.align.includes('DEPR K.LA.6.1'));
+  assert.ok(E.find(e => /item 5/.test(e.what))!.align.includes('K.LS.1.1b') && E.find(e => /item 5/.test(e.what))!.align.includes('8.LS.1.1d'));
   assert.equal(E.find(e => /STOP 1/.test(e.what))!.dom, 'reg');
   assert.deepEqual(dataEvents(after, after, C, '', dev), []);   // no change, no event
   const B = boardEvents({ cur: 4, signal: 'go' }, { cur: 5, signal: 'stop' }, C, '2026-12-01T15:01:00Z');
-  assert.ok(B.some(e => e.what === 'Board moved to 5 wall' && e.align.includes('P-LC 6')));
+  assert.ok(B.some(e => e.what === 'Board moved to 5 wall' && e.align.includes('K.LA.6.1')));
   assert.ok(B.some(e => /STOP called/.test(e.what)));
   const cv = coverage(after);
   assert.equal(cv.doms.find(d => d.id === 'ol')!.kids, 1);

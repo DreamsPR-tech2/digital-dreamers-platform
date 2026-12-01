@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { anonymize, assessed, checkpoints, classTrend, evidenceRecords, goalEvidence, standardsNow, type ExecStudent } from '../lib/exec.ts';
-import { PRDE_BY_PART } from '../lib/standards.ts';
+import { DEPR, SOURCE_DEPR } from '../lib/standards.ts';
 
 const BOXES = ['intro', 'today', 'ready', 'move', 'wall', 'pep', 'read', 'comp'].map((id, i) => ({ id, n: i + 1, title: id }));
 const kid = (no: number, name: string, x: Partial<ExecStudent> = {}): ExecStudent => ({ id: 's' + no, no, name, ...x });
@@ -41,24 +41,29 @@ test('checkpoints: a passed part with missing children stays partial; the execut
   assert.match(by.stop.note!, /2 STOPs called/);
 });
 
-test('standards: the part’s own ELOF goal, the executive function check in the game, screen goals only while screening; no PRDE invented', () => {
-  assert.equal(Object.keys(PRDE_BY_PART).length, 0);
-  const w = standardsNow('wall', { screening: false, goals: { 'P-LC 6': 3 } });
-  assert.deepEqual(w.cards.map(c => [c.code, c.role]), [['P-LC 6', 'part']]);
+test('standards: DEPR codes for the part, the comprehension check in part 8, screen codes only while screening; Grade 8 first', () => {
+  const w = standardsNow('wall', { screening: false, goals: { 'K.LA.6.1': 3 } });
+  assert.deepEqual(w.cards.map(c => [c.code, c.role]), [['K.LA.6.1', 'part']]);
   assert.equal(w.cards[0].evidence, 3);
-  assert.deepEqual(w.prde, []);
   const m = standardsNow('move', { screening: false, goals: {} });
-  assert.deepEqual(m.cards.map(c => c.role), ['part', 'check']);
+  assert.deepEqual(m.cards.map(c => c.code), ['8.LS.1.1d', 'K.LS.1.1b']);   // Grade 8 expectation before the K target
+  const c = standardsNow('comp', { screening: false, goals: {} });
+  assert.ok(c.cards.some(x => x.code === '8.R.1.1' && x.role === 'check'));
   const s = standardsNow('wall', { screening: true, goals: {} });
-  assert.ok(s.cards.some(c => c.role === 'screen' && c.code === 'P-LIT 1'));
-  assert.equal(new Set(s.cards.map(c => c.code)).size, s.cards.length);   // no goal twice
+  assert.ok(s.cards.some(x => x.role === 'screen' && x.code === 'K.FS.2.1f'));
+  assert.equal(new Set(s.cards.map(x => x.code)).size, s.cards.length);   // no code twice
+  assert.deepEqual(standardsNow('ready', { screening: false, goals: {} }).cards, []);   // Brain Break: no literacy standard
   assert.deepEqual(standardsNow(null, { screening: false, goals: {} }).cards, []);
+  for (const codes of Object.values(SOURCE_DEPR)) codes.forEach(code => assert.ok(DEPR[code], code));   // every mapped code is on the sheet
 });
 
-test('goal evidence counts children here, once per goal', () => {
-  const g = goalEvidence([kid(1, 'A', { present: true, obs: { wall: 'ok' }, a1: 5 }), kid(2, 'B', { present: false, obs: { wall: 'ok' } }), kid(3, 'C', { present: true, stop: ['N'] })]);
-  assert.equal(g['P-LC 6'], 1);
-  assert.equal(g['ATL · Self-regulation'], 1);
+test('DEPR evidence counts children here, once per code; NS and executive function count for nothing', () => {
+  const g = goalEvidence([kid(1, 'A', { present: true, obs: { wall: 'ok' }, a1: 5, a1_status: 'correct' }), kid(2, 'B', { present: false, obs: { wall: 'ok' } }),
+    kid(3, 'C', { present: true, stop: ['N'], b8: { level: 2, items: { C4: { score: '1' }, C0: { score: 'NS' } } } })]);
+  assert.equal(g['K.LA.6.1'], 1);
+  assert.equal(g['K.LA.4.1a'], 1);
+  assert.equal(g['8.R.1.1'], 1); assert.equal(g['8.FS.4.1a'], 1);
+  assert.equal(g['8.LS.1.1c'], undefined);       // C0 was not scored
 });
 
 test('trend: only children with a history profile; anonymize swaps names for codes', () => {
