@@ -93,6 +93,7 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
           </nav>
           <div className="hright">
             {ok && isDemo() ? <Link href="/demo/" className="roomchip" title="Demo room: invite other devices">{demoRoom() ? <>Room <b>{demoRoom()}</b></> : 'Start a demo'}</Link> : null}
+            {ok && !isDemo() && !viewer && window.WEHELP_CONFIG.classRoom ? <Link href="/start/" className="roomchip" title="The room this device works in: open Rooms to switch">Room <b>{window.WEHELP_CONFIG.classRoom.site}</b></Link> : null}
             {ok ? <SyncPill /> : null}
             <Link href="/signin/" className="me">{me ? <>{me.name} <small>· {roleLabel(me.role)}</small></> : 'Sign in'}</Link>
             {viewer ? null : <Link href="/setup/" className={'icnbtn' + (tab === 'setup' ? ' on' : '')} aria-label="Setup"><Ico n="gear" s={20} /></Link>}

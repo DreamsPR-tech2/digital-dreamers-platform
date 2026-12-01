@@ -139,7 +139,8 @@ export type Content = any; // window.WEHELP from board-content.js (boxes, brainB
 declare global {
   interface Window {
     WeHelpStore: StoreApi; WeHelpScoring: ScoringApi; WEHELP: Content; WEHELP_ITEMS: ScreenItem[];
-    WEHELP_CARDS: Record<string, { img: string | null; color: string; glyph: string }>; WEHELP_CONFIG: { supabaseUrl: string; supabaseAnonKey: string; sessionDate: string; demo?: boolean; demoRoom?: string | null };
+    WEHELP_CARDS: Record<string, { img: string | null; color: string; glyph: string }>; WEHELP_CONFIG: { supabaseUrl: string; supabaseAnonKey: string; sessionDate: string; demo?: boolean; demoRoom?: string | null;
+      classRoom?: { site: string; date: string; className: string }; boardTopic?: string };
   }
 }
 

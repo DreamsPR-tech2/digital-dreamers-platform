@@ -16,10 +16,13 @@
   var CFG = window.WEHELP_CONFIG || {};
   // platform: LIVE DEMO (config demo: true): no team sign-in; each room code is its own session ("Demo room ABCD")
   // shared by every device that joins it, on a demo-only Supabase project. Without a room the demo stays on this device.
-  var DEMO = !!CFG.demo, ROOM = CFG.demoRoom || null, SITE = DEMO && ROOM ? 'Demo room ' + ROOM : null;
+  var DEMO = !!CFG.demo, ROOM = CFG.demoRoom || null, CLASS = !DEMO && CFG.classRoom ? CFG.classRoom : null;
+  // platform: a room on the team site (Set up a class) is its own session, by school/site and date
+  var SITE = DEMO && ROOM ? 'Demo room ' + ROOM : CLASS ? CLASS.site : null;
+  var CLASS_KEY = CLASS ? (CLASS.date + '-' + CLASS.site.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).slice(0, 60) : '';
   var REMOTE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase) && (!DEMO || !!ROOM);
   // platform: own keys (dreams-platform:…) so it never shares browser data with the pilot on the same site
-  var SFX = DEMO ? ':demo-' + (ROOM || 'none') : '';
+  var SFX = DEMO ? ':demo-' + (ROOM || 'none') : CLASS ? ':class-' + CLASS_KEY : '';
   var KEY = (REMOTE ? 'dreams-platform:wehelp-cache:v1' : 'dreams-platform:wehelp-data:v1') + SFX, OUTBOX_KEY = 'dreams-platform:wehelp-outbox:v1' + SFX, ME_KEY = 'dreams-platform:wehelp-me:v1' + (DEMO ? ':demo' : '');
   var SESSION_DATE = CFG.sessionDate || '2026-12-01';
 
@@ -39,7 +42,7 @@
   function seed(){
     return {
       v: 1, demo: !REMOTE,
-      session: { id: null, date: SESSION_DATE, site: 'Escuela La Esperanza', className: '8th grade English', teacher: '' },
+      session: { id: null, date: SESSION_DATE, site: CLASS ? CLASS.site : 'Escuela La Esperanza', className: CLASS && CLASS.className ? CLASS.className : '8th grade English', teacher: '' },
       students: REMOTE ? [] : DEMO_NAMES.map(function(n, i){ return blankStudent(i + 1, n); }),
       stop: { watched: [], turn: 1, turns: 5 },
       levelLog: [],
@@ -276,7 +279,8 @@
       return q.limit(1).then(function(r){
         if(r.error) throw r.error;
         if(r.data && r.data[0]) return r.data[0];
-        var row = SITE ? { date: SESSION_DATE, site: SITE, demo: true } : { date: SESSION_DATE };
+        var row = SITE ? { date: SESSION_DATE, site: SITE, demo: DEMO } : { date: SESSION_DATE };
+        if(CLASS && CLASS.className) row.class_name = CLASS.className;
         return sb.from('sessions').insert(row).select().single().then(function(r2){
           if(r2.error && r2.error.code === '23505') return ensureSession();   // another device created the room first
           if(r2.error) throw r2.error; return r2.data; });
@@ -352,7 +356,7 @@
   if(chan && !DEMO) chan.onmessage = function(e){ onBoardMsg(e.data || {}); };
   function boardChannel(){
     if(!REMOTE || rt || !Store.status().signedIn) return rt;
-    rt = Sync.client.channel(DEMO ? 'board-demo-' + ROOM : 'board-' + SESSION_DATE, { config: { private: !DEMO, broadcast: { self: false } } })
+    rt = Sync.client.channel(DEMO ? 'board-demo-' + ROOM : (CFG.boardTopic || 'board-' + SESSION_DATE), { config: { private: !DEMO, broadcast: { self: false } } })
       .on('broadcast', { event: 'state' }, function(m){ onBoardMsg({ type: 'state', state: m.payload }); })
       .subscribe(function(s){ if(s === 'SUBSCRIBED') rt.send({ type: 'broadcast', event: 'hello', payload: {} }); });
     return rt;

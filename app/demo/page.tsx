@@ -4,13 +4,13 @@
  * Every device in a room shares one lesson with the 8 fictional children; rooms never see each other.
  */
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import qrcode from 'qrcode-generator';
+import { useEffect, useState, type FormEvent } from 'react';
 import Shell from '@/components/Shell';
 import { BASE, demoRoom, isDemo, St, students, useRuntime, withRoom } from '@/lib/runtime';
 import { isBlank, seedMidLesson } from '@/lib/demoSeed';
 import { markBoardPending, useMidLessonBoard } from '@/lib/demoBoard';
 import { toast } from '@/components/ui';
+import QR from '@/components/QR';
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O or 1/I/L
 const newCode = () => { const a = new Uint32Array(4); crypto.getRandomValues(a); return [...a].map(n => ALPHABET[n % ALPHABET.length]).join(''); };
@@ -22,17 +22,6 @@ function asTeacher() {
 }
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="demo" gate={false}>{rt.ready ? <Demo /> : null}</Shell>; }
-
-/** A QR code drawn as one SVG path (crisp at any size, no images). */
-function QR({ text, size = 148 }: { text: string; size?: number }) {
-  const { d, n } = useMemo(() => {
-    const q = qrcode(0, 'M'); q.addData(text); q.make();
-    const n = q.getModuleCount(); let d = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-    return { d, n };
-  }, [text]);
-  return <svg className="qr" width={size} height={size} viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label="QR code for this link"><rect x="-2" y="-2" width={n + 4} height={n + 4} fill="#fff" /><path d={d} fill="#102A5E" /></svg>;
-}
 
 function Demo() {
   const rt = useRuntime(), room = demoRoom(), [code, setCode] = useState(''), [mid, setMid] = useState(true);

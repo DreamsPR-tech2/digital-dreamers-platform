@@ -9,6 +9,28 @@ window.WEHELP_CONFIG = {
   supabaseAnonKey: '',
   sessionDate: '2026-12-01'
 };
+(function(){ // a class link from "Set up a class" (/start/): #setup=<base64url JSON { sb: { url, key }, bp: 0|1 }>
+  // Applies the team database connection (if this device has none yet) and the class settings, then drops the hash.
+  var m = /[#&]setup=([A-Za-z0-9_-]+)/.exec(location.hash); if(!m) return;
+  try{
+    var j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+    if(j.sb && j.sb.url && j.sb.key && !localStorage.getItem('dreams-platform:wehelp-connect:v1'))
+      localStorage.setItem('dreams-platform:wehelp-connect:v1', JSON.stringify({ url: j.sb.url, key: j.sb.key }));
+    if(j.bp !== undefined){ var st = JSON.parse(localStorage.getItem('dreams-platform:settings:v1') || '{}'); st.byPart = !!j.bp;
+      localStorage.setItem('dreams-platform:settings:v1', JSON.stringify(st)); }
+    if(j.cls && j.cls.site && /^\d{4}-\d{2}-\d{2}$/.test(j.cls.date)) localStorage.setItem('dreams-platform:class:v1', JSON.stringify(j.cls));
+  }catch(e){}
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+})();
+(function(){ // the room (class) this device works in: one saved session per school/site and date (Set up a class).
+  // None chosen: the session for the configured date, exactly as before.
+  try{ var c = JSON.parse(localStorage.getItem('dreams-platform:class:v1') || 'null');
+    if(c && c.site && /^\d{4}-\d{2}-\d{2}$/.test(c.date) && !window.WEHELP_CONFIG.demo){
+      window.WEHELP_CONFIG.classRoom = { site: String(c.site), date: c.date, className: c.className || '' };
+      window.WEHELP_CONFIG.sessionDate = c.date;
+      // its own board channel, so two rooms on the same day never move each other's board
+      window.WEHELP_CONFIG.boardTopic = 'board-' + c.date + '-' + String(c.site).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); } }catch(e){}
+})();
 (function(){ // per-device connection saved from Portal → Setup (used only when the values above are empty)
   try{ var o = JSON.parse(localStorage.getItem('dreams-platform:wehelp-connect:v1') || 'null');
     if(o && !window.WEHELP_CONFIG.supabaseUrl){ window.WEHELP_CONFIG.supabaseUrl = o.url; window.WEHELP_CONFIG.supabaseAnonKey = o.key; } }catch(e){}

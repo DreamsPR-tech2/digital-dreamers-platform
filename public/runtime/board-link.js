@@ -28,7 +28,7 @@
     var mc = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dreams-platform:wehelp-auth' } });
     mc.auth.getSession().then(function(r){ if(!(r.data && r.data.session)) return;
       try{ mc.realtime.setAuth(); }catch(e){}
-      mc.channel('board-' + (CFG.sessionDate || ''), { config: { private: true, broadcast: { self: false } } })
+      mc.channel((CFG.boardTopic || 'board-' + (CFG.sessionDate || '')), { config: { private: true, broadcast: { self: false } } })
         .on('broadcast', { event: 'state' }, function(m){ window.board.mirror(m.payload); }).subscribe(); });
     return;
   }
@@ -41,7 +41,7 @@
   }
   function connect(){
     try{ sb.realtime.setAuth(); }catch(e){}
-    ch = sb.channel('board-' + (CFG.sessionDate || ''), { config: { private: true, broadcast: { self: false } } })
+    ch = sb.channel((CFG.boardTopic || 'board-' + (CFG.sessionDate || '')), { config: { private: true, broadcast: { self: false } } })
       .on('broadcast', { event: 'cmd' }, function(m){ var d = m.payload || {}; var fn = window.board[d.cmd]; if(typeof fn === 'function' && d.cmd !== 'getState') fn.apply(null, d.args || []); })
       .on('broadcast', { event: 'hello' }, function(){ window.board.announce(); })
       .subscribe(function(s){ status(s === 'SUBSCRIBED', s === 'SUBSCRIBED' ? 'Synced' : 'Connecting…'); if(s === 'SUBSCRIBED') window.board.announce(); });

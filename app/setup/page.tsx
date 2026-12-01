@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Shell, { isObserver } from '@/components/Shell';
@@ -43,6 +44,9 @@ function TeamSetup() {
   return (
     <div className="stack" style={{ maxWidth: 860 }}>
       <h1 style={{ fontSize: '1.6em' }}>Setup</h1>
+      <div className="card pad row" style={{ justifyContent: 'space-between' }}><div><h3>Rooms</h3>
+        <p className="small muted">Set up a class (roster, settings, the links for each person), make a new room for another class or school, or reopen a past room to review its data.</p></div>
+        <Link className="btn pri" href="/start/">Open Rooms</Link></div>
       <div className="card pad stack sm"><h3>Session</h3><div className="g2">
         <label className="f">Date<input type="date" defaultValue={d.session.date} onChange={e => { const v = e.target.value; St().update(x => { x.session.date = v; }); toast('Date saved'); }} /></label>
         <label className="f">Classroom teacher<input type="text" defaultValue={d.session.teacher} onBlur={e => { const v = e.target.value.trim(); St().update(x => { x.session.teacher = v; }); toast('Saved'); }} /></label></div></div>
