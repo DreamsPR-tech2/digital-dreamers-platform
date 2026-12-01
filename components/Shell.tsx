@@ -33,10 +33,10 @@ type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'observer' |
 const NAV: (readonly [Tab, string] | 'sep')[] = [
   ['today', 'Today'], 'sep', ['lesson', 'Lesson'], ['assess', 'Assess'], 'sep',
   // Live view is the visitor's (Secretary's) screen: shown to an observer only, never in the teacher's menu
-  ['results', 'Results'], ['tomorrow', 'Tomorrow'], ['observer', 'Live view'], 'sep', ['class', 'Class'], ['big5', 'Big 5'],
+  ['results', 'Results'], ['tomorrow', 'Tomorrow'], ['observer', 'Live view'], 'sep', ['class', 'Class'],
 ];
 /** What an observer can open. Everything else sends them to the Live view. */
-const OBSERVER_TABS: Tab[] = ['observer', 'tomorrow', 'big5', 'setup', 'signin', 'demo', 'remote'];
+const OBSERVER_TABS: Tab[] = ['observer', 'tomorrow', 'class', 'big5', 'setup', 'signin', 'demo', 'remote'];
 
 function SyncPill() {
   const { status } = useRuntime();
