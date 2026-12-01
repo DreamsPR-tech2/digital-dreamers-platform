@@ -1219,3 +1219,6 @@ u.fill{text-decoration:none;border-bottom:2.5px solid var(--c7);color:var(--c7);
 .panel:not(.big) .mv-kids{right:8px;bottom:5px}
 .panel:not(.big) .mv-grass{left:0;right:auto;width:100%}
 .panel:not(.big) .mv-kids{bottom:calc(20% - 20px)}
+/* Whole board: the wheel and the three kids from the start (the place photos are only in the open card before the game) */
+.panel:not(.big):not(.presenting) .mv[data-phase="intro"] .mv-list{display:none}
+.panel:not(.big):not(.presenting) .mv[data-phase="intro"] .mv-game{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-right:50%}
