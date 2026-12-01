@@ -927,3 +927,295 @@ u.fill{text-decoration:none;border-bottom:2.5px solid var(--c7);color:var(--c7);
 .panel.big .ltr-wl .wc .media,.panel.big .ltr-wl .wc .phd{max-height:80%}
 .panel.big .ltr-wl .wc{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.4fr)}
 .panel.big .ltr-wl .wc .L{font-size:104px}
+/* ---- Word wall, open box (Dec 1), like Letters: the five words in a row on top; one white learning area underneath
+   with the photo, the word (English big, Spanish under it), and Pep ("Your turn! / ¡Tu turno!") in the bottom right ---- */
+.wc-pep{display:none}
+.panel.big #wall{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;padding-right:0}
+.panel.big #wall .wl-list{flex-direction:row;gap:10px}
+.panel.big #wall .wl-list li{flex:1 1 0;padding:8px 10px;min-height:0;gap:8px}
+.panel.big #wall .wl-list li.on{transform:none}
+.panel.big #wall .wl-list .bi{font-size:18px}
+.panel.big #wall .wc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1.3fr);grid-template-rows:minmax(0,1fr);align-items:center;column-gap:16px;row-gap:0;border:3px solid #F6D3D7;border-radius:24px;padding:6px 0 0 18px;background:#fff}
+.panel.big #wall .wc .media,.panel.big #wall .wc .phd{grid-column:1;grid-row:1;align-self:center;justify-self:center;max-height:86%;width:auto;max-width:100%}
+.panel.big #wall .wc .wc-w{grid-column:2;grid-row:1;align-self:center;justify-self:start;align-items:flex-start;text-align:left}
+.panel.big #wall .wc .wc-w b{font-size:64px;color:var(--navy);line-height:1}
+.panel.big #wall .wc .wc-w i{font-size:30px;margin-top:6px}
+.panel.big #wall .wc-pep{display:block;grid-column:3;grid-row:1;align-self:end;justify-self:end;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:right bottom}
+
+/* =====================================================================================================================
+   Illustrated board overview (Dec 1, feat/illustrated-board-overview). Visual direction from the approved mockup.
+   The eight cards, their order, colours, data and every open-box view are unchanged; these rules style the cards
+   and add decorative characters to the small cards only.
+   ===================================================================================================================== */
+/* Cards: saturated header, pale tinted body, 20px corners, a white inset line, a soft shadow */
+.panel{border-radius:20px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 8px 18px -10px rgba(42,61,102,.28)}
+.panel .head{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 86%,#fff),var(--c) 70%)}
+.panel .body{background:linear-gradient(180deg,var(--cl),color-mix(in srgb,var(--cl) 40%,#fff) 80%)}
+/* Status from the real lesson state: done cards keep their colour; upcoming cards stay readable with softer
+   accents; the current card gets a yellow ring and a stronger shadow, with no looping animation */
+.panel.done{opacity:1;filter:none}
+.panel.upcoming{opacity:1;filter:none;transform:none;border-color:color-mix(in srgb,var(--c) 55%,#fff)}
+.panel.upcoming .head{background:color-mix(in srgb,var(--c) 62%,#fff)}
+.panel.active{animation:none;outline-color:transparent;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 0 6px var(--yellow),0 24px 46px -16px rgba(42,61,102,.45)}
+.panel.active .body::before{animation:badgeIn .45s ease .3s both;font-size:15px;padding:4px 13px;top:-15px}
+/* Plan: the row for the current part gets a yellow outline */
+.prow.now{background:#fff;box-shadow:none;outline:3px solid var(--yellow);outline-offset:1px}
+
+/* One pattern for the decorative characters */
+.ov-art{position:absolute;display:block;pointer-events:none;object-fit:contain;user-select:none}
+.panel.big .ov-art,.panel.presenting .ov-art{display:none}
+
+/* Today: Pep and Lily peek up behind the header, their lower edges tucked behind the body */
+.panel[data-box="intro"] .head{position:relative}
+.panel[data-box="intro"] .body{position:relative;z-index:1}
+.ov-today-pep{height:94px;bottom:-30px;left:205px;z-index:0}
+.ov-today-lily{height:94px;bottom:-30px;left:52%;z-index:0}
+
+/* Brain Break: bigger pictures, both labels kept */
+.panel:not(.big) .bb-grid{gap:5px}
+.panel:not(.big) .bbt{padding:2px 2px 3px;gap:1px}
+.panel:not(.big) .bbt .k{width:16px;height:16px;font-size:9px}
+
+/* Move together: Lily at the left of the spinner (play view), with her own space */
+.ov-move-lily{display:none}
+.panel:not(.big) .mv[data-phase="play"] .ov-move-lily{display:block;left:-4px;bottom:-6px;height:96%}
+.panel:not(.big) .mv[data-phase="play"]{padding-left:17%}
+
+/* Word wall: the right third is Pep's ("Your turn! / ¡Tu turno!" is part of his picture); the five words keep the rest */
+.panel:not(.big) #wall{position:relative;padding-right:37%}
+.ov-wall-pep{right:-8px;bottom:-8px;width:39%;height:auto;max-height:106%;object-position:right bottom}
+
+/* Letters: the big current letter with Bella ("Say it with me!" is part of her picture), the four letters in a row below */
+.panel:not(.big) .ltr-wl{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:5px}
+.panel:not(.big) .ltr-wl .wl-card{display:flex;grid-row:1;min-height:0}
+.panel:not(.big) .ltr-wl .wl-list{grid-row:2;flex-direction:row;gap:5px}
+.panel:not(.big) .ltr-wl .wl-list li{flex:1 1 0;padding:3px 0;justify-content:center}
+.panel:not(.big) .ltr-wl .wl-list .L{font-size:16px;min-width:0}
+.panel:not(.big) .ltr-wl .wc{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;padding:2px 0 0 10px;border-width:2px;border-radius:14px;background:#fff;animation:none}
+.panel:not(.big) .ltr-wl .wc .media,.panel:not(.big) .ltr-wl .wc .phd{display:none}
+.panel:not(.big) .ltr-wl .wc .L{font-size:52px;line-height:.95;flex:none}
+.panel:not(.big) .ltr-wl .wc-bella{display:block;height:100%;width:auto;max-width:66%;object-fit:contain;object-position:right bottom;align-self:flex-end}
+
+/* Read together: the three friends reading, above the level choice (the cover and buttons stay clear) */
+.panel:not(.big) .rd-side{justify-content:flex-end;gap:5px}
+/* big, rising over the header like the mockup; the level choice sits below it and the cover stays clear */
+.ov-read-trio{top:2px;left:44%;height:60%;width:auto;z-index:3;object-position:center top}
+
+/* Comprehension: curious Pep on the right; the three slots and the prompts keep the rest */
+.panel:not(.big) #cp{position:relative;padding-right:19%}
+.ov-comp-pep{right:-6px;bottom:-6px;height:100%;width:auto;max-width:20%;object-position:right bottom}
+
+@media (prefers-reduced-motion: reduce){.panel.active .body::before{animation:none}}
+/* the Plan's current row shares the class "now" with the Move together place card: keep it a normal row */
+.prow.now{flex:1;flex-direction:row;gap:8px;padding:0 8px;border:2.5px solid var(--pc,var(--c2));border-radius:10px;overflow:visible;animation:none;position:static}
+.panel.big .prow.now{gap:16px;padding:0 20px;border-radius:16px}
+
+/* Read together: the friends float on a soft cloud in the top-right corner, clear of the NOW tag and the check */
+.ov-read-cloud{top:0;right:92px;height:63%;aspect-ratio:1.5;z-index:3}
+.ov-read-cloud img{position:absolute;left:8%;right:8%;top:0;width:84%;height:86%;object-fit:contain;object-position:center top}
+.ov-read-cloud .cloud{position:absolute;left:0;right:0;bottom:0;height:34%;background:#fff;border-radius:999px;
+  box-shadow:0 6px 14px -6px rgba(42,61,102,.25)}
+.ov-read-cloud .cloud::before,.ov-read-cloud .cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.ov-read-cloud .cloud::before{width:34%;aspect-ratio:1;left:12%;bottom:42%}
+.ov-read-cloud .cloud::after{width:42%;aspect-ratio:1;right:10%;bottom:30%}
+.ov-read-cloud{height:58%}
+/* Comprehension: thinking Pep takes the right 35% of the card; the story slots and prompts keep the rest */
+.panel:not(.big) #cp{padding-right:37%}
+.ov-comp-pep{right:0;bottom:0;height:100%;width:36%;max-width:none;object-fit:contain;object-position:right bottom}
+
+/* Characters on the right of the board cards, sized alike (Dec 1): Read together and Comprehension about 38%,
+   Word wall and Letters 40%. The NOW tag moves left of them so it never sits on a character. */
+.ov-read-cloud{top:auto;right:0;bottom:4px;height:auto;width:38%;max-height:100%;aspect-ratio:auto;z-index:2;object-fit:contain;object-position:right bottom}
+.panel:not(.big) .rd{padding-right:39%}
+.panel:not(.big) #wall{padding-right:41%}
+.ov-wall-pep{right:-4px;bottom:-6px;width:40%;height:auto;max-height:104%}
+.panel:not(.big) .ltr-wl .wc-bella{width:40%;max-width:40%;height:auto;max-height:100%}
+.panel[data-box="read"].active .body::before{right:calc(39% + 6px)}
+.panel[data-box="comp"].active .body::before{right:calc(37% + 6px)}
+.panel[data-box="wall"].active .body::before{right:calc(41% + 6px)}
+.ov-read-cloud{bottom:auto;top:50%;transform:translateY(-50%)}
+.ov-wall-pep{width:43%;max-height:110%}
+.panel:not(.big) #wall{padding-right:44%}
+.panel:not(.big) .ltr-wl .wc-bella{width:46%;max-width:46%}
+/* Read together: bigger kids; the cloud may sit over the edge of the content */
+.ov-read-cloud{top:auto;bottom:-10px;right:-6px;transform:none;width:60%;max-height:none;z-index:3}
+/* Word wall and Letters on the board: Pep and Bella about as big as each card allows (Dec 1) */
+.panel:not(.big) #wall{padding-right:57%}
+.panel:not(.big) #wall .wl-list .bi{flex-direction:column;gap:0;font-size:12px;line-height:1.05}
+.panel:not(.big) #wall .wl-list .bi>i{font-size:.82em}
+.ov-wall-pep{width:62%;max-height:none;right:-6px;bottom:-8px}
+.panel:not(.big) .ltr-wl .wc-bella{width:70%;max-width:70%;max-height:none}
+/* Read together: the cloud rises toward the header, leaving the level buttons clearer */
+.ov-read-cloud{bottom:auto;top:-34px}
+/* Read together on the board: the friends on their cloud sit in front of the card's border (the card stops clipping;
+   its header and body keep their own rounded corners) */
+.panel[data-box="read"]:not(.big):not(.presenting){overflow:visible}
+.panel[data-box="read"]:not(.big):not(.presenting) .head{border-radius:15px 15px 0 0}
+.panel[data-box="read"]:not(.big):not(.presenting) .body{border-radius:0 0 15px 15px}
+.panel[data-box="read"]:not(.big):not(.presenting) .check{z-index:4}
+.ov-read-cloud{top:-104px;right:-22px;z-index:5}
+.panel[data-box="read"]:not(.big):not(.presenting) .body{overflow:visible}
+.ov-read-cloud{right:-4px}
+
+/* Upcoming cards (not reached yet): muted, art included, until the lesson gets to them; done and current stay bright */
+.panel.upcoming:not(.big):not(.presenting){opacity:.6;filter:saturate(.25) grayscale(.3)}
+
+/* Today: three kids saying hi over the top of the card (replaces the earlier Pep/Lily peeks). Their flat bottom edge
+   lines up with the header/body line and their hands rest over it; the heads rise a little above the card. */
+.ov-today-pep,.ov-today-lily{display:none}
+.panel[data-box="intro"]:not(.big):not(.presenting){overflow:visible}
+.panel[data-box="intro"]:not(.big):not(.presenting) .head{border-radius:17px 17px 0 0}
+.panel[data-box="intro"]:not(.big):not(.presenting) .body{border-radius:0 0 17px 17px}
+.ov-hi{height:88px;width:auto;bottom:-7px;z-index:3}
+.ov-hi-pep{left:200px}
+.ov-hi-lily{left:300px}
+.ov-hi-bella{left:418px}
+.ov-hi-ray{height:30px;width:auto;bottom:16px;z-index:3}
+.ov-hi-r1{left:168px}
+.ov-hi-r2{left:530px}
+.ov-hi-pep{left:192px}.ov-hi-lily{left:322px}.ov-hi-bella{left:470px}.ov-hi-r2{left:590px}
+/* Today kids: Lily, Pep in the middle, Bella, closer together */
+.ov-hi-lily{left:200px}.ov-hi-pep{left:300px;z-index:4}.ov-hi-bella{left:378px}.ov-hi-r1{left:168px}.ov-hi-r2{left:494px}
+
+/* Move together, open card (Dec 1): destination icons, navy rim, raised SPIN button, navy/yellow pointer,
+   Pep with his grass in the bottom-right corner, warm cream background */
+.wl-nm{font-size:10px}
+.wl-up{transform-box:fill-box;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.3,.9,.3,1)}
+.wheel{box-shadow:0 14px 26px -14px rgba(27,42,78,.5)}
+.pointer,.panel.big .pointer{border:0;width:30px;height:29px;top:-3px;background:url(img/wheel-pointer.svg) center/contain no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.panel.big .pointer{width:40px;height:38px;top:-6px}
+.hub{background:radial-gradient(circle at 50% 32%,#FFE45C,#FFC400 62%,#F2B000);border-color:#1B2A4E;color:#1B2A4E;
+  box-shadow:0 5px 0 #C78F00,0 9px 14px -4px rgba(27,42,78,.45),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .12s,box-shadow .12s}
+.hub b{font-weight:900}
+.hub:active{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 2px 0 #C78F00,0 4px 8px -4px rgba(27,42,78,.45),inset 0 2px 0 rgba(255,255,255,.6)}
+.panel.big .hub{width:30%;font-size:18px;border-width:5px}
+.panel.big[data-box="move"] .body{background:#FFF8EC}
+.panel.big .mv-pep[data-phase="play"],.panel.big .mv-pep[data-phase="play"]:not([data-s=""]){display:flex;position:absolute;right:-12px;bottom:-12px;height:auto;width:auto;flex-direction:column;align-items:center;gap:4px;z-index:3;pointer-events:none}
+.panel.big .mv-pep img{width:168px;max-height:none;height:auto}
+.panel.big .mv-pep .cheer-b:empty{visibility:hidden}
+.panel.big .mv-pep .cheer-b{margin-right:44px}
+.panel.big .mv[data-phase="play"] .mv-now{margin-right:128px}
+.pointer,.panel.big .pointer{background-image:url(../img/wheel-pointer.svg)}
+.wl-nm{font-size:9px}
+.panel.big .hub{width:26%;font-size:16px}
+.panel.big .mv-pep img{width:158px}
+.panel.big .mv[data-phase="play"] .mv-now{margin-right:142px}
+.wl-nm.long{font-size:7.6px}
+
+/* Today kids stay when the card opens and glide to the header's right-hand corner (inside the header, hands on its edge) */
+.panel[data-box="intro"].big .ov-hi,.panel[data-box="intro"].presenting .ov-hi,
+.panel[data-box="intro"].big .ov-hi-ray,.panel[data-box="intro"].presenting .ov-hi-ray{display:block}
+.ov-hi,.ov-hi-ray{transition:left .7s cubic-bezier(.3,.9,.3,1),height .7s cubic-bezier(.3,.9,.3,1),bottom .7s cubic-bezier(.3,.9,.3,1)}
+.panel[data-box="intro"].big .ov-hi{height:96px;bottom:-8px}
+.panel[data-box="intro"].big .ov-hi-lily{left:calc(100% - 378px)}
+.panel[data-box="intro"].big .ov-hi-pep{left:calc(100% - 269px)}
+.panel[data-box="intro"].big .ov-hi-bella{left:calc(100% - 184px)}
+.panel[data-box="intro"].big .ov-hi-ray{height:32px;bottom:20px}
+.panel[data-box="intro"].big .ov-hi-r1{left:calc(100% - 414px)}
+.panel[data-box="intro"].big .ov-hi-r2{left:calc(100% - 56px)}
+@media (prefers-reduced-motion: reduce){.ov-hi,.ov-hi-ray{transition:none}}
+
+/* Word wall and Letters, whole-board view: Pep and Bella pop out over the card edges instead of being cut off by them
+   (like the Read together cloud). The cards keep their rounded corners; the check and NOW tag stay on top. */
+.panel[data-box="wall"]:not(.big):not(.presenting),.panel[data-box="pep"]:not(.big):not(.presenting),
+.panel[data-box="wall"]:not(.big):not(.presenting) .body,.panel[data-box="pep"]:not(.big):not(.presenting) .body,
+.panel[data-box="pep"]:not(.big):not(.presenting) .ltr-wl,.panel[data-box="pep"]:not(.big):not(.presenting) .wl-card,
+.panel[data-box="pep"]:not(.big):not(.presenting) .wc,.panel[data-box="wall"]:not(.big):not(.presenting) #wall{overflow:visible}
+.panel[data-box="wall"]:not(.big):not(.presenting) .head,.panel[data-box="pep"]:not(.big):not(.presenting) .head{border-radius:17px 17px 0 0}
+.panel[data-box="wall"]:not(.big):not(.presenting) .body,.panel[data-box="pep"]:not(.big):not(.presenting) .body{border-radius:0 0 17px 17px;position:relative;z-index:2}
+.panel[data-box="wall"]:not(.big):not(.presenting) .check,.panel[data-box="pep"]:not(.big):not(.presenting) .check{position:relative;z-index:4}
+.panel[data-box="wall"]:not(.big):not(.presenting) .body::before,.panel[data-box="pep"]:not(.big):not(.presenting) .body::before{z-index:6}
+.ov-wall-pep{z-index:5}
+.panel:not(.big) .ltr-wl .wc-bella{position:relative;z-index:5}
+/* Whole board: Bella without her speech bubble (the bubble shows once Letters is open) */
+.panel:not(.big):not(.presenting) .ltr-wl .wc-bella{content:url(../img/ov-bella-say.png)}
+/* (fix) the check stays out of the card's flow so the header keeps its place at the top */
+.panel[data-box="wall"]:not(.big):not(.presenting) .check,.panel[data-box="pep"]:not(.big):not(.presenting) .check{position:absolute}
+
+/* Move together: accent rays at the wheel's top-left in the open card */
+.mv-ray{display:none}
+.panel.big .mv-ray-w{display:block;position:absolute;pointer-events:none;width:auto;height:58px;left:-6px;top:4%;z-index:1}
+/* Move together, whole board (Dec 1, from the mockup): spinner on the left; on the right the "Let's move!" bubble,
+   the three friends moving with accent rays, then the place's move in a soft pill and GO / STOP */
+.mv-side{display:contents}
+.mv-kids{display:none}
+.panel:not(.big) .mv[data-phase="play"] .mv-game{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+.panel:not(.big) .mv-side{display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0}
+.panel:not(.big) .mv-kids{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-height:0}
+.panel:not(.big) .mv-ray{display:block;position:absolute;pointer-events:none;width:auto}
+.panel:not(.big) .mv-say{position:relative;flex:none;background:#fff;border:2px solid #2E6FD1;border-radius:14px;padding:2px 14px 3px;text-align:center;color:var(--navy)}
+.panel:not(.big) .mv-say::after{content:"";position:absolute;left:46%;bottom:-6px;width:8px;height:8px;background:#fff;border:2px solid #2E6FD1;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.panel:not(.big) .mv-say .bi{align-items:center}
+.panel:not(.big) .mv-say .bi b{font-family:var(--display);font-size:15px;line-height:1.05}
+.panel:not(.big) .mv-say .bi i{font-size:9px;color:#2E6FD1;font-weight:700}
+.panel:not(.big) .mv-ray-sl{height:20px;left:-30px;top:2px}
+.panel:not(.big) .mv-ray-sr{height:20px;right:-30px;top:2px}
+.panel:not(.big) .mv-trio{position:relative;flex:1 1 0;min-height:0;margin-top:7px;display:flex;justify-content:center}
+.panel:not(.big) .mv-trio-img{height:100%;width:auto;max-width:none;object-fit:contain}
+.panel:not(.big) .mv-ray-k1{height:15px;left:28.5%;top:44%}
+.panel:not(.big) .mv-ray-k2{height:15px;right:-7%;top:46%}
+.panel:not(.big) .mv-ray-w{display:block;height:28px;left:-8px;top:2%;z-index:1}
+.panel:not(.big) .mv-now{flex:none;display:flex;flex-direction:column}
+.panel:not(.big) .mv-now .now{flex:none;background:transparent;border:0;padding:0;gap:4px;overflow:visible;animation:none}
+.panel:not(.big) .mv-now .now-pic,.panel:not(.big) .mv-now .now-move{display:none}
+.panel:not(.big) .mv-now .now-txt{flex-direction:row;justify-content:center;align-items:baseline;gap:6px;background:#DCE8FA;border-radius:14px;padding:3px 10px;text-align:center}
+.panel:not(.big) .mv-now .now-lm b{font-size:11px}
+.panel:not(.big) .mv-now .now-go{font-size:12px}
+.panel:not(.big) .mv-now .cuebar{gap:6px}
+.panel:not(.big) .mv-now .cue{border-radius:999px;font-size:10px;padding:1px 4px}
+.panel:not(.big) .mv-now .now-wait{flex:none;padding:5px;border:0;border-radius:14px;background:#DCE8FA;color:var(--navy);font-size:13px}
+.ov-move-lily{display:none!important}
+.panel:not(.big) .mv[data-phase="play"]{padding-left:0}
+.panel:not(.big) .mv-now .now{flex-direction:row;align-items:stretch;gap:6px}
+.panel:not(.big) .mv-now .now-txt{flex:1 1 auto;min-width:0;padding:4px 10px}
+.panel:not(.big) .mv-now .cuebar{flex:0 0 38%;align-items:stretch}
+.panel:not(.big) .mv-now .now-lm b{font-size:12px}
+.panel:not(.big) .mv-now .now-go{font-size:13px}
+.panel:not(.big) .mv-say .bi b{font-size:17px}
+.panel:not(.big) .mv-say .bi i{font-size:10px}
+.panel:not(.big) .mv-side{justify-content:center}
+/* Whole board: no text under the kids (GO / STOP stay); the kids get the room */
+.panel:not(.big) .mv-now .now-txt,.panel:not(.big) .mv-now .now-wait{display:none}
+.panel:not(.big) .mv-now .cuebar{flex:0 0 60%;margin:0 auto}
+.panel:not(.big) .mv-now .now{justify-content:center}
+.panel:not(.big) .mv-trio{margin-top:8px}
+.panel:not(.big) .mv-side{gap:5px;justify-content:flex-start}
+
+/* Move together, whole board (Dec 1, third pass): the three kids take the right half of the card at the same scale as the
+   other kids on the board, popping up over the header; the "Let's move!" bubble sits to their left; no GO / STOP here. */
+.panel[data-box="move"]:not(.big):not(.presenting),.panel[data-box="move"]:not(.big):not(.presenting) .body,
+.panel[data-box="move"]:not(.big):not(.presenting) .mv{overflow:visible}
+.panel[data-box="move"]:not(.big):not(.presenting) .head{border-radius:17px 17px 0 0}
+.panel[data-box="move"]:not(.big):not(.presenting) .body{border-radius:0 0 17px 17px;position:relative;z-index:2}
+.panel[data-box="move"]:not(.big):not(.presenting) .check{z-index:4}
+.panel[data-box="move"]:not(.big):not(.presenting) .body::before{z-index:6}
+.panel:not(.big) .mv[data-phase="play"] .mv-game{grid-template-columns:minmax(0,1fr);padding-right:52%}
+.panel:not(.big) .mv-now{display:none}
+.panel:not(.big) .mv-kids{position:absolute;right:-6px;bottom:-6px;width:50%;display:block;z-index:5;pointer-events:none}
+.panel:not(.big) .mv-trio{margin:0;display:block;position:relative}
+.panel:not(.big) .mv-trio-img{display:block;width:100%;height:auto}
+.panel:not(.big) .mv-say{position:absolute;right:100%;top:18%;margin-right:4px;white-space:nowrap}
+.panel:not(.big) .mv-say::after{left:auto;right:-6px;bottom:auto;top:44%;border-width:2px 2px 0 0}
+.panel:not(.big) .mv-say .bi b{font-size:20px}
+.panel:not(.big) .mv-say .bi i{font-size:11px}
+.panel:not(.big) .mv-ray-sl{height:24px;left:-34px}
+.panel:not(.big) .mv-ray-sr{display:none}
+.panel:not(.big) .mv-ray-k1{height:22px}
+.panel:not(.big) .mv-ray-k2{height:22px;right:-2%}
+.panel:not(.big) .mv-side{display:contents}
+/* "Let's move!" centred above the kids, tail down */
+.panel:not(.big) .mv-say{right:auto;left:50%;top:auto;bottom:93%;margin:0;transform:translateX(-50%);z-index:6}
+.panel:not(.big) .mv-say::after{left:46%;right:auto;top:auto;bottom:-6px;border-width:0 2px 2px 0}
+.panel:not(.big) .mv-say .bi b{font-size:17px}
+.panel:not(.big) .mv-say .bi i{font-size:10px}
+.panel:not(.big) .mv-ray-sl{display:block;height:20px;left:-30px}
+.panel:not(.big) .mv-ray-sr{display:block;height:20px;right:-30px}
+.panel:not(.big) .mv[data-phase="play"] .mv-game{padding-right:50%}
+/* the kids stand on grass (whole board) */
+.mv-grass{display:none}
+.panel:not(.big) .mv-grass{display:block;position:absolute;left:-4%;right:-2%;width:106%;bottom:0;height:17%;z-index:0}
+.panel:not(.big) .mv-trio-img{position:relative;z-index:1;margin-bottom:5%}
+.panel:not(.big) .mv-kids{bottom:-4px}
+.panel:not(.big) .mv-kids{right:8px;bottom:5px}
+.panel:not(.big) .mv-grass{left:0;right:auto;width:100%}
+.panel:not(.big) .mv-kids{bottom:calc(20% - 20px)}

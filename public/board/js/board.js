@@ -96,17 +96,27 @@
   // "El Morro", "Escuela / La Esperanza", "Parque / de Bombas", "Plaza / las Américas"
   function wheelName(name){
     var w = String(name).split(' '), cut = w.length < 3 ? w.length : 1, l1 = w.slice(0, cut).join(' '), l2 = w.slice(cut).join(' ');
-    if(!l2) return '<text class="wl-nm" text-anchor="middle" y="6">'+esc(l1)+'</text>';
-    return '<text class="wl-nm" text-anchor="middle">'+esc(l1)+'</text><text class="wl-nm" text-anchor="middle" y="13">'+esc(l2)+'</text>';
+    function t(x, y){ return '<text class="wl-nm'+(x.length>10 ? ' long' : '')+'" text-anchor="middle" y="'+y+'">'+esc(x)+'</text>'; }   // long lines a size smaller so they clear the rim when upright
+    if(!l2) return t(l1, 14);
+    return t(l1, 9)+t(l2, 20);
   }
+  // White destination icons above each name on the wheel (Dec 1), drawn in a 24-unit box centred on 0,0
+  var WICON = {
+    firehouse: '<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M-11 4V-4h5l2-4h5v12M-1 -8h12v12H-11"/><path d="M1-4h9"/><circle cx="-6" cy="6" r="2.4" fill="#fff"/><circle cx="6" cy="6" r="2.4" fill="#fff"/><path d="M0 -11h11M2-11v3M6-11v3M10-11v3"/></g>',
+    school: '<g fill="#fff"><path d="M-12 8V-1l12-6 12 6v9z"/><path d="M0-7V-13" stroke="#fff" stroke-width="1.6"/><path d="M0-13h6l-1.5 2 1.5 2H0z"/></g><g fill="#2E86D1"><rect x="-8" y="0" width="4" height="4"/><rect x="4" y="0" width="4" height="4"/><path d="M-2.5 8V2a2.5 2.5 0 0 1 5 0v6z"/><circle cx="0" cy="-3" r="1.6"/></g>',
+    mall: '<g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M0 4V-10"/><path d="M0-8c-4-3-8-2-9 2M0-8c4-3 8-2 9 2"/><path d="M-12 4h24"/><path d="M-9 8h18"/></g>',
+    fort: '<g fill="#fff"><path d="M-12 9l10-6v6z"/><path d="M-1 9V-6h-1v-5h3v2h2v-2h2v2h2v-2h3v5h-1V9z"/></g>'
+  };
   function wheelSVG(){
-    var r = 97, out = '<svg viewBox="-100 -100 200 200" aria-hidden="true">';
+    var r = 92, out = '<svg viewBox="-100 -100 200 200" aria-hidden="true">';
     C.places.forEach(function(p, i){
       var a0 = (-90+i*360/NP)*Math.PI/180, a1 = (-90+(i+1)*360/NP)*Math.PI/180, c = (i+.5)*360/NP;
       out += '<path d="M0 0L'+(r*Math.cos(a0)).toFixed(2)+' '+(r*Math.sin(a0)).toFixed(2)+'A'+r+' '+r+' 0 0 1 '+(r*Math.cos(a1)).toFixed(2)+' '+(r*Math.sin(a1)).toFixed(2)+'Z" fill="'+p.color+'" stroke="#fff" stroke-width="3"/>'
-        + '<g transform="rotate('+c.toFixed(1)+') translate(0 -62)">'+wheelName(p.landmark)+'</g>';
+        + '<g transform="rotate('+c.toFixed(1)+') translate(0 -62)"><g class="wl-up" data-c="'+c.toFixed(1)+'">'
+        +   '<g transform="translate(0 -13) scale(.95)">'+(WICON[p.id]||'')+'</g>'+wheelName(p.landmark)+'</g></g>';
     });
-    return out + '<circle r="98" fill="none" stroke="#2A3D66" stroke-width="4"/></svg>';
+    // Rim: thin white inner line, thick navy outer rim
+    return out + '<circle r="91.6" fill="none" stroke="#fff" stroke-width="2"/><circle r="96" fill="none" stroke="#1B2A4E" stroke-width="8"/></svg>';
   }
   var BODY = {
     // Two cards: who is here · calendar. On the board overview they sit side by side. When the box is open,
@@ -135,14 +145,20 @@
         + C.places.map(function(p, i){ return '<div class="mvp" data-i="'+i+'" style="--pc:'+p.color+'">'+media(p.img, p.landmark, p.color)
             + '<div class="mvp-t"><b class="lm">'+esc(p.landmark)+'</b><span class="hlp">'+bi(p.helper, p.helperEs)+'</span></div></div>'; }).join('')
         + '</div></div>'
-        + '<div class="mv-game"><div class="mv-wheel"><div class="wheel-box"><div class="wheel" id="wheel">'+wheelSVG()+'</div><div class="pointer"></div>'
-        + '<button class="hub" type="button" data-act="spin">'+bi('SPIN', 'GIRA')+'</button></div></div><div class="mv-now" id="mvNow"></div></div>'
-        + '<div class="mv-bella" id="mvBella" data-s=""><span class="cheer-b"></span><img alt=""></div>'
+        + '<div class="mv-game"><div class="mv-wheel"><div class="wheel-box"><img class="mv-ray mv-ray-w" src="img/rays-left-yellow.svg" alt=""><div class="wheel" id="wheel">'+wheelSVG()+'</div><div class="pointer"></div>'
+        + '<button class="hub" type="button" data-act="spin">'+bi('SPIN', 'GIRA')+'</button></div></div>'
+        // Whole board (Dec 1): the three friends moving under a "Let's move!" bubble, with accent rays, above the place's move.
+        // In the open card this wrapper drops out of the layout and the friends are hidden (photo card + Pep there).
+        + '<div class="mv-side"><div class="mv-kids" aria-hidden="true">'
+        +   '<div class="mv-say"><img class="mv-ray mv-ray-sl" src="img/rays-left-yellow.svg" alt="">'+bi("Let\u2019s move!", '\u00a1Vamos a movernos!')+'<img class="mv-ray mv-ray-sr" src="img/rays-right-yellow.svg" alt=""></div>'
+        +   '<div class="mv-trio"><img class="mv-grass" src="img/grass-strip.svg" alt=""><img class="mv-trio-img" src="img/move-trio.png" alt=""><img class="mv-ray mv-ray-k1" src="img/rays-left-yellow.svg" alt=""><img class="mv-ray mv-ray-k2" src="img/rays-right-yellow.svg" alt=""></div>'
+        + '</div><div class="mv-now" id="mvNow"></div></div></div>'
+        + '<div class="mv-bella mv-pep" id="mvBella" data-s=""><span class="cheer-b"></span><img src="img/move-pep.png" alt=""></div>'
         + '</div>';
     },
     // Word wall and Letters: a vertical list on the left, the highlighted item as a big card on the right
     wall: function(){
-      return '<div class="cheer pep-cheer"><span class="cheer-b">'+bi('Say it with me!', '¡Dilo conmigo!')+'</span><img src="img/illo-pep-wave.png" alt=""></div><div class="wl" id="wall"><ol class="wl-list">'
+      return '<div class="wl" id="wall"><ol class="wl-list">'
         + C.words.map(function(w, i){ return '<li data-act="word" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+bi(w.en, w.es)+'</li>'; }).join('')
         + '</ol><div class="wl-card" id="wallCard"></div></div>';
     },
@@ -175,6 +191,24 @@
   $('#footL').innerHTML = '<b>'+esc(C.site)+'</b> &nbsp;•&nbsp; '+esc(C.unit.eyebrow)+' &nbsp;•&nbsp; DREAMS';
   $('#footR').textContent = D.weekday+', '+D.long;
   var panels = $$('.panel', boardEl), items = $$('#list li');
+  // Board overview art (Dec 1, illustrated overview): decorative characters on the small cards only. One pattern
+  // (.ov-art: absolutely placed, contain, no pointer events, alt=""); each card's CSS reserves real space for it.
+  // Hidden while a box is open.
+  (function(){
+    function art(sel, cls, src, first){ var host = $(sel, boardEl); if(!host) return; var im = document.createElement('img');
+      im.className = 'ov-art '+cls; im.src = src; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.draggable = false;
+      if(first) host.insertBefore(im, host.firstChild); else host.appendChild(im); }
+    // Today: Pep, Lily and Bella saying hi over the top of the card, hands resting on the edge, with accent rays
+    art('.panel[data-box="intro"] .head', 'ov-hi-ray ov-hi-r1', 'img/rays-left-white.svg');
+    art('.panel[data-box="intro"] .head', 'ov-hi ov-hi-pep', 'img/hi-pep.png');
+    art('.panel[data-box="intro"] .head', 'ov-hi ov-hi-lily', 'img/hi-lily.png');
+    art('.panel[data-box="intro"] .head', 'ov-hi ov-hi-bella', 'img/hi-bella.png');
+    art('.panel[data-box="intro"] .head', 'ov-hi-ray ov-hi-r2', 'img/rays-right-white.svg');
+
+    art('#wall', 'ov-wall-pep', 'img/ov-pep-turn.png');   // no speech bubble on the whole board; the open card has it
+    art('.panel[data-box="read"] .body', 'ov-read-cloud', 'img/ov-trio-cloud.png');   // the friends reading on a cloud
+    art('.panel[data-box="comp"] .body', 'ov-comp-pep', 'img/ov-pep-think.png');   // beside #cp, which is redrawn on every change
+  })();
   var finale = $('#finale'), notes = $('#notes');
 
   // ---------- render ----------
@@ -243,10 +277,16 @@
       if(wheelRot===null){ void wheel.offsetWidth; wheel.style.transition = ''; }
       wheelRot = g.rot;
     }
+    // Keep each place's icon and name upright while the wheel is still (they turn with it while it spins)
+    if(!g.spinning) $$('#wheel .wl-up').forEach(function(el){
+      var want = -(+el.dataset.c + g.rot), prev = el.dataset.a!=null ? +el.dataset.a : want;
+      want = prev + ((((want - prev) % 360) + 540) % 360 - 180);
+      el.dataset.a = want; el.style.transform = 'rotate('+want.toFixed(1)+'deg)';
+    });
     mv.classList.toggle('spinning', !!g.spinning);
     var bel = $('#mvBella'), bs = g.phase==='play' && !g.spinning && g.place!=null && g.signal==='go' ? 'go' : '';
-    if(bel.dataset.s!==bs){ bel.dataset.s = bs; if(bs){ bel.querySelector('img').src = 'img/illo-bella-'+bs+'.png';
-      bel.querySelector('.cheer-b').innerHTML = bs==='go' ? bi('GO!', '¡VAMOS!') : bi('STOP!', '¡ALTO!'); } }
+    if(bel.dataset.s!==bs){ bel.dataset.s = bs; bel.querySelector('.cheer-b').innerHTML = bs==='go' ? bi('GO!', '¡VAMOS!') : ''; }
+    bel.dataset.phase = g.phase;   // Pep (Dec 1) stays in the corner through the game; the GO bubble shows on GO
     var key = [g.spinning, g.place, g.signal].join('|');
     if(key===lastNow) return; lastNow = key;
     var now = $('#mvNow'), p = g.place!=null ? C.places[g.place] : null;
@@ -267,7 +307,7 @@
     var i = clampI(state.word, C.words.length), w = C.words[i];
     $$('#wall .wl-list li').forEach(function(li){ var k = +li.dataset.i; li.classList.toggle('on', k===i); li.classList.toggle('seen', k<i); });
     if(lastWall===i) return; lastWall = i;
-    $('#wallCard').innerHTML = '<div class="wc">'+media(w.img, w.en)+bi(w.en, w.es, 'wc-w')+'</div>';
+    $('#wallCard').innerHTML = '<div class="wc">'+media(w.img, w.en)+bi(w.en, w.es, 'wc-w')+'<img class="wc-pep" src="img/illo-pep-turn.png" alt="Your turn! ¡Tu turno!"></div>';   // Pep leads (Dec 1)
   }
   function renderLetters(){
     var i = clampI(state.letter, C.letters.length), l = C.letters[i];

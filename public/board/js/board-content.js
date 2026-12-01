@@ -46,7 +46,7 @@ window.WEHELP = {
   // Brain Breaks (Dec 1): the two with the Nov 10 illustrated kids. Keys 1–2 on the board. `frames` animate the open
   // card (standing and seated, one frame after another); `how` is the instruction shown beside it.
   brainBreaks: [
-    { id: 'march',     en: 'Marching in Place',  es: 'Marchar en el lugar',     img: 'img/bb-march-v2.jpg', art: 'img/illo-march-st-2.png',
+    { id: 'march',     en: 'Marching in Place',  es: 'Marchar en el lugar',     img: 'img/bb-march-v2.jpg', art: 'img/ov-bella-march.png',
       frames: [['img/illo-march-st-1.png', 'img/illo-march-st-2.png', 'img/illo-march-st-3.png'], ['img/illo-march-se-1.png', 'img/illo-march-se-2.png', 'img/illo-march-se-3.png']],
       how: 'Lift one knee, then switch.', howEs: 'Levanta una rodilla y cambia.',
       when: 'When energy is low · rhythm and self-regulation', time: '1 minute', timeEs: '1 minuto' },
