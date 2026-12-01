@@ -15,16 +15,19 @@ import QR from '@/components/QR';
 import { BASE, isDemo, St, students, useRuntime } from '@/lib/runtime';
 import { setSetting, useSettings } from '@/lib/settings';
 import { toast } from '@/components/ui';
+import { exportLesson } from '@/components/AssessNav';
 
-export default function Page() { const rt = useRuntime(); return <Shell tab="setup">{rt.ready ? <Start /> : null}</Shell>; }
+export default function Page() { const rt = useRuntime(); return <Shell tab="start">{rt.ready ? <Start /> : null}</Shell>; }
 
 const CLASS_KEY = 'dreams-platform:class:v1', INDEX_KEY = 'dreams-platform:classes:v1';
-interface Room { site: string; date: string; className: string; children?: number; current?: boolean }
+interface Room { site: string; date: string; className: string; children?: number; current?: boolean; savedAt?: string }
 const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fmtDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 const today = () => { const d = new Date(), p = (n: number) => (n < 10 ? '0' : '') + n; return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const readIndex = (): Room[] => { try { const x = JSON.parse(localStorage.getItem(INDEX_KEY) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } };
-const remember = (r: Room) => { try { const list = readIndex().filter(x => !(x.site === r.site && x.date === r.date)); list.unshift({ site: r.site, date: r.date, className: r.className }); localStorage.setItem(INDEX_KEY, JSON.stringify(list.slice(0, 50))); } catch { /* storage blocked */ } };
+const remember = (r: Room, savedAt?: string) => { try { const all = readIndex(), was = all.find(x => x.site === r.site && x.date === r.date), list = all.filter(x => x !== was);
+  list.unshift({ site: r.site, date: r.date, className: r.className, ...(savedAt || was?.savedAt ? { savedAt: savedAt || was?.savedAt } : {}) }); localStorage.setItem(INDEX_KEY, JSON.stringify(list.slice(0, 50))); } catch { /* storage blocked */ } };
+const fmtSaved = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 /** Work in a room on this device: remembered here, then a full reload so every part of the app uses its session. */
 function openRoom(r: Room | null, to = '/start/') {
   try { if (r) { localStorage.setItem(CLASS_KEY, JSON.stringify({ site: r.site, date: r.date, className: r.className })); remember(r); } else localStorage.removeItem(CLASS_KEY); } catch { /* storage blocked */ }
@@ -43,7 +46,7 @@ function useRooms() {
       const counts: Record<string, number> = {};
       ((k.data || []) as { session_id: string }[]).forEach(x => (counts[x.session_id] = (counts[x.session_id] || 0) + 1));
       const db = ((s.data || []) as { id: string; date: string; site: string; class_name: string; demo: boolean }[]).filter(x => !x.demo)
-        .map(x => ({ site: x.site, date: x.date, className: x.class_name, children: counts[x.id] || 0 }));
+        .map(x => ({ site: x.site, date: x.date, className: x.class_name, children: counts[x.id] || 0, savedAt: local.find(l => l.site === x.site && l.date === x.date)?.savedAt }));
       const extra = local.filter(l => !db.some(x => x.site === l.site && x.date === l.date));
       setRooms(mark([...db, ...extra]));
     }, () => setRooms(mark(local)));
@@ -73,6 +76,16 @@ function Start() {
     if (!rows.length) { toast('Add at least one child'); return; }
     St().replaceRoster(rows); toast(`Roster saved: ${rows.length} children`);
   };
+  // Done with the class: everything is already saved as it is recorded (in the team database, or on this device). This
+  // also downloads a copy of the lesson records (student numbers only, no names), marks the room saved in Your rooms,
+  // and closes it on this device so the next class starts clean. Open it again from Your rooms at any time.
+  const saveAndClose = () => {
+    if (!cur) return;
+    if (!confirm(`Save and close ${cur.site} · ${fmtDate(cur.date)}?\n\nA copy of the lesson records (student numbers, no names) downloads to this computer. The classroom stays in Your rooms, where you can open it again.`)) return;
+    try { exportLesson('detail'); } catch { /* the copy is extra: the records are saved either way */ }
+    remember({ site: cur.site, date: cur.date, className: cur.className }, new Date().toISOString());
+    setTimeout(() => openRoom(null), 600);
+  };
   const setup = b64url(JSON.stringify({ ...(synced && cfg.supabaseUrl ? { sb: { url: cfg.supabaseUrl, key: cfg.supabaseAnonKey } } : {}), bp: set.byPart ? 1 : 0,
     ...(cur ? { cls: { site: cur.site, date: cur.date, className: cur.className } } : {}) }));
   const link = (p: string) => `${location.origin}${BASE}${p}#setup=${setup}`;
@@ -96,14 +109,14 @@ function Start() {
           <span className="small muted">{d.session.className} · {kids.length} children</span></div>
         <div className="row">
           <Link className="btn ghost" href="/results/">Results</Link><Link className="btn ghost" href="/assess/">Assess</Link><Link className="btn ghost" href="/observer/">Live view</Link>
-          {cur ? <button type="button" className="btn ghost" onClick={() => openRoom(null)}>Leave room</button> : null}</div>
+          {cur ? <button type="button" className="btn pri" onClick={saveAndClose}>Save and close classroom</button> : null}</div>
       </div>
 
       <div className="g2 rooms2">
         <section className="card pad stack sm"><h2 className="stepttl">Your rooms</h2>
           {rooms === null ? <p className="small muted">Loading…</p> : rooms.length ? <div className="roomlist">{rooms.map(r =>
             <div key={r.site + r.date} className={'roomrow' + (r.current ? ' on' : '')}>
-              <span className="grow"><b>{r.site}</b><span className="small muted">{fmtDate(r.date)} · {r.className}{r.children !== undefined ? ` · ${r.children} children` : ''}</span></span>
+              <span className="grow"><b>{r.site}</b><span className="small muted">{fmtDate(r.date)} · {r.className}{r.children !== undefined ? ` · ${r.children} children` : ''}{r.savedAt ? ` · saved ${fmtSaved(r.savedAt)}` : ''}</span></span>
               {r.current ? <span className="pill ok">In use</span> : <button type="button" className="btn sm" onClick={() => openRoom(r)}>Open</button>}</div>)}</div>
             : <p className="small muted">No rooms yet. Make the first one.</p>}
         </section>
@@ -112,7 +125,7 @@ function Start() {
           <label className="f">Class<input type="text" value={nw.className} onChange={e => setNw({ ...nw, className: e.target.value })} placeholder="8th grade English" /></label>
           <label className="f">Date<input type="date" value={nw.date} onChange={e => setNw({ ...nw, date: e.target.value })} /></label>
           <button type="button" className="btn pri" onClick={create}>Make the room and open it</button>
-          <p className="tiny muted">The room starts empty. Then add its roster, settings and links below.</p>
+          <p className="tiny muted">The room opens with the 8 demo children until you save its roster below. Then check its settings and send the links.</p>
         </section>
       </div>
 

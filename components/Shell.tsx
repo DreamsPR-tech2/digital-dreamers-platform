@@ -29,11 +29,13 @@ export const NOT_LEAD = 'Only the lesson lead can control the board. You can see
 /** Use before any board command: shows the message and returns false for anyone but the lesson lead. */
 export function leadOnly() { if (canControlBoard()) return true; toast(NOT_LEAD); return false; }
 
-type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'observer' | 'class' | 'big5' | 'setup' | 'signin' | 'demo' | 'remote';
+type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'observer' | 'class' | 'big5' | 'setup' | 'signin' | 'demo' | 'remote' | 'start';
 const NAV: (readonly [Tab, string] | 'sep')[] = [
   ['today', 'Today'], 'sep', ['lesson', 'Lesson'], ['assess', 'Assess'], 'sep',
   // Live view is the visitor's (Secretary's) screen: shown to an observer only, never in the teacher's menu
   ['results', 'Results'], ['tomorrow', 'Tomorrow'], ['observer', 'Live view'], 'sep', ['class', 'Class'],
+  // Rooms (Dec 1 site only): make a classroom, its roster and links; save and close it; reopen any saved one
+  ['start', 'Rooms'],
 ];
 /** What an observer can open. Everything else sends them to the Live view. */
 const OBSERVER_TABS: Tab[] = ['observer', 'tomorrow', 'class', 'big5', 'setup', 'signin', 'demo', 'remote'];
@@ -87,7 +89,7 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
         <div className="in">
           <Link href="/today/" className="brand" aria-label="DREAMS home"><Logo h={48} /></Link>
           <nav className="nav" aria-label="Sections">
-            {NAV.filter(n => (viewer ? n !== 'sep' && OBSERVER_TABS.includes(n[0]) : n === 'sep' || n[0] !== 'observer')).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
+            {NAV.filter(n => (viewer ? n !== 'sep' && OBSERVER_TABS.includes(n[0]) : n === 'sep' || (n[0] !== 'observer' && !(n[0] === 'start' && isDemo())))).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
               <Link key={n[0]} href={`/${n[0]}/`} className={tab === n[0] ? 'on' : ''}>
                 {n[0] === 'lesson' && rt.connected ? <span className="live" title="Board connected" /> : null}
                 {n[1]}{n[0] === 'assess' && re ? <span className="badge" title="Recheck waiting">{re}</span> : null}
@@ -101,7 +103,7 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
             {viewer ? null : <Link href="/setup/" className={'icnbtn' + (tab === 'setup' ? ' on' : '')} aria-label="Setup"><Ico n="gear" s={20} /></Link>}
           </div>
         </div>
-        {demo ? <div className="demobar">{isDemo() ? 'Live demo · all 8 children and their data are fictional.' : 'Demo roster · all 8 children and their data are fictional. Load the real roster in Setup before class.'}</div> : null}
+        {demo ? <div className="demobar">{isDemo() ? 'Live demo · all 8 children and their data are fictional.' : 'Demo roster · all 8 children and their data are fictional. Enter the class roster in Rooms before class.'}</div> : null}
       </header>
       <main className={'main' + (tab === 'observer' ? ' wide' : '')}>{body}</main>
       <footer className="foot noprint">DREAMS Inclusive Early Learning Framework™ · All Access Academics, LLC · The board never shows scores; only first names at “Who is here?”.</footer>
