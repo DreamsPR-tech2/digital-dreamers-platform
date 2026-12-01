@@ -180,6 +180,8 @@ textarea { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
 
 /* lesson page layout */
 .lessonlay { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 1fr); gap: 14px; align-items: start; }
+.lessonlay.solo { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 600px) { .phonebar:not(:has(.pb-class)) { grid-template-columns: 1fr 1.4fr; } }
 .conn { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: .85em; color: var(--ink-3); }
 .conn i { width: 10px; height: 10px; border-radius: 50%; background: #C3CAD3; }
 .conn.on { color: var(--teal-d); } .conn.on i { background: var(--teal); box-shadow: 0 0 0 4px var(--teal-soft); }
@@ -887,6 +889,8 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .xd-m span { font-size: .95em; color: #3C4757; line-height: 1.25; font-weight: 600; }
 /* timeline */
 .xd-tl { display: grid; grid-template-columns: minmax(90px, 9%) minmax(0, 1fr) minmax(90px, 9%); gap: 10px; align-items: start; border-top: 1px solid var(--line); padding-top: 10px; }
+.xd-tl.xd-tl4 { grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+.xd-tl.xd-tl4 .xd-tl-line { left: 12%; right: 12%; top: 27px; }
 .xd-tl-parts { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; position: relative; }
 .xd-tl-line { position: absolute; left: 4%; right: 4%; top: 17px; height: 2px; background: var(--line); }
 .xd-tl-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }

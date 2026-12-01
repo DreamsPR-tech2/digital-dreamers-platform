@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Shell, { canControlBoard, leadOnly, NOT_LEAD } from '@/components/Shell';
 import ClassPulse from '@/components/ClassPulse';
+import { useSettings } from '@/lib/settings';
 import CompControls from '@/components/CompControls';
 import LessonProgress from '@/components/LessonProgress';
 import { boardImg, boardUrl, C, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
@@ -204,6 +205,7 @@ export default function Lesson() {
   return <Shell tab="lesson">{rt.ready ? <LessonBody /> : null}</Shell>;
 }
 function LessonBody() {
+  const byPart = useSettings().byPart;   // By part off (Setup): no class panel here either
   const rt = useRuntime(), c = C(), bs: Partial<BoardState> = rt.board || {}, conn = rt.connected, cur = bs.cur || 1, box = c.boxes[cur - 1];
   const list = students(), here = list.filter(s => s.present === true).length, d = St().get();
   // the board writes on the first names of the children marked here, in the order they were marked, plus the count
@@ -237,7 +239,7 @@ function LessonBody() {
         {d.demo && sampleReady(d) ? <button type="button" data-any className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={() => { St().update(x => fillAll(x, St().now())); toast('Sample lesson filled for the 8 demo children'); }}>Fill the whole sample lesson</button> : null}
       </div>
       </div>
-      <div className="lessonlay">
+      <div className={'lessonlay' + (byPart ? '' : ' solo')}>
         <div className="stack">
           <div className="card pad stack ctlcard" style={{ ['--bc' as string]: box ? color(box) : 'var(--blue)' }} onClickCapture={guardBoard}>
             <div className="ctlhead"><span className="n">{cur}</span><div className="grow"><h2>{box?.title}</h2><span className="muted small">{box?.es}{bs.open ? ' · open full size' : ''}</span></div></div>
@@ -245,13 +247,13 @@ function LessonBody() {
           </div>
           {note ? <div className="card pad"><h3>{note[0]}</h3><p className="small" style={{ marginTop: 6 }}>{note[1]}</p></div> : null}
         </div>
-        <ClassPulse box={box?.id || null} />
+        {byPart ? <ClassPulse box={box?.id || null} /> : null}
       </div>
       {/* phone: moving the board stays under the thumb (the same commands as the row above, which hides them on a phone) */}
       <nav className="phonebar" aria-label="Move the board" onClickCapture={guardBoard}>
         {bs.open ? <button type="button" className="btn pri" onClick={() => send('close')}>Close box</button> : <>
           <button type="button" className="btn" onClick={() => send('back')}>← Back</button>
-          <a className="btn ghost pb-class" href="#class">Class{box ? ` ${list.filter(s => s.present !== false && s.obs?.[box.id]).length}/${list.filter(s => s.present !== false).length}` : ''}</a>
+          {byPart ? <a className="btn ghost pb-class" href="#class">Class{box ? ` ${list.filter(s => s.present !== false && s.obs?.[box.id]).length}/${list.filter(s => s.present !== false).length}` : ''}</a> : null}
           <button type="button" className="btn warn" onClick={() => send('next')}>Done, next →</button></>}
       </nav>
     </div>

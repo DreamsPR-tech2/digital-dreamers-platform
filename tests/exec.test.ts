@@ -110,3 +110,11 @@ test('lesson export: student numbers only, one row per record, NS kept as NS', a
   assert.deepEqual(rows.find(r => r[2] === 'STOP 3')!.slice(3), ['0', '', '', 'did not stop', '']);
   assert.deepEqual(rows.find(r => r[2] === 'Communicates how someone helped')!.slice(3, 7), ['NS', '', '', 'left early']);
 });
+
+test('By part off: lesson-part marks do not count toward DEPR evidence; the screen and checks still do', () => {
+  const k = [kid(1, 'A', { present: true, obs: { wall: 'ok', move: 'ok' }, a2: 1, a2_status: 'correct' })];
+  assert.equal(goalEvidence(k)['K.LS.1.1b'], 1);                       // from the move mark
+  assert.equal(goalEvidence(k, { parts: false })['K.LS.1.1b'], undefined);
+  assert.equal(goalEvidence(k, { parts: false })['K.LA.6.1'], 1);        // item 4 still counts
+  assert.match(standardsNow('move', { screening: false, goals: {}, parts: false }).cards[0].how, /initial screen/);
+});

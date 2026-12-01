@@ -13,6 +13,7 @@ import { BASE, C, comp, isDemo, St, students, summary, useRuntime, withRoom, typ
 import { MONTHS } from '@/lib/big5';
 import { anonymize, assessed, checkpoints, precheck, classTrend, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type StdCard } from '@/lib/exec';
 import { DEPR, DEPR_CODES } from '@/lib/standards';
+import { useSettings } from '@/lib/settings';
 import type { FeedEvent } from '@/lib/feed';
 import type { Plan } from '@/lib/plan';
 import B5Chart from '@/components/B5Chart';
@@ -66,12 +67,13 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
   // ---- what the screen shows (all derived) ----
   const records = list.reduce((a, s) => a + evidenceRecords(s), 0);
   const assessedN = here.filter(assessed).length;
-  const goals = goalEvidence(list);
+  const byPart = useSettings().byPart;   // By part off (Setup, this computer): no lesson-part counts here either
+  const goals = goalEvidence(list, { parts: byPart });
   const goalsHit = DEPR_CODES.filter(k => goals[k]).length;
   const cps = checkpoints({ students: list, results: sm.students, compDone: list.map(s => comp(s as never).complete), boxes: c.boxes, cur,
     stopsCalled: d.activity?.stops?.length || 0, stopWatched: 0 });   // every child here is marked (Nov 30)
   const screening = cps[0].state === 'active' || cps[0].state === 'partial';
-  const std = standardsNow(box?.id ?? null, { screening: screening && cps[0].n < cps[0].of, goals });
+  const std = standardsNow(box?.id ?? null, { screening: screening && cps[0].n < cps[0].of, goals, parts: byPart });
   // parts 1–4: the initial screen (the precheck) runs 1:1 alongside, shown as its own block beside the part's goal
   const showPre = cur >= 1 && cur <= 4, pre = precheck({ students: list as never, results: sm.students });
   const screenCodes = std.cards.filter(x => x.role === 'screen').map(x => x.code);
@@ -176,7 +178,7 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
             <Metric v={records} label="evidence records, each tied to a goal" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
             <Metric v={goalsHit} of={DEPR_CODES.length} label="DEPR standards with evidence today" flash={<Flash on={pulse.goals.length > 0} id={pulse.id} delay={STEP.std} />} />
           </div>
-          <Timeline cps={cps} cur={cur} pulse={pulse} />
+          <Timeline cps={cps} cur={cur} pulse={pulse} byPart={byPart} />
         </div>
         <aside className="xd-latest" aria-live="polite" aria-label="Latest record">
           <h3>Latest record</h3>
@@ -265,8 +267,18 @@ function Node({ cp, now, pulse, sub }: { cp: Checkpoint; now?: boolean; pulse: P
       <span className="lbl"><b>{cp.label}</b><em>{cp.of ? `${cp.n}/${cp.of}` : '–'}{cp.note && !cp.part ? ` · ${cp.note}` : sub && cp.note ? ` · ${cp.note}` : ''}</em></span>
     </div>);
 }
-function Timeline({ cps, cur, pulse }: { cps: Checkpoint[]; cur: number; pulse: Pulse }) {
+function Timeline({ cps, cur, pulse, byPart }: { cps: Checkpoint[]; cur: number; pulse: Pulse; byPart: boolean }) {
   const screen = cps.find(x => x.id === 'screen')!, recheck = cps.find(x => x.id === 'recheck')!;
+  if (!byPart) {   // By part off: only the assessments that are recorded, in lesson order
+    const when: Record<string, string> = { screen: 'parts 1–4, 1:1', stop: 'part 4, the game', b8: 'part 8, each child', recheck: 'at the end' };
+    const seq = ['screen', 'stop', 'b8', 'recheck'].map(id => cps.find(x => x.id === id)!).filter(Boolean);
+    const live = (id: string) => (id === 'screen' ? cur >= 1 && cur <= 4 : id === 'stop' ? cur === 4 : id === 'b8' ? cur === 8 : cur > 8);
+    return (
+      <div className="xd-tl xd-tl4" aria-label="Assessment checkpoints">
+        <i className="xd-tl-line" aria-hidden="true" />
+        {seq.map(cp => <div key={cp.id} className="xd-tl-col"><Node cp={{ ...cp, part: undefined, note: when[cp.id] }} now={live(cp.id)} pulse={pulse} /></div>)}
+      </div>);
+  }
   const parts = cps.filter(x => x.part && x.id !== 'stop' && x.id !== 'b8');
   const subs = (p: number) => cps.filter(x => x.part === p && (x.id === 'stop' || x.id === 'b8'));
   return (

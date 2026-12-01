@@ -71,9 +71,9 @@ export const COMP_DEPR = [...new Set(['comp:C0', 'comp:C1', 'comp:C2', 'comp:C3'
 
 /** One child's records → the DEPR codes with evidence (any recorded response counts; not scored / not administered
  * does not). Pure: takes the stored student record. */
-export function deprEvidence(s: { obs?: Record<string, string>; b8?: { level?: number | null; items?: Record<string, { score?: string }> }; [k: string]: unknown }): Set<string> {
+export function deprEvidence(s: { obs?: Record<string, string>; b8?: { level?: number | null; items?: Record<string, { score?: string }> }; [k: string]: unknown }, opt: { parts?: boolean } = {}): Set<string> {
   const out = new Set<string>(), x = s as Record<string, unknown>, add = (src: string) => deprOf(src).forEach(c => out.add(c));
-  for (const [part, v] of Object.entries(s.obs || {})) if (v) add('obs:' + part);
+  if (opt.parts !== false) for (const [part, v] of Object.entries(s.obs || {})) if (v) add('obs:' + part);   // By part marks (Setup switch)
   const given = (v: unknown) => v !== null && v !== undefined && v !== '';
   [3, 4, 5, 6, 7].forEach((n, i) => { for (const p of ['a', 'r']) { const k = p + (i + 1); if (given(x[k]) && x[k + '_status'] !== 'not_administered') add('item:' + n); } });
   if (x.bonus === 'Completed' || x.bonus === 'Attempted') add('item:8');

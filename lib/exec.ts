@@ -73,10 +73,11 @@ export function checkpoints(i: CheckInput): Checkpoint[] {
   return out;
 }
 
-/** Children here with evidence today, per DEPR standard (lib/standards.ts: which records count toward which code). */
-export function goalEvidence(students: ExecStudent[]) {
+/** Children here with evidence today, per DEPR standard (lib/standards.ts: which records count toward which code).
+ * parts: false (By part switched off in Setup) leaves the lesson-part marks out, so only the screen and checks count. */
+export function goalEvidence(students: ExecStudent[], opt: { parts?: boolean } = {}) {
   const goals: Record<string, number> = {};
-  for (const s of students.filter(x => x.present !== false)) deprEvidence(s).forEach(c => (goals[c] = (goals[c] || 0) + 1));
+  for (const s of students.filter(x => x.present !== false)) deprEvidence(s, opt).forEach(c => (goals[c] = (goals[c] || 0) + 1));
   return goals;
 }
 
@@ -85,12 +86,12 @@ export interface StdCard { code: string; text: string; level: DeprLevel; program
 /** DEPR standards for the part on the board now. Part: what the part's class-panel question assesses. Check: the
  * comprehension check in part 8. Screen: the 1:1 initial screen running alongside (parts 1–4). Evidence: children here
  * with a record for the code so far today. Grade 8 expectations first, then the instructional-level (K) targets. */
-export function standardsNow(part: string | null, opt: { screening: boolean; goals: Record<string, number> }): { cards: StdCard[] } {
+export function standardsNow(part: string | null, opt: { screening: boolean; goals: Record<string, number>; parts?: boolean }): { cards: StdCard[] } {
   const cards: StdCard[] = [], seen = new Set<string>();
   const push = (codes: string[], role: StdRole, how: string) => codes.forEach(code => { if (seen.has(code) || !DEPR[code]) return; seen.add(code);
     cards.push({ code, text: DEPR[code].text, level: DEPR[code].level, program: DEPR[code].program, role, how, evidence: opt.goals[code] ?? 0 }); });
   const m = part ? BOX_OBS[part] : null;
-  if (m && part) push(PART_DEPR[part] || [], 'part', `Class panel: “${m.question}”`);
+  if (m && part) push(PART_DEPR[part] || [], 'part', opt.parts === false ? 'Evidence from the initial screen and the checks' : `Class panel: “${m.question}”`);
   if (part === 'comp') push(COMP_DEPR, 'check', 'Comprehension check, each child');
   if (opt.screening) push(SCREEN_DEPR, 'screen', 'Initial screen, 1:1');
   const rank = (c: StdCard) => (c.level === 'Grade 8' ? 0 : 1);
