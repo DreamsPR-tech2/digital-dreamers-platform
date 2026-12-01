@@ -83,3 +83,42 @@ export function deprEvidence(s: { obs?: Record<string, string>; b8?: { level?: n
 }
 /** Short label for the feed: the DEPR codes a record counts toward. */
 export const deprLabel = (source: string) => { const c = deprOf(source); return c.length ? 'DEPR ' + c.join(', ') : 'No DEPR literacy standard (self-regulation)'; };
+
+/* ---------- each child's result on each standard ----------
+ * met = correct on their own · sup = correct with a prompt, model or assistance · not = not yet (incorrect).
+ * Strengths-based: the best evidence for a standard counts (a later recheck or another record can raise it).
+ * Not scored, not administered and missing never count. Item 3 (0–5 words): 5 met, 3–4 with support, else not yet.
+ * Items 4–7: 1 point met (with support when the screener recorded a prompt or model), 0 not yet. Item 8 bonus:
+ * Completed met, Attempted with support. Comprehension items: 1 met (with support unless Independent / not recorded),
+ * 0 not yet. The reader level counts as met at that level. Class-panel marks only when By part is on. */
+export type DeprMark = 'met' | 'sup' | 'not';
+export interface DeprResult { mark: DeprMark; source: string; level?: number }
+const RANK: Record<DeprMark, number> = { not: 1, sup: 2, met: 3 };
+const COMP_NAME: Record<string, string> = { C0: 'story character', C1: 'lost object', C2: 'story event', C3: 'sequencing', C4: 'how someone helped' };
+export function deprStatus(s: { obs?: Record<string, string>; b8?: { level?: number | null; items?: Record<string, { score?: string; support?: string }> }; [k: string]: unknown },
+  opt: { parts?: boolean } = {}): Record<string, DeprResult> {
+  const out: Record<string, DeprResult> = {}, x = s as Record<string, unknown>;
+  const add = (src: string, mark: DeprMark, source: string, level?: number) => deprOf(src).forEach(code => {
+    const cur = out[code]; if (!cur || RANK[mark] > RANK[cur.mark]) out[code] = { mark, source, ...(level ? { level } : {}) }; });
+  const given = (v: unknown) => v !== null && v !== undefined && v !== '';
+  [3, 4, 5, 6, 7].forEach((n, i) => {
+    for (const p of ['a', 'r']) {
+      const k = p + (i + 1), v = x[k]; if (!given(v) || x[k + '_status'] === 'not_administered' || x[k + '_status'] === 'no_response') continue;
+      const num = +(v as number), sup = x[k + '_support'] === 'prompt' || x[k + '_support'] === 'model';
+      const mark: DeprMark = n === 3 ? (num >= 5 ? 'met' : num >= 3 ? 'sup' : 'not') : num >= 1 ? (sup ? 'sup' : 'met') : 'not';
+      add('item:' + n, mark, `${p === 'r' ? 'Recheck' : 'Initial screen'} · item ${n}`);
+    }
+  });
+  if (x.bonus === 'Completed') add('item:8', 'met', 'Initial screen · item 8 (bonus)'); else if (x.bonus === 'Attempted') add('item:8', 'sup', 'Initial screen · item 8 (bonus)');
+  for (const [k, m] of Object.entries(s.b8?.items || {})) {
+    if (m?.score !== '1' && m?.score !== '0') continue;
+    const mark: DeprMark = m.score === '0' ? 'not' : !m.support || m.support === 'Independent' || m.support === 'Not applicable' ? 'met' : 'sup';
+    add('comp:' + k, mark, `Comprehension check · ${COMP_NAME[k] || k}`);
+  }
+  if (s.b8?.level) add('reader', 'met', `Comprehension check · reader Level ${s.b8.level}`, s.b8.level);
+  if (opt.parts !== false) for (const [part, v] of Object.entries(s.obs || {})) {
+    const mark: DeprMark | null = v === 'ok' ? 'met' : v === 'sup' ? 'sup' : v === 'no' ? 'not' : null;
+    if (mark) add('obs:' + part, mark, `Class panel · ${part}`);
+  }
+  return out;
+}

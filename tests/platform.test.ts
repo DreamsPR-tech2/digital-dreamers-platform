@@ -151,3 +151,27 @@ test('live demo: a new room starts mid-lesson with believable, consistent data',
   assert.equal(d.students.filter((s: any) => s.obs?.wall).length, 4);   // part 5 still being recorded
   assert.ok(d.students.every((s: any) => !s.obs || Object.keys(s.obs).every(k => ['intro', 'today', 'ready', 'move', 'wall'].includes(k))));
 });
+
+test('the full sample lesson gives evidence for every DEPR standard, with By part off', async () => {
+  const { DEPR_CODES, deprStatus } = await import('../lib/standards.ts');
+  const d = sampleLesson(), seen = new Set<string>();
+  for (const s of d.students) Object.keys(deprStatus(s, { parts: false })).forEach(c => seen.add(c));
+  assert.deepEqual(DEPR_CODES.filter(c => !seen.has(c)), []);
+  assert.ok(d.students.every((s: any) => s.present === false || s.b8?.items?.C3));   // every child here has a comprehension check
+});
+
+test('tomorrow (DEPR): whole class at half or more not yet, small group below, same when all met; each child up to 2 focus standards', async () => {
+  const { buildTomorrow } = await import('../lib/tomorrow.ts');
+  const d = sampleLesson(), sm = S.classSummary(d.students.map((s: any) => ({ ...s, student_no: s.no })));
+  const P = buildTomorrow({ students: d.students, results: sm.students, summary: sm, content: CONTENT, brainBreaksUsed: [], date: '2026-12-01', byPart: false });
+  assert.equal(P.rows.length, 13);
+  for (const l of P.lines) {
+    assert.ok(l.because.length > 0);
+    if (l.scope === 'group') assert.ok(l.children.length > 0);
+  }
+  const sound = P.lines.find(l => l.id === 'sound')!, row = P.rows.find(r => r.code === 'K.FS.2.1f')!;
+  const ev = row.met + row.sup + row.not;
+  assert.equal(sound.scope, row.not === 0 ? 'same' : row.not * 2 >= ev ? 'class' : 'group');
+  assert.ok(Object.values(P.kids).every(k => k.focus.length <= 2));
+  assert.equal(P.date, '2026-12-02');
+});

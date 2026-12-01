@@ -118,3 +118,17 @@ test('By part off: lesson-part marks do not count toward DEPR evidence; the scre
   assert.equal(goalEvidence(k, { parts: false })['K.LA.6.1'], 1);        // item 4 still counts
   assert.match(standardsNow('move', { screening: false, goals: {}, parts: false }).cards[0].how, /initial screen/);
 });
+
+test('DEPR results per child: best evidence counts; NS and not administered never count; recheck can raise it', async () => {
+  const { deprStatus } = await import('../lib/standards.ts');
+  const r = deprStatus({ a1: 4, a1_status: 'correct', a2: 1, a2_status: 'correct', a2_support: 'model', a3: 0, a3_status: 'attempted', r3: 1, r3_status: 'correct',
+    a4: null, a4_status: 'not_administered', b8: { level: 2, items: { C0: { score: '1', support: 'Independent' }, C4: { score: 'NS' }, C3: { score: '0' } } } });
+  assert.equal(r['K.LA.4.1a'].mark, 'sup');            // 4 of 5 words
+  assert.equal(r['K.LA.6.1'].mark, 'sup');             // with a model
+  assert.equal(r['K.LS.1.1b'].mark, 'met');            // 0 on the first screen, 1 on the recheck
+  assert.match(r['K.LS.1.1b'].source, /Recheck/);
+  assert.equal(r['K.FS.2.1f'], undefined);             // not administered
+  assert.equal(r['8.LS.1.1c'].mark, 'met');            // C0 correct beats C3 incorrect
+  assert.equal(r['8.R.1.1'], undefined);               // C4 not scored
+  assert.equal(r['8.FS.4.1a'].level, 2);
+});

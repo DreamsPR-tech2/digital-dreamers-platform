@@ -10,7 +10,8 @@ import { C, result, setField, St, students, summary, useRuntime, type Student } 
 import { flagText } from '@/lib/runtime';
 import { childByName, PAST_LESSONS } from '@/lib/children';
 import { BIG5, BOX_OBS, currentStatus, domainScore, groupOf, lastFour, levelOf, LEVELS, readiness, series, STATUS_ICON, STATUS_LABEL, todayEvidence, type B5Status, type DomainId } from '@/lib/big5';
-import { generatePlan, type KidLine } from '@/lib/plan';
+import { useTomorrow } from '@/lib/useTomorrow';
+interface KidLine { text: string; why: string }
 import { Avatar, GroupPill, LevelPill } from '@/components/ui';
 
 export default function Page() { return <Shell tab="class"><Suspense fallback={null}><Child /></Suspense></Shell>; }
@@ -20,13 +21,13 @@ const STATES: B5Status[] = ['obs', 'emg', 'not', 'nop'];
 
 function Child() {
   const rt = useRuntime(), q = useSearchParams();
-  const plan = useMemo(() => { if (!rt.ready) return null; const c = C(), sm = summary(), d = St().get();
-    return generatePlan({ students: students(), results: sm.students, summary: sm, brainBreaksUsed: d.activity.brainBreaks.map(b => b.id),
-      content: { boxes: c.boxes, words: c.words, letters: c.letters, brainBreaks: c.brainBreaks, sequenceCount: c.sequenceCount }, date: d.session.date }); }, [rt.ready, rt.v]);
+  const plan = useTomorrow();
   if (!rt.ready) return null;
   const s = St().student(q.get('id') || '');
   if (!s) return <div className="empty">This child isn’t on the roster. <Link href="/class/">Back to my class</Link></div>;
-  return <Record s={s} focus={plan?.kid[s.id] || []} />;
+  const k = plan?.kids[s.id];
+  const focus: KidLine[] = k ? [...k.focus.map(f => ({ text: f.support, why: `${f.code}: not yet today` })), ...k.notes.map(n => ({ text: n, why: '' }))] : [];
+  return <Record s={s} focus={focus} />;
 }
 
 function Record({ s, focus }: { s: Student; focus: KidLine[] }) {
@@ -53,7 +54,7 @@ function Record({ s, focus }: { s: Student; focus: KidLine[] }) {
         <div className="card pad stack sm"><h3>Supports &amp; accommodations</h3>
           {c ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{c.supports.map(x => <li key={x}>{x}</li>)}</ul> : <p className="small muted">—</p>}</div>
         <div className="card pad stack sm" style={{ borderTop: '4px solid var(--red)' }}><h3>For tomorrow</h3>
-          {focus.length ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{focus.map((x, i) => <li key={i}>{x.text}<span className="tiny muted" style={{ display: 'block' }}>Why: {x.why}</span></li>)}</ul> : <p className="small muted">Same routine as today.</p>}
+          {focus.length ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{focus.map((x, i) => <li key={i}>{x.text}{x.why ? <span className="tiny muted" style={{ display: 'block' }}>Why: {x.why}</span> : null}</li>)}</ul> : <p className="small muted">Same routine as today.</p>}
           {c ? <p className="small" style={{ marginTop: 4 }}><b>Family note:</b> {c.family}</p> : null}</div>
       </div>
 

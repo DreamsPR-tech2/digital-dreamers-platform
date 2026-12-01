@@ -15,7 +15,7 @@ import { anonymize, assessed, checkpoints, precheck, classTrend, evidenceRecords
 import { DEPR, DEPR_CODES } from '@/lib/standards';
 import { useSettings } from '@/lib/settings';
 import type { FeedEvent } from '@/lib/feed';
-import type { Plan } from '@/lib/plan';
+import { useTomorrow } from '@/lib/useTomorrow';
 import B5Chart from '@/components/B5Chart';
 import LessonProgress from '@/components/LessonProgress';
 import { Logo, fmtTime } from '@/components/ui';
@@ -52,10 +52,10 @@ const STEP = { count: 0, check: 200, std: 650, plan: 1100, trend: 1550 };
 
 interface Pulse { id: number; cps: string[]; goals: string[]; plan: string[]; trend: boolean; records: boolean }
 const NO_PULSE: Pulse = { id: 0, cps: [], goals: [], plan: [], trend: false, records: false };
-const PLAN_KEY = (d: string) => `dreams-plan:v2:${d}`;
+const PLAN_KEY = (d: string) => `dreams-plan:v3:${d}`;
 
-export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, onDetail, dataLive, synced }: {
-  feed: FeedEvent[]; lastAt: string | null; plan: Plan; present: boolean; onPresent: () => void; onDetail: () => void; dataLive: boolean; synced: boolean;
+export default function ExecDashboard({ feed, lastAt, present, onPresent, onDetail, dataLive, synced }: {
+  feed: FeedEvent[]; lastAt: string | null; present: boolean; onPresent: () => void; onDetail: () => void; dataLive: boolean; synced: boolean;
 }) {
   const rt = useRuntime(), c = C(), d = St().get(), list = students() as unknown as ExecStudent[], sm = summary();
   const bs: Partial<BoardState> = rt.board || {}, N = c.boxes.length, cur = bs.cur || 0, box = cur >= 1 && cur <= N ? c.boxes[cur - 1] : null;
@@ -79,8 +79,8 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
   const screenCodes = std.cards.filter(x => x.role === 'screen').map(x => x.code);
   const stdCards = showPre ? std.cards.filter(x => x.role !== 'screen') : std.cards;
   const trend = useMemo(() => classTrend(list), [rt.v]); // eslint-disable-line react-hooks/exhaustive-deps
-  const changes = useMemo(() => Object.entries(plan.boxes).flatMap(([b, ls]) => ls.filter(l => l.kind !== 'same' && l.trail)
-    .map(l => ({ b, l, key: b + '|' + l.text }))), [plan]);
+  const plan = useTomorrow()!;   // tomorrow's plan, built from today's records by DEPR standard (lib/tomorrow.ts)
+  const changes = useMemo(() => plan.lines.filter(l => l.scope !== 'same').map(l => ({ b: l.part, l, key: l.id + '|' + l.text })), [plan]);
 
   // tomorrow's plan status: a teacher-saved version on this device, or the live draft
   const [saved, setSaved] = useState<{ at: string; by?: string } | null>(null);
@@ -211,12 +211,12 @@ export default function ExecDashboard({ feed, lastAt, plan, present, onPresent, 
 
         <section className="xd-p xd-plan" aria-label="Tomorrow’s plan">
           <header className="xd-p-h"><h2>Tomorrow’s plan</h2><span className="xd-p-sub">{plan.label}</span></header>
-          <div className="xd-plan-fig"><b><Num v={plan.stats.decisions} /></b><span>changes from today’s evidence<br /><em>{plan.stats.individual} of {plan.stats.total} children get a support of their own</em></span></div>
+          <div className="xd-plan-fig"><b><Num v={plan.stats.changes} /></b><span>changes from today’s evidence<br /><em>{plan.stats.children} of {plan.stats.total} children get a support of their own</em></span></div>
           <span className={'xd-state' + (saved ? ' ok' : '')}>{saved ? `Teacher saved a version${saved.by ? ' (' + saved.by + ')' : ''} · ${fmtTime(saved.at)} · on this computer` : 'Draft, built automatically · the teacher reviews it before tomorrow'}</span>
           <ol className="xd-loop">
             {shownChanges.length ? shownChanges.map(x => <li key={x.key} className={pulse.plan.includes(x.key) ? 'new' : ''}>
               <Flash on={pulse.plan.includes(x.key)} id={pulse.id} delay={STEP.plan} />
-              <span className="xd-saw"><i>Evidence</i>{who(x.l.trail!.saw)}</span>
+              <span className="xd-saw"><i>Evidence</i>{x.l.because}</span>
               <span className="xd-do"><i>Response</i><b className="xd-part" style={{ ['--bc' as string]: color(x.b) } as CSSProperties}>{c.boxes.find((b: { id: string }) => b.id === x.b)?.n}</b>{who(x.l.text)}</span></li>)
               : <li className="xd-empty">No changes yet: each part stays as planned until the evidence shows a child needs something different.</li>}
           </ol>

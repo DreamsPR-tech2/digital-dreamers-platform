@@ -1055,3 +1055,39 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .rooms2 { align-items: start; }
 .devices.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1000px) { .devices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* My class: DEPR standards */
+.dtab td { vertical-align: middle; }
+.dtab .dgroup th { text-align: left; background: var(--canvas); color: var(--navy); font-size: .85em; letter-spacing: .04em; text-transform: uppercase; padding: 6px 10px; }
+.dcode { color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dbar { width: 34%; min-width: 240px; }
+.dmeter { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--no-soft); margin-bottom: 4px; }
+.dmeter i { display: block; height: 100%; }
+.dmeter i.met { background: var(--ok); } .dmeter i.sup { background: var(--gold-b); } .dmeter i.not { background: var(--ink-3); }
+.dkids th { white-space: nowrap; font-size: .78em; }
+.dkids .dlv { display: block; font-size: .8em; font-weight: 800; letter-spacing: .04em; }
+.dkids .dlv.g8 { color: var(--blue-d); } .dkids .dlv.k { color: var(--teal-d); }
+.dkids td.dp { text-align: center; font-weight: 800; font-size: 1.05em; min-width: 54px; }
+.dkids td.dp.met { color: #fff; background: var(--ok); } .dkids td.dp.sup { background: var(--gold-b); color: var(--charcoal); }
+.dkids td.dp.not { background: var(--ink-3); color: #fff; } .dkids td.dp.none { color: var(--ink-3); }
+.dkids tr.away { opacity: .55; }
+/* Tomorrow (DEPR plan) */
+.tstats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.tstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tstats > div { background: var(--canvas); border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; }
+.tstats b { font-size: 1.25em; color: var(--navy); } .tstats span { font-size: .82em; color: var(--ink-3); font-weight: 600; } .tstats small { font-size: .74em; color: var(--ink-3); }
+.tline { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+.tline.class { border-left-color: var(--plum); background: var(--plum-soft); } .tline.group { border-left-color: var(--gold-b); } .tline.same { opacity: .85; }
+.tline .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tline input { width: 100%; }
+.tpart { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .82em; color: var(--navy); min-width: 130px; }
+.tpart i { font-style: normal; width: 22px; height: 22px; border-radius: 6px; background: var(--bc); color: #fff; display: grid; place-items: center; font-size: .9em; }
+.tscope { font-size: .72em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.tscope.class { color: var(--plum); } .tscope.group { color: var(--gold); }
+.ttext { color: #23313F; font-weight: 600; }
+.tbecause { font-size: .82em; color: var(--ink-3); }
+.tcodes { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 210px; }
+.tkids { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.tkid { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; } .tkid.away { opacity: .6; }
+.tsec small { display: block; font-size: .72em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+.tsec > div { font-size: .88em; margin-bottom: 3px; }
+@media (max-width: 800px) { .tstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tline { flex-direction: column; } .tcodes { justify-content: flex-start; } }

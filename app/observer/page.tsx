@@ -17,7 +17,8 @@ import { BIG5, BOX_OBS, DOMAIN, INDICATOR, STATUS_LABEL, domainOf, todayEvidence
 import { DEPR, DEPR_CODES, PART_DEPR } from '@/lib/standards';
 import { goalEvidence, type ExecStudent } from '@/lib/exec';
 import { boardEvents, boxIndicator, coverage, dataEvents, type Device, type FeedBoard, type FeedEvent, type FeedStudent } from '@/lib/feed';
-import { dataPoints, generatePlan } from '@/lib/plan';
+import { dataPoints } from '@/lib/plan';
+import { useTomorrow } from '@/lib/useTomorrow';
 import { useMidLessonBoard } from '@/lib/demoBoard';
 import { Avatar, LevelPill, fmtTime } from '@/components/ui';
 import ExecDashboard, { Scaled } from '@/components/ExecDashboard';
@@ -121,8 +122,7 @@ function Live() {
   const ind = boxIndicator(box?.id), obsQ = box ? BOX_OBS[box.id] : null, goalsNow = box ? PART_DEPR[box.id] || [] : [];
   const here = list.filter(s => s.present !== false), recNow = box ? here.filter(s => s.obs?.[box.id]).length : 0;
   const cov = coverage(list as FeedStudent[]), sm = summary();
-  const plan = useMemo(() => generatePlan({ students: list, results: sm.students, summary: sm, brainBreaksUsed: d.activity.brainBreaks.map(b => b.id),
-    content: { boxes: c.boxes, words: c.words, letters: c.letters, brainBreaks: c.brainBreaks, sequenceCount: c.sequenceCount }, date }), [rt.v]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plan = useTomorrow()!;
   const points = list.reduce((a, s) => a + dataPoints(s as FeedStudent), 0);
   const color = (id?: string) => (id ? `var(--${c.boxes.find((b: { id: string }) => b.id === id)?.color})` : 'var(--navy)');
   const st = St().status(), synced = st.mode === 'synced', dataLive = !synced || (!!st.online && !st.error);
@@ -130,7 +130,7 @@ function Live() {
   const depr = goalEvidence(list as unknown as ExecStudent[]), goalsHit = DEPR_CODES.filter(k => depr[k]).length, goalsAll = DEPR_CODES.length;
   const marked = list.filter(s => s.present !== undefined).length;
 
-  if (view === 'exec') return <ExecDashboard feed={feed} lastAt={lastAt.current} plan={plan} present={present} onPresent={togglePresent}
+  if (view === 'exec') return <ExecDashboard feed={feed} lastAt={lastAt.current} present={present} onPresent={togglePresent}
     onDetail={() => setView('detail')} dataLive={dataLive} synced={synced} />;
 
   return (
@@ -197,8 +197,8 @@ function Live() {
               teaches {ind ? <>“{INDICATOR[ind].text}”, Big 5 {domainOf(ind).name}.</> : <>self-regulation, outside the Big 5.</>}</p> : null}
             <div className="alstat">
               <div><b>{goalsHit}<small>/{goalsAll}</small></b><span>DEPR standards with evidence today</span></div>
-              <div><b>{plan.stats.decisions}</b><span>changes in tomorrow’s plan</span></div>
-              <div><b>{plan.stats.individual}<small>/{plan.stats.total}</small></b><span>children with a plan of their own</span></div>
+              <div><b>{plan.stats.changes}</b><span>changes in tomorrow’s plan</span></div>
+              <div><b>{plan.stats.children}<small>/{plan.stats.total}</small></b><span>children with a plan of their own</span></div>
             </div>
             <div className="covgrid" aria-label="Big 5 evidence so far">
               {cov.doms.map(dm => <div key={dm.id} className={'cov' + (ind && domainOf(ind).id === dm.id ? ' now' : '')} title={DOMAIN[dm.id].name}>

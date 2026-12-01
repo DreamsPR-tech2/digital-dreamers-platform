@@ -86,9 +86,27 @@ export function fillQuickCheck(d: S, nowISO: string, withSecond = true) {
     if (withSecond && p.re) { Object.assign(s, p.re); s.re_started_at = at(t0, 30); }
   }
 }
+/** The comprehension check (box 8) for each sample child, consistent with their part 8 mark: on their own → all five
+ * correct and independent; with support → correct with prompts, the inference item not yet; not yet → mostly incorrect.
+ * Reader level = the child's initial screen level. Skips a child who already has a comprehension check. */
+export function fillComprehension(d: S, nowISO: string) {
+  const ME = (score: string, support = 'Independent', mode = 'Speech') => ({ score, support: score === 'NS' ? '' : support, mode: score === 'NS' ? '' : mode, note: '' });
+  for (const s of d.students as S[]) {
+    const p = SAMPLE[pid(s)]; if (!p || s.present === false || s.b8?.items) continue;
+    const m = p.obs.comp, mode = p.mode === 'AAC' ? 'AAC' : p.mode === 'pointing' ? 'Pointing' : 'Speech';
+    const tot = ['a1', 'a2', 'a3', 'a4', 'a5'].reduce((a, k) => a + (+s[k] || 0), 0), level = tot <= 3 ? 1 : tot <= 6 ? 2 : 3;
+    const items = m === 'ok'
+      ? { C0: ME('1', 'Independent', mode), C1: ME('1', 'Independent', mode), C2: ME('1', 'Independent', mode), C3: ME('1', 'Independent', mode), C4: ME('1', 'Independent', mode) }
+      : m === 'sup'
+      ? { C0: ME('1', 'Independent', mode), C1: ME('1', 'Visual prompt', mode), C2: ME('1', 'Verbal prompt', mode), C3: ME('1', 'Visual prompt', mode), C4: ME('0', '', mode) }
+      : { C0: ME('1', 'Modeling', mode), C1: ME('0', '', mode), C2: ME('0', '', mode), C3: ME('0', '', mode), C4: ME('NS') };
+    s.b8 = { level, sequence: m === 'no' ? 'Two pictures' : 'Three pictures', items, at: nowISO, observer: 'Sample' };
+  }
+}
 export function fillAll(d: S, nowISO: string) {
   for (const b of ['intro', 'today', 'ready', 'move', 'wall', 'pep', 'read', 'comp']) fillBox(d, b, nowISO);
   fillQuickCheck(d, nowISO);
+  fillComprehension(d, nowISO);
   if (!d.levelLog.length) d.levelLog.push({ at: nowISO, by: 'Sample', level: 2, recommended: 2, source: 'quick check', reason: '' });
 }
 export const sampleReady = (d: S) => (d.students as S[]).some(s => SAMPLE[pid(s)]);
