@@ -57,7 +57,7 @@ export function fillBox(d: S, box: string, nowISO: string) {
     if (s.present === false) continue;
     if (!s.obs?.[box]) s.obs = { ...(s.obs || {}), [box]: p.obs[box] }; // never overwrite what a teacher recorded
   }
-  if (box === 'ready' && !d.activity.brainBreaks.length) d.activity.brainBreaks.push({ id: 'fivefinger', at: at(t0, 6), by: 'Sample' });
+  if (box === 'ready' && !d.activity.brainBreaks.length) d.activity.brainBreaks.push({ id: 'march', at: at(t0, 6), by: 'Sample' });
   if (box === 'move') fillStops(d, t0);
 }
 function fillStops(d: S, t0: number) {

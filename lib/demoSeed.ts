@@ -41,7 +41,7 @@ export function seedMidLesson(d: S, nowISO: string) {
   for (const [part, marks] of Object.entries(PARTS)) for (const [name, v] of Object.entries(marks)) {
     const s = kid(name); if (!s) continue; s.obs = { ...(s.obs || {}), [part]: v }; s.recorded_by = PART_BY[part];
   }
-  d.activity.brainBreaks.push({ id: 'fivefinger', at: at(6), by: 'Teacher' });
+  d.activity.brainBreaks.push({ id: 'march', at: at(6), by: 'Teacher' });
   PLACES.forEach((place, t) => {
     d.activity.draws.push({ place, at: at(9 + t * 2), by: 'Teacher', how: 'spin' });
     d.activity.stops.push({ n: t + 1, place, at: at(10 + t * 2), by: 'Teacher' });
@@ -65,5 +65,5 @@ export function seedMidLesson(d: S, nowISO: string) {
 }
 /** Board commands that put the board where the seeded lesson is: attendance and date done, on part 5 with DO showing. */
 export const MID_LESSON_BOARD: [string, ...unknown[]][] = [
-  ['setAttendance', HERE.length, 8, HERE], ['setDateStep', 4], ['setBrainBreak', 'fivefinger'], ['goto', 5], ['setWord', 1],
+  ['setAttendance', HERE.length, 8, HERE], ['setDateStep', 4], ['setBrainBreak', 'march'], ['goto', 5], ['setWord', 1],
 ];

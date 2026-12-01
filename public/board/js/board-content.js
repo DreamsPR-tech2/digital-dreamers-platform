@@ -42,17 +42,15 @@ window.WEHELP = {
 
   // Box 3. Brain Break. The teacher picks one from the iPad, based on how the class is doing.
   // `when` is a hint shown on the iPad only.
+  // Brain Breaks (Nov 30): the three DREAMS cards. Keys 1–3 on the board.
   brainBreaks: [
-    { id: 'fivefinger', en: 'Five-Finger Breathing', es: 'Respiración de cinco dedos', img: 'img/bb-five-finger.jpg',
-      when: 'To settle and focus before a task', time: '5 breaths', timeEs: '5 respiraciones' },
-    { id: 'calm',       en: 'Calm Breathing',        es: 'Respiración tranquila',      img: 'img/bb-calm.jpg',
-      when: 'When the class is excited or upset', time: '4 rounds', timeEs: '4 rondas' },
-    { id: 'notice',     en: 'Notice 3-2-1',          es: 'Observa 3-2-1',              img: 'img/bb-notice.jpg',
-      when: 'When attention is scattered', time: '1 minute', timeEs: '1 minuto' },
-    { id: 'march',      en: 'March in Place',        es: 'Marcha en lugar',         img: 'img/bb-march.jpg',
-      when: 'When energy is low', time: '1 minute', timeEs: '1 minuto' }
+    { id: 'march',     en: 'Marching in Place',  es: 'Marchar en el lugar',     img: 'img/bb-march-v2.jpg',
+      when: 'When energy is low · rhythm and self-regulation', time: '1 minute', timeEs: '1 minuto' },
+    { id: 'stompclap', en: 'Stomp-Clap',         es: 'Pisa y aplaude',          img: 'img/bb-stomp-clap.jpg',
+      when: 'To practise waiting for the cue (response inhibition)', time: 'Wait · stomp · clap', timeEs: 'Espera · pisa · aplaude' },
+    { id: 'calm',      en: 'Calm Breathing',     es: 'Respiración tranquila',   img: 'img/bb-calm-v2.jpg',
+      when: 'When the class is excited or upset', time: '4 rounds', timeEs: '4 rondas' }
   ],
-  brainBreakGuide: 'img/bb-guide.jpg',
 
   // Box 4. "Let's Explore Puerto Rico" (Dec 1 game guide v4, platform version: GO and STOP only). Spin, GO to the sign doing its action, freeze on STOP.
   // Place photos are from the game guide v4 "Choose a Place" board. The board names each place by its Spanish name only

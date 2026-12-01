@@ -121,8 +121,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       <div className="bbpick">{c.brainBreaks.map((b: { id: string; en: string; es: string; img: string; when: string; time: string }) =>
         <button type="button" key={b.id} className={'bbopt' + (bs.bb === b.id ? ' on' : '')} aria-pressed={bs.bb === b.id} onClick={() => pick(b.id)}>
           <img src={boardImg(b.img)} alt="" /><span>{bi(b.en, b.es)}<small>{b.when} · {b.time}</small></span></button>)}</div>
-      <div className="row">{bs.bb ? <button type="button" className="btn ghost" onClick={() => send('setBrainBreak', '')}>Show all four again</button> : null}
-        <a className="btn ghost" href={boardImg(c.brainBreakGuide)} target="_blank" rel="noopener">How to use (guide card) <Ico n="ext" s={15} /></a></div>
+      {bs.bb ? <div className="row"><button type="button" className="btn ghost" onClick={() => send('setBrainBreak', '')}>Show all three again</button></div> : null}
       {used.length ? <p className="small muted">Used today: {used.map(u => `${bbName(u.id)} at ${fmtTime(u.at)}`).join(' · ')}</p> : null}
     </>;
   }

@@ -195,7 +195,7 @@ textarea { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
 .frow .nm { font-weight: 700; color: var(--navy); }
 .fbtn { padding: 7px 12px; border-radius: 9px; font-weight: 700; font-size: .85em; border: 1.5px solid var(--line); background: #fff; min-height: 40px; }
 .fbtn.on { background: var(--teal); color: #fff; border-color: var(--teal); } .fbtn.on.off { background: var(--ink-3); border-color: var(--ink-3); }
-.bbpick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.bbpick { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .bbopt { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px; border-radius: 12px; border: 2px solid var(--line); background: #fff; }
 .bbopt img { width: 64px; height: 64px; object-fit: cover; border-radius: 9px; flex: none; }
 .bbopt.on { border-color: var(--plum); background: var(--plum-soft); }

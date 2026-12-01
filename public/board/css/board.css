@@ -438,7 +438,7 @@ footer b{color:var(--yellow)}
 
 /* ---- 3 Brain Break ---- */
 .bb{flex:1;min-height:0;display:flex}
-.bb-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bb-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .bbt{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:2.5px solid var(--line);border-radius:12px;padding:3px;min-height:0;min-width:0;color:var(--navy)}
 .bbt img{flex:1;min-height:0;width:100%;object-fit:contain}
 .bbt .bi{font-size:8.5px;text-align:center}
