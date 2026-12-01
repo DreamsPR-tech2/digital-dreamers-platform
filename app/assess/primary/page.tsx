@@ -34,8 +34,8 @@ const TOOL: Record<number, { title: string; pts: string; how: string; rows: () =
     rows: () => WORDS().map(w => `Communicates “${w}”`) },
   5: { title: 'Two-step direction', pts: '0–1', how: 'Give one fixed First/Next command. Correct when both steps are completed in order.',
     rows: () => ['Completes both steps in order'], extra: { key: 'a3_steps', label: 'Steps completed', options: ['0', '1', '2'] } },
-  6: { title: 'Initial sound /h/', pts: '0–1', how: 'Target letter Hh, word “help”. Correct when the student produces the /h/ sound.',
-    rows: () => ['Produces the /h/ sound'] },
+  6: { title: 'Initial sound /h/', pts: '0–1', how: 'Target letter Hh, word “help”. Correct when the student produces or identifies the /h/ sound.',
+    rows: () => ['Produces or identifies the /h/ sound'] },
   7: { title: 'We help.', pts: '0–1', how: 'Invite the anchor sentence “We help.” using the student’s communication system. Correct when both words are communicated, in any mode.',
     rows: () => ['Communicates “We help.” (both words)'], extra: { key: 'a5_anchor', label: 'Words communicated', options: ['0', '1', '2'] } },
 };
@@ -213,6 +213,7 @@ function ItemCard({ s, it, re = false }: { s: Student; it: ScreenItem; re?: bool
       <h2><span>Item {n}. {tool.title}</span><span className="pts">{tool.pts} points</span></h2>
       <div className="body">
         <div className="how">{tool.how}</div>
+        {it.rule ? <div className="p9-rule"><b>Scoring:</b> {it.rule}</div> : null}
         <div className="row" style={{ gap: 8 }}><span className="small"><b>Say:</b> {it.say}</span><Wait5 />
           {b5 ? <span className="tiny muted" style={{ marginLeft: 'auto' }}><span className="sw" style={{ background: domainOf(b5).color }} /> Big 5: {INDICATOR[b5].text}</span> : null}</div>
         <table className="p9-tab"><thead><tr><th className="w">Response</th>{MARK_COLS.map(([m, l]) => <ColHead key={l} label={l} n={rows.marks.filter(x => x === m).length} tally={m !== 'NR'} />)}<th className="supc">Supported</th></tr></thead>

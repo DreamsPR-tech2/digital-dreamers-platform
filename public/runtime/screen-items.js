@@ -25,7 +25,7 @@ window.WEHELP_ITEMS = [
     mat: ['help', 'stop'] },
   { n: 6, key: 'a4', area: 'Target sound', draft: true, input: 'sound',
     show: 'Help card', say: '“Say /h/… help.”',
-    rule: '1 point if the student produces the target sound correctly.',
+    rule: '1 point if the student produces or identifies the target sound correctly.',
     mat: ['help'] },
   { n: 7, key: 'a5', area: 'Anchor sentence', draft: true, input: 'anchor',
     show: '“We help.” anchor card', say: '“Your turn: say our sentence.”',
