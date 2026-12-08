@@ -1,10 +1,10 @@
 'use client';
 /* Settings for this device, switched in Setup (kept in this browser, so each iPad has its own).
- *  - byPart: show the "By part" tab in Assess (every child × every lesson part). Off by default (Nov 30). */
+ *  - byPart: show the "By part" tab in Assess (every child × every lesson part). On by default (Dec 8; was off Nov 30–Dec 7). v2 key so earlier "off" choices reset to on. */
 import { useEffect, useState } from 'react';
 
 export interface Settings { byPart: boolean }
-const KEY = 'dreams-platform:settings:v1', DEFAULTS: Settings = { byPart: false };
+const KEY = 'dreams-platform:settings:v2', DEFAULTS: Settings = { byPart: true };
 
 export function getSettings(): Settings {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
