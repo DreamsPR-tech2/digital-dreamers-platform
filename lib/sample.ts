@@ -12,25 +12,25 @@ type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-expli
 type QC = { words: string[]; count: number; sup4?: string; steps: [number, boolean]; sup5?: string; sound: boolean; anchor: number; sup7?: string };
 const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
   mode: string; engaged: boolean; note?: string; zero?: Record<string, string>; re?: Record<string, unknown>; stop?: ('Y' | 'N')[]; help?: string[] }> = {
-  natalia: { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'ok', wall: 'ok', pep: 'sup', read: 'ok', comp: 'ok' },
+  natalia: { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'ok', pep: 'sup', sent: 'ok', read: 'ok', comp: 'ok', close: 'ok' },
     qc: { words: ['help', 'do', 'see', 'go', 'stop'], count: 5, steps: [2, true], sound: true, anchor: 2 }, bonus: 'Completed', mode: 'Spanish', engaged: true },
-  joaquin: { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'sup', wall: 'sup', pep: 'no', read: 'sup', comp: 'ok' },
+  joaquin: { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'sup', pep: 'no', sent: 'sup', read: 'sup', comp: 'ok', close: 'ok' },
     qc: { words: ['help', 'go', 'stop'], count: 2, sup4: 'model', steps: [2, true], sup5: 'prompt', sound: false, anchor: 2, sup7: 'prompt' }, mode: 'AAC', engaged: true,
     re: { r1: 4, r1_status: 'correct', r1_words: ['help', 'do', 'go', 'stop'], r2: 1, r2_status: 'correct', r2_count: 4, r3: 1, r3_status: 'correct', r4: 1, r4_status: 'correct', r5: 1, r5_status: 'correct' }, stop: ['Y', 'Y', 'N', 'Y', 'Y'], help: ['help_asked'] },
-  zoe:     { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'ok', wall: 'ok', pep: 'ok', read: 'ok', comp: 'sup' },
+  zoe:     { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'ok', pep: 'ok', sent: 'ok', read: 'ok', comp: 'sup', close: 'ok' },
     qc: { words: ['help', 'do', 'see', 'go', 'stop'], count: 5, steps: [2, true], sound: true, anchor: 1 }, bonus: 'Attempted', mode: 'speech', engaged: true },
-  mason:   { obs: { intro: 'ok', today: 'sup', ready: 'sup', move: 'ok', wall: 'ok', pep: 'sup', read: 'sup', comp: 'sup' },
+  mason:   { obs: { intro: 'ok', today: 'sup', ready: 'sup', move: 'ok', pep: 'sup', sent: 'ok', read: 'sup', comp: 'sup', close: 'ok' },
     qc: { words: ['help', 'do', 'see', 'go', 'stop'], count: 4, steps: [1, true], sup5: 'prompt', sound: false, anchor: 1 }, mode: 'speech', engaged: true,
     stop: ['N', 'Y', 'N', 'N', 'Y'], help: ['help_offered'] },
-  luna:    { obs: { intro: 'ok', today: 'sup', ready: 'sup', move: 'sup', wall: 'sup', pep: 'no', read: 'no', comp: 'sup' },
+  luna:    { obs: { intro: 'ok', today: 'sup', ready: 'sup', move: 'sup', pep: 'no', sent: 'sup', read: 'no', comp: 'sup', close: 'ok' },
     qc: { words: ['help'], count: 1, sup4: 'model', steps: [1, true], sup5: 'model', sound: false, anchor: 2, sup7: 'model' }, mode: 'sign', engaged: true,
     zero: { a4: 'Did not seem to understand' }, stop: ['Y', 'Y', 'Y', 'N', 'Y'], help: ['support'] },
-  thiago:  { obs: { intro: 'ok', today: 'ok', ready: 'no', move: 'sup', wall: 'ok', pep: 'ok', read: 'sup', comp: 'no' },
+  thiago:  { obs: { intro: 'ok', today: 'ok', ready: 'no', move: 'sup', pep: 'ok', sent: 'ok', read: 'sup', comp: 'no', close: 'ok' },
     qc: { words: ['help', 'see', 'go', 'stop'], count: 3, steps: [2, false], sound: false, anchor: 1 }, mode: 'pointing', engaged: false,
     note: 'Needed headphones during the game; engaged again after Calm Breathing', stop: ['N', 'N', 'Y', 'N', 'N'], help: ['support'] },
-  elias:   { obs: { intro: 'sup', today: 'ok', ready: 'ok', move: 'ok', wall: 'sup', pep: 'ok', read: 'ok', comp: 'ok' },
+  elias:   { obs: { intro: 'sup', today: 'ok', ready: 'ok', move: 'ok', pep: 'sup', sent: 'sup', read: 'ok', comp: 'ok', close: 'ok' },
     qc: { words: ['help', 'go', 'stop'], count: 3, sup4: 'prompt', steps: [2, true], sound: true, anchor: 1 }, mode: 'speech', engaged: true },
-  aurora:  { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'no', wall: 'sup', pep: 'sup', read: 'sup', comp: 'sup' },
+  aurora:  { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'no', pep: 'sup', sent: 'sup', read: 'sup', comp: 'sup', close: 'ok' },
     qc: { words: ['help', 'stop'], count: 2, steps: [2, true], sound: false, anchor: 2 }, mode: 'Spanish', engaged: true,
     stop: ['Y', 'Y', 'Y', 'Y', 'N'], help: ['help_asked'] },
 };
@@ -104,7 +104,7 @@ export function fillComprehension(d: S, nowISO: string) {
   }
 }
 export function fillAll(d: S, nowISO: string) {
-  for (const b of ['intro', 'today', 'ready', 'move', 'wall', 'pep', 'read', 'comp']) fillBox(d, b, nowISO);
+  for (const b of ['intro', 'today', 'ready', 'move', 'pep', 'sent', 'read', 'comp', 'close']) fillBox(d, b, nowISO);
   fillQuickCheck(d, nowISO);
   fillComprehension(d, nowISO);
   if (!d.levelLog.length) d.levelLog.push({ at: nowISO, by: 'Sample', level: 2, recommended: 2, source: 'quick check', reason: '' });

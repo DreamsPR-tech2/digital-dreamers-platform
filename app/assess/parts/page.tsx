@@ -18,9 +18,9 @@ function Off() {
     <p className="small">Turn it on in <Link href="/setup/">Setup → Assess</Link> to record every child for every part of the lesson here.</p></div></div>;
 }
 
-const OPTS: [Obs, string, string][] = [['ok', '✓', 'Independent'], ['sup', '◐', 'With support'], ['no', '○', 'Not yet']];
-const ICON: Record<string, string> = { ok: '✓', sup: '◐', no: '○' };
-const LABEL: Record<string, string> = { ok: 'independent', sup: 'with support', no: 'not yet' };
+const OPTS: [Obs, string, string][] = [['ok', '✓', 'Independent'], ['sup', '◐', 'With support'], ['no', '○', 'Missed'], ['nr', '–', 'No response']];
+const ICON: Record<string, string> = { ok: '✓', sup: '◐', no: '○', nr: '–' };
+const LABEL: Record<string, string> = { ok: 'independent', sup: 'with support', no: 'missed', nr: 'no response' };
 type Box = { id: string; n: number; title: string; color: string };
 type Phase = 'focus' | 'done' | 'later';
 

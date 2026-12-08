@@ -1,6 +1,6 @@
 'use client';
 /* Class panel: every child, live, through the lesson.
- * One row per child: here/not here, a dot per board box (✓ ◐ ○), initial screen status and stop-check marks.
+ * One row per child: here/not here, a dot per board box (✓ ◐ ○ –), initial screen status and stop-check marks.
  * The ✓ ◐ ○ buttons record the observation for the box that is up on the board right now; it is saved in the
  * shared store, so every iPad (and Results, Tomorrow, Big 5) sees it at once.
  */
@@ -10,7 +10,7 @@ import { BOX_OBS, DOMAIN, domainOf } from '@/lib/big5';
 import { fillBox, sampleReady } from '@/lib/sample';
 import { Avatar, LevelPill, toast } from './ui';
 
-const OBS: [Obs, string, string][] = [['ok', '✓', 'Independent'], ['sup', '◐', 'With support'], ['no', '○', 'Not yet']];
+const OBS: [Obs, string, string][] = [['ok', '✓', 'Independent'], ['sup', '◐', 'With support'], ['no', '○', 'Missed'], ['nr', '–', 'No response (not counted as a miss)']];
 
 function QcMini({ s }: { s: Student }) {
   const r = result(s);

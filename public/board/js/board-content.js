@@ -10,35 +10,50 @@ window.WEHELP = {
   unit: { eyebrow: 'Unit 3 · Community Helpers', title: 'We Help!', titleEs: '¡Ayudamos!', anchor: 'We help.', anchorEs: 'Ayudamos.' },
   site: 'Escuela La Esperanza',
 
-  // Box order on the board and in the sidebar. `span` is how many grid columns the box takes (4 per row, 3 rows).
+  // Box order on the board and in the sidebar (Dec 7: the unified lesson, Dec 1 board + Nov 10 parts). Nine boxes in a
+  // 3 × 3 grid; `span` is how many grid columns a box takes (3 per row). `openW: 1.5`: a box that was two columns wide on
+  // the 4-column board opens on that wider canvas, so its open layout is the same as before. Box colors are the board's own (Word wall red
+  // carries over to Learn with Pep; Make Sentences and Closing keep their Nov 10 navy and gold).
   boxes: [
-    { id: 'intro', n: 1, title: 'Today',         es: 'Hoy',               span: 2, color: 'c9' },
-    { id: 'today', n: 2, title: 'Plan',          es: 'Plan',              span: 1, color: 'c2' },
-    { id: 'ready', n: 3, title: 'Brain Break',   es: 'Pausa activa',      span: 1, color: 'c3' },
-    { id: 'move',  n: 4, title: 'Move together', es: 'Nos movemos',       span: 2, color: 'c8' },
-    { id: 'wall',  n: 5, title: 'Word wall',     es: 'Muro de palabras',  span: 1, color: 'c4' },
-    { id: 'pep',   n: 6, title: 'Letters',       es: 'Letras',            span: 1, color: 'c1' },
-    { id: 'read',  n: 7, title: 'Read together', es: 'Leemos juntos',     span: 2, color: 'c5' },
-    { id: 'comp',  n: 8, title: 'Comprehension', es: 'Comprensión',       span: 2, color: 'c7' }
+    { id: 'intro', n: 1, title: 'Today',          es: 'Hoy',                span: 1, color: 'c9', openW: 1.5 },
+    { id: 'today', n: 2, title: 'Today we will',  es: 'Hoy vamos a',        span: 1, color: 'c2' },
+    { id: 'ready', n: 3, title: 'Brain Break',    es: 'Pausa activa',       span: 1, color: 'c3' },
+    { id: 'move',  n: 4, title: 'Move together',  es: 'Nos movemos',        span: 1, color: 'c8', openW: 1.5 },
+    { id: 'pep',   n: 5, title: 'Learn with Pep', es: 'Aprende con Pep',    span: 1, color: 'c4' },
+    { id: 'sent',  n: 6, title: 'Make Sentences', es: 'Hacemos oraciones',  span: 1, color: 'c6' },
+    { id: 'read',  n: 7, title: 'Read together',  es: 'Leemos juntos',      span: 1, color: 'c5', openW: 1.5 },
+    { id: 'comp',  n: 8, title: 'Comprehension',  es: 'Comprensión',        span: 1, color: 'c7', openW: 1.5 },
+    { id: 'close', n: 9, title: 'Closing',        es: 'Cierre',             span: 1, color: 'c9' }
   ],
 
-  // Box 1. Today: attendance, then the calendar. Weekdays are written out in full.
+  // Box 1. Today: attendance, the feelings check-in (from the Nov 10 board), then the calendar. Weekdays are written out in full.
   attendance: { en: 'Who is here?', es: '¿Quién está aquí?' },
+  // Feelings check-in: one tap per answer on the faces (Box 1 at the start, Box 9 at the close). Counts only, never names.
+  feelAsk: { en: 'How do you feel?', es: '¿Cómo te sientes?' },
+  feelAskClose: { en: 'How do you feel now?', es: '¿Cómo te sientes ahora?' },
+  feelings: [
+    { id: 'happy',   en: 'Happy',   es: 'Feliz',      img: 'img/feel-happy.png' },
+    { id: 'calm',    en: 'Calm',    es: 'Tranquilo',  img: 'img/feel-calm.png' },
+    { id: 'sad',     en: 'Sad',     es: 'Triste',     img: 'img/feel-sad.png' },
+    { id: 'mad',     en: 'Mad',     es: 'Enojado',    img: 'img/feel-mad.png' },
+    { id: 'excited', en: 'Excited', es: 'Emocionado', img: 'img/feel-excited.png' }
+  ],
   weekdays: [
     { en: 'Sunday', es: 'domingo' }, { en: 'Monday', es: 'lunes' }, { en: 'Tuesday', es: 'martes' },
     { en: 'Wednesday', es: 'miércoles' }, { en: 'Thursday', es: 'jueves' }, { en: 'Friday', es: 'viernes' },
     { en: 'Saturday', es: 'sábado' }
   ],
 
-  // Box 2. Plan rows (boxes 3–8).
-  // Dec 1: green rows with the Nov 10 demo's illustrated kids (Pep for Letters), as on the Nov 10 board
+  // Box 2. Today we will: one row for each of boxes 3–9.
+  // Dec 1: green rows with the Nov 10 demo's illustrated kids (Pep for Learn with Pep), as on the Nov 10 board
   plan: [
     { box: 'ready', icon: 'breath', art: 'img/illo-plan-ready.png' },
     { box: 'move',  icon: 'move',   art: 'img/illo-plan-move.png' },
-    { box: 'wall',  icon: 'words',  art: 'img/illo-plan-words.png' },
     { box: 'pep',   icon: 'letters', art: 'img/illo-pep-wave.png' },
+    { box: 'sent',  icon: 'words',  art: 'img/plan-sentences.png' },
     { box: 'read',  icon: 'book',   art: 'img/illo-plan-read.png' },
-    { box: 'comp',  icon: 'order',  art: 'img/illo-plan-comp.png' }
+    { box: 'comp',  icon: 'order',  art: 'img/illo-plan-comp.png' },
+    { box: 'close', icon: 'breath', art: 'img/plan-close.png' }
   ],
 
   // Box 3. Brain Break. The teacher picks one from the iPad, based on how the class is doing.
@@ -94,14 +109,15 @@ window.WEHELP = {
     { id: 'stop', en: 'STOP', es: '¡Para!' }
   ],
 
-  // Box 6. Letters.
+  // Box 5. Learn with Pep, part 2: the letters (part 1 is the Power Words below). The letter cards show the letter and its
+  // picture only, never the word.
   letters: [
     { L: 'H', word: 'help', es: 'ayudar', color: '#2E86D1', img: 'img/word-help.jpg' },
     { L: 'D', word: 'do',   es: 'hacer', color: '#E63946', img: 'img/word-do.jpg' },
     { L: 'S', word: 'see',  es: 'ver',   color: '#3FA35B', img: 'img/word-see.jpg' },
     { L: 'G', word: 'go',   es: 'ir',    color: '#7A4FBF', img: 'img/word-go.jpg' }
   ],
-  // Box 5. Word wall: the five unit words, one at a time. The speaker button says the English word aloud.
+  // Box 5. Learn with Pep, part 1: the five Power Words, one at a time. The speaker button says the English word aloud.
   // Photos and Spanish (infinitives: ayudar, hacer, ver, ir, parar) from the Power Word cards (Nov 27). Letters reuse them.
   words: [
     { en: 'help', es: 'ayudar', img: 'img/word-help.jpg' },
@@ -235,6 +251,32 @@ window.WEHELP = {
       { end: true, img: 'img/reader/cover-final.jpg', en: 'The End', es: 'Fin' } ] }
   },
 
+  // Box 6. Make Sentences (ported from the Nov 10 board's three-level sentence frames, with this unit's words).
+  // The teacher picks the level; the class picks a helper from the word bank to fill the blank. Every mode counts.
+  sentences: {
+    ask: 'Make a sentence.', askEs: 'Haz una oración.',
+    levels: {
+      1: { tag: 'Level 1', tagEs: 'Nivel 1', en: ['I see a', '.'], es: ['Veo', '.'] },
+      2: { tag: 'Level 2', tagEs: 'Nivel 2', en: ['The', 'helps us.'], es: ['', 'nos ayuda.'] },
+      3: { tag: 'Level 3', tagEs: 'Nivel 3', en: ['The', 'helps us because', '.'], es: ['', 'nos ayuda porque', '.'] }
+    },
+    bank: [
+      { id: 'teacher',     en: 'teacher',        es: 'la maestra',    img: 'img/place-school.jpg' },
+      { id: 'doctor',      en: 'doctor',         es: 'la doctora',    img: 'img/comp/helper-doctor.jpg' },
+      { id: 'sweeper',     en: 'street sweeper', es: 'el barrendero', img: 'img/comp/helper-sweeper.jpg' },
+      { id: 'cashier',     en: 'cashier',        es: 'el cajero',     img: 'img/place-mall.jpg' },
+      { id: 'firefighter', en: 'firefighter',    es: 'el bombero',    img: 'img/place-firehouse.jpg' }
+    ],
+    modes: 'Say it · point · build it with cards · write · dictate · AAC'
+  },
+
+  // Box 9. Closing (ported from the Nov 10 board's Angel moment), with the exit ticket and the feelings check-out.
+  closing: {
+    title: 'Angel moment', titleEs: 'Momento de ángel', img: 'img/angel-moment.png',
+    how: 'Make angel wings: thumbs crossed, fingers spread.', howEs: 'Haz alas de ángel: pulgares cruzados, dedos abiertos.',
+    exit: 'One last question', exitEs: 'Una última pregunta'
+  },
+
   // Box 8. Comprehension, from the Dec 1 Classroom Retell and Vocabulary Packet (Nov 30 2026).
   // Every level starts with the same primary activity: put the three story cards in order (packet p. 3/7). Then one
   // follow-up for the level the group read: Level 1 Ready (p. 4), Level 2 Achieve (p. 5), Level 3 Soar (p. 6).
@@ -279,13 +321,14 @@ window.WEHELP = {
 
   // Helper notes (N key). Never shown to students unless toggled.
   notes: {
-    intro: ['Today · 0–4 min', 'Ask “Who is here?” and mark each student on the iPad as they answer (each first name is written onto the board’s list). Then “What is the date?”: ask one piece at a time (weekday, month, day, year) and fill each in from the iPad as the class answers, then read it together: “Today is Tuesday, December 1, 2026.” Every response mode counts: speech, pointing, gesture, sign, AAC or Spanish. Talk to students as teenagers.'],
-    today: ['Plan · 4–5 min', 'Point to each part of the plan as you name it. The assistant starts pulling students for the initial screen.'],
+    intro: ['Today · 0–4 min', 'Ask “Who is here?” and mark each student on the iPad as they answer (each first name is written onto the board’s list). Then the feelings check-in: “How do you feel?” Tap a face once for each answer (keys 1–5; counts only, no names). Then “What is the date?”: ask one piece at a time (weekday, month, day, year) and fill each in from the iPad as the class answers, then read it together: “Today is Tuesday, December 1, 2026.” Every response mode counts: speech, pointing, gesture, sign, AAC or Spanish. Talk to students as teenagers.'],
+    today: ['Today we will · 4–5 min', 'Point to each part of the plan as you name it. The assistant starts pulling students for the initial screen.'],
     ready: ['Brain Break · 5–7 min', 'Pick the break that fits the class right now (the iPad shows when each one helps). Show, say one short direction at a time, wait at least 5 seconds. Seated and standing are equal. Never require eye contact or full range of motion. Stop for pain, dizziness, shortness of breath or loss of balance.'],
     move:  ['Move together · 7–22 min', 'Show the four places first. Then start the game: spin, “First, go to ___.” GO: everyone goes and does the place’s action, seated or standing. STOP: everyone freezes for 3 seconds. GO again to keep playing. The assistant marks each child for each STOP in Assess → Executive function. A new student spins each time. Close: “We did it! We help!”'],
-    wall:  ['Word wall', 'Go through the five words one at a time (↑/↓ or the iPad). Show the picture, press the speaker so everyone hears the English word, then the class says it. Whole-class responses.'],
-    pep:   ['Letters', 'Go through H, D, S, G one at a time (↑/↓ or the iPad). Show the letter and picture, press the speaker to hear the letter and its word, then the class says it. Whole-class responses.'],
+    pep:   ['Learn with Pep', 'Part 1, the Power Words: go through the five words one at a time (↑/↓ or the iPad). Show the picture, press the speaker so everyone hears the English word, then the class says it. Part 2, the letters: keep going (↓ after the last word, or T) through H, D, S, G. Show the letter and picture, press S to hear the letter and its word, then the class says it. Whole-class responses; the scan is the picture-card answer.'],
+    sent:  ['Make Sentences', 'Pick the level (1–3). Show the frame, then the class picks a helper from the word bank (←/→ or tap) to fill the blank. Each focus child makes their own sentence: say it, point, build it with cards, write, dictate or AAC. Record each focus child on the iPad.'],
     read:  ['Read together', '“The Lost Phone” at the class level from the quick check. Shared and echo reading, two pages at a time; the page numbers match the paper books (1-03, 2-03, 3-03…). Point to the blue words (go, see, help, do, stop) as you read. The Spanish is under each line.'],
+    close: ['Closing · 2 min', 'Exit ticket: ask every child the one last question on today’s main standard and record it on the iPad. Then the feelings check-out (tap a face for each answer, keys 1–5) and the angel moment: thumbs crossed, fingers spread. Celebrate participation.'],
     comp:  ['Comprehension', 'Ask “What happened first, next and last?” Students move the cards, point, use eye gaze, sign, speak or use AAC (5–8 minutes for the retell and follow-up). Then one follow-up for the level the group read: Level 1 who found the phone; Level 2 who and where (optional: order the three places); Level 3 explain how a detail shows who found it. Close by thanking a helper. Record each student’s first attempt on the iPad (Assess → Comprehension check) before peer answers or feedback; call students on the recheck list first.']
   }
 };

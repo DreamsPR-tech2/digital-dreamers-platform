@@ -142,7 +142,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
       <section className={'xd-std' + (showPre ? ' with-pre' : '')} aria-label="Standards in this part">
         <div className="xd-std-h">
           <h2>Department of Education standards in this part</h2>
-          <p>Puerto Rico Department of Education (DEPR): Grade 8 expectations and the instructional-level (K) targets of the Dec 1 pilot. Each card counts the children with a record for it today.</p>
+          <p>Puerto Rico Department of Education (DEPR) kindergarten standards: English Program, Español and Social Studies. SEL and executive function are recorded separately. Each card counts the children with a record for it today.</p>
         </div>
         <div className="xd-std-cards">
           {stdCards.length ? stdCards.slice(0, showPre ? 2 : 4).map(s => <StdCardView key={s.code + s.role} s={s} here={here.length}
@@ -287,8 +287,10 @@ function nowLine(id: string | undefined, bs: Partial<BoardState>, c: ReturnType<
     case 'today': return 'The class reads the plan for today, picture by picture.';
     case 'ready': { const bb = c.brainBreaks?.find((x: { id: string }) => x.id === b.bb); return bb ? `Brain Break: ${bb.en}.` : 'Brain Break: getting bodies ready to learn.'; }
     case 'move': { const p = typeof b.place === 'number' ? c.places?.[b.place as number] : null; return `Movement game: go to a community place, do its action, freeze on STOP${p ? ` · now: ${p.en}` : ''}.`; }
-    case 'wall': { const w = c.words?.[(b.word as number) ?? 0]; return w ? `Power Words: ${w.en.toUpperCase()} / ${w.es.toUpperCase()}.` : 'Power Words.'; }
-    case 'pep': { const l = c.letters?.[(b.letter as number) ?? 0]; return l ? `Letters and sounds: ${l.L} for ${l.word}.` : 'Letters and sounds.'; }
+    case 'pep': { if ((b as { pepPart?: string }).pepPart === 'letters') { const l = c.letters?.[(b.letter as number) ?? 0]; return l ? `Learn with Pep, letters and sounds: ${l.L} for ${l.word}.` : 'Learn with Pep, letters and sounds.'; }
+      const w = c.words?.[(b.word as number) ?? 0]; return w ? `Learn with Pep, Power Words: ${w.en.toUpperCase()} / ${w.es.toUpperCase()}.` : 'Learn with Pep, Power Words.'; }
+    case 'sent': return 'Make Sentences: the class fills the sentence frame, then each focus child makes their own.';
+    case 'close': return 'Closing: the exit ticket, the feelings check-out and the angel moment.';
     case 'read': return `Shared reading of the story${b.level ? `, reader Level ${b.level}` : ''}.`;
     case 'comp': return 'Story retell: First · Next · Last, then each child on their own.';
     default: return '';

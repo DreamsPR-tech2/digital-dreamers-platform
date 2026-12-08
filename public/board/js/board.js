@@ -33,13 +33,20 @@
 
   // ---------- state ----------
   function freshGame(){ return { phase:'intro', place:null, pending:null, signal:null, rot:0, spinning:false, round:[] }; }
-  function fresh(){ return { cur:1, notes:false, flow:true, word:0, letter:0, introPart:'all', dateShown:false, dateStep:0, here:0, total:0, names:[], bb:null, game:freshGame(),
+  function freshFeel(){ var o = {}; C.feelings.forEach(function(f){ o[f.id] = 0; }); return o; }
+  function fresh(){ return { cur:1, notes:false, flow:true, word:0, letter:0, pepPart:'words', sent:{level:1, pick:null, pick2:null}, feel:{start:freshFeel(), close:freshFeel()}, introPart:'all', dateShown:false, dateStep:0, here:0, total:0, names:[], bb:null, game:freshGame(),
     level:null, levelLog:[], page:0, seq:{placed:[], checked:false, shuffle:[]}, comp:freshComp() }; }
   // Box 8 after the story order: the level's follow-up (packet p. 4–6). who/where = the class's picks,
   // ext = optional extension shown, places = Level 2 extension order, checked = answers revealed.
   function freshComp(){ return { part:'order', who:null, where:null, ext:false, places:[], checked:false }; }
   var state = fresh();
-  try{ var s = JSON.parse(localStorage.getItem(KEY)||'null'); if(s && typeof s.cur==='number'){ for(var k in state) if(s[k]!==undefined) state[k]=s[k]; } }catch(e){}
+  try{ var s = JSON.parse(localStorage.getItem(KEY)||'null'); if(s && typeof s.cur==='number'){
+    // saved before Dec 7 (8 boxes: 5 Word wall, 6 Letters): both are now box 5, Learn with Pep
+    if(s.pepPart===undefined && (s.cur===5 || s.cur===6)){ s.pepPart = s.cur===6 ? 'letters' : 'words'; s.cur = 5; }
+    for(var k in state) if(s[k]!==undefined) state[k]=s[k]; } }catch(e){}
+  if(!state.feel || !state.feel.start || !state.feel.close) state.feel = {start:freshFeel(), close:freshFeel()};
+  if(!state.sent || typeof state.sent!=='object') state.sent = {level:1, pick:null, pick2:null};
+  if(state.pepPart!=='letters') state.pepPart = 'words';
   (function(){ var g = freshGame(); for(var k in g) if(state.game[k]===undefined) state.game[k] = g[k]; })();
   if(state.cur>LAST+1) state.cur = 1;
   if(!state.comp || typeof state.comp!=='object') state.comp = freshComp();
@@ -52,7 +59,7 @@
   var MIRROR = /[?&]mirror=1/.test(location.search);
   if(MIRROR) document.documentElement.classList.add('mirror');
   function snapshot(){ var g = state.game;
-    return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, open:typeof pres!=='undefined' && pres.mode!=='overview', date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
+    return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, pepPart:state.pepPart, sent:{level:state.sent.level, pick:state.sent.pick, pick2:state.sent.pick2}, feel:state.feel, open:typeof pres!=='undefined' && pres.mode!=='overview', date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
       here:state.here, total:state.total, bb:state.bb, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
       level:state.level, page:state.page, seq:{placed:state.seq.placed, checked:state.seq.checked},
       comp:{part:state.comp.part, who:state.comp.who, where:state.comp.where, ext:state.comp.ext, places:state.comp.places, checked:state.comp.checked}}; }
@@ -118,12 +125,20 @@
     // Rim: thin white inner line, thick navy outer rim
     return out + '<circle r="91.6" fill="none" stroke="#fff" stroke-width="2"/><circle r="96" fill="none" stroke="#1B2A4E" stroke-width="8"/></svg>';
   }
+  // Feelings faces (Nov 10 board): tap a face once per answer; the small − takes one away. Counts only, never names.
+  function feelFaces(set){
+    return '<div class="faces" data-set="'+set+'">'+C.feelings.map(function(f, i){
+      return '<button type="button" class="face" data-act="feel" data-set="'+set+'" data-f="'+f.id+'"><span class="minus" data-act="feelminus" data-set="'+set+'" data-f="'+f.id+'" aria-label="One less">−</span><span class="cnt"></span>'
+        + '<img class="fig" src="'+esc(f.img)+'" alt="">'+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
+      + '<div class="ftotal"><b data-total="'+set+'">0</b>'+bi('answered', 'respondieron')+'</div></div>';
+  }
   var BODY = {
     // Two cards: who is here · calendar. On the board overview they sit side by side. When the box is open,
     // the part chosen on the iPad (attend, date) fills the box, or 'all' shows both.
     intro: function(){
       return '<div class="intro" id="intro">'
         + '<section class="isec iatt"><h4 class="ititle">'+bi(C.attendance.en, C.attendance.es)+'</h4><ol class="alist" id="alist"></ol><div class="att" id="att"></div><div class="attn" id="attN"></div><img class="i-ready" src="img/illo-ready-trio.png" alt=""></section>'
+        + '<section class="isec ifeel"><h4 class="ititle">'+bi(C.feelAsk.en, C.feelAsk.es)+'</h4>'+feelFaces('start')+'</section>'
         + '<section class="isec ical" id="iDate" data-act="date"><div class="qrow"><div class="date-ask"><img class="date-girl" src="img/illo-date-girl.png" alt=""><span class="date-bub">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</span></div><h4 class="ititle date-txt">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</h4>'
         +   '<div class="dval"><b><span class="f f1" data-s="1">'+esc(D.weekday)+',</span><span class="f2"><span class="f" data-s="2">'+esc(D.month)+'</span> <span class="f" data-s="3">'+D.day+',</span> <span class="f" data-s="4">'+D.year+'</span></span></b>'
         +   '<i><span class="f" data-s="1">'+esc(D.weekdayEs)+',</span> <span class="f" data-s="3">'+D.day+'</span> <span class="f" data-s="2">de '+esc(D.monthEs)+'</span> <span class="f" data-s="4">de '+D.year+'</span></i></div></div>' + monthGrid() + '</section>'
@@ -156,16 +171,36 @@
         + '<div class="mv-bella mv-pep" id="mvBella" data-s=""><span class="cheer-b"></span><img src="img/move-pep.png" alt=""></div>'
         + '</div>';
     },
-    // Word wall and Letters: a vertical list on the left, the highlighted item as a big card on the right
-    wall: function(){
-      return '<div class="wl" id="wall"><ol class="wl-list">'
-        + C.words.map(function(w, i){ return '<li data-act="word" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+bi(w.en, w.es)+'</li>'; }).join('')
-        + '</ol><div class="wl-card" id="wallCard"></div></div>';
-    },
+    // Learn with Pep (Dec 7: the Word wall and Letters boxes in one step): part 1 the Power Words, part 2 the letters.
+    // Each part is a vertical list on the left and the highlighted item as a big card on the right; one part shows at a time.
     pep: function(){
-      return '<div class="wl ltr-wl" id="ltrs"><ol class="wl-list">'
-        + C.letters.map(function(l, i){ return '<li data-act="letter" data-i="'+i+'" style="--lc:'+l.color+'"><b class="L">'+l.L+'<span>'+l.L.toLowerCase()+'</span></b></li>'; }).join('')   // letters only (no words) on the Letters cards
-        + '</ol><div class="wl-card" id="ltrCard"></div></div>';
+      return '<div class="lwp" id="lwp" data-part="words"><div class="lwp-tabs">'
+        +   '<button type="button" class="lwp-tab" data-act="peppart" data-part="words"><span class="n">1</span>'+bi('Power Words', 'Palabras clave')+'</button>'
+        +   '<span class="lwp-arrow">→</span>'
+        +   '<button type="button" class="lwp-tab" data-act="peppart" data-part="letters"><span class="n">2</span>'+bi('Letters', 'Letras')+'</button></div>'
+        + '<div class="lwp-parts">'
+        + '<div class="wl lwp-words" id="wall"><ol class="wl-list">'
+        + C.words.map(function(w, i){ return '<li data-act="word" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+bi(w.en, w.es)+'</li>'; }).join('')
+        + '</ol><div class="wl-card" id="wallCard"></div></div>'
+        + '<div class="wl ltr-wl lwp-letters" id="ltrs"><ol class="wl-list">'
+        + C.letters.map(function(l, i){ return '<li data-act="letter" data-i="'+i+'" style="--lc:'+l.color+'"><b class="L">'+l.L+'<span>'+l.L.toLowerCase()+'</span></b></li>'; }).join('')   // letters only (no words) on the letter cards
+        + '</ol><div class="wl-card" id="ltrCard"></div></div>'
+        + '</div></div>';
+    },
+    // Make Sentences (Dec 7, from the Nov 10 board): the level's frame on top, the helper word bank below
+    sent: function(){
+      return '<div class="snt" id="snt"><div class="snt-lvls">'
+        + [1,2,3].map(function(n){ var L = C.sentences.levels[n]; return '<button type="button" class="snt-lvl" data-act="sentlevel" data-l="'+n+'">'+bi(L.tag, L.tagEs)+'</button>'; }).join('')
+        + '</div><div class="snt-frame" id="sntFrame"></div><div class="snt-bank">'
+        + C.sentences.bank.map(function(w){ return '<button type="button" class="snt-w" data-act="sentpick" data-id="'+w.id+'">'+media(w.img, w.en)+bi(w.en, w.es)+'</button>'; }).join('')
+        + '</div><div class="snt-modes">'+esc(C.sentences.modes)+'</div></div>';
+    },
+    // Closing (Dec 7, from the Nov 10 board's Angel moment): the exit ticket, the feelings check-out, the angel moment
+    close: function(){
+      var K = C.closing;
+      return '<div class="cls" id="cls"><section class="cls-exit"><span class="cls-n">1</span>'+bi(K.exit, K.exitEs)+'<img class="cls-pep" src="img/illo-pep-turn.png" alt=""></section>'
+        + '<section class="cls-feel"><h4 class="ititle"><span class="cls-n">2</span>'+bi(C.feelAskClose.en, C.feelAskClose.es)+'</h4>'+feelFaces('close')+'</section>'
+        + '<section class="cls-angel"><span class="cls-n">3</span><img src="'+esc(K.img)+'" alt="">'+bi(K.title, K.titleEs)+'<span class="cls-how">'+bi(K.how, K.howEs)+'</span></section></div>';
     },
     read: function(){
       return '<div class="rd"><div class="cover-ph" id="rdCover"></div><div class="rd-side"><div class="start" id="rdStart"></div><div class="lvls">'
@@ -314,6 +349,33 @@
     $$('#ltrs .wl-list li').forEach(function(li){ var k = +li.dataset.i; li.classList.toggle('on', k===i); li.classList.toggle('seen', k<i); });
     if(lastLtr===i) return; lastLtr = i;
     $('#ltrCard').innerHTML = '<div class="wc" style="--lc:'+l.color+'"><b class="L">'+l.L+'<span>'+l.L.toLowerCase()+'</span></b>'+media(l.img, l.word, l.color)+'<img class="wc-bella" src="img/illo-bella-say.png" alt="Say it with me! ¡Dilo conmigo!"></div>';   // no word on the card; no Listen button; Bella leads (Dec 1)
+  }
+  function renderPep(){ var part = state.pepPart==='letters' ? 'letters' : 'words';
+    $('#lwp').dataset.part = part;
+    $$('.lwp-tab').forEach(function(t){ t.classList.toggle('on', t.dataset.part===part); t.classList.toggle('seen', part==='letters' && t.dataset.part==='words'); });
+    renderWall(); renderLetters(); }
+  function feelSum(o){ return C.feelings.reduce(function(a, f){ return a + (o[f.id]|0); }, 0); }
+  var lastFeel = {};
+  function renderFeel(){
+    ['start', 'close'].forEach(function(set){ var t = state.feel[set], was = lastFeel[set] || {};
+      $$('.face[data-set="'+set+'"]').forEach(function(b){ var f = b.dataset.f, n = t[f]|0, c = b.querySelector('.cnt');
+        c.textContent = n; c.classList.toggle('show', n>0);
+        if(was[f]!==undefined && n>was[f]){ c.classList.toggle('bump', false); void c.offsetWidth; c.classList.add('bump'); } });
+      $$('[data-total="'+set+'"]').forEach(function(el){ el.textContent = feelSum(t); });
+      lastFeel[set] = JSON.parse(JSON.stringify(t)); });
+  }
+  function sentWord(id){ for(var i=0;i<C.sentences.bank.length;i++) if(C.sentences.bank[i].id===id) return C.sentences.bank[i]; return null; }
+  function renderSent(){
+    var st = state.sent, L = C.sentences.levels[st.level] ? st.level : 1, lv = C.sentences.levels[L], w = sentWord(st.pick);
+    $$('.snt-lvl').forEach(function(b){ b.classList.toggle('on', +b.dataset.l===L); });
+    $$('.snt-w').forEach(function(b){ b.classList.toggle('on', b.dataset.id===st.pick); });
+    function gap(x, es){ return x ? '<u class="fill">'+esc(es ? x.es : x.en)+'</u>' : '<u class="gap"></u>'; }
+    // the frame: the pieces with the helper in the first blank; Level 3 ends with an open "because ___" the class finishes aloud
+    function line(parts, es){ var out = esc(parts[0]); if(out) out += ' '; out += gap(w, es);
+      for(var i=1;i<parts.length;i++){ var p = parts[i]; out += (p==='.' ? '' : ' ')+esc(p); if(i===1 && parts.length===3) out += ' <u class="gap"></u>'; }
+      return out; }
+    $('#sntFrame').innerHTML = '<div class="snt-ask">'+bi(C.sentences.ask, C.sentences.askEs)+'</div>'
+      + '<div class="snt-line"><b>'+line(lv.en)+'</b><i>'+line(lv.es, true)+'</i></div>';
   }
   function clampI(i, n){ i = +i||0; return Math.max(0, Math.min(n-1, i)); }
   function reader(){ return C.readers[state.level||1]; }
@@ -475,7 +537,7 @@
     var b = boxAt(state.cur), nd = b && C.notes[b.id];
     if(nd){ $('#nt').textContent = nd[0]; $('#nb').textContent = nd[1]; }
     notes.classList.toggle('show', state.notes && !!nd && !finished);
-    renderIntro(); renderToday(); renderReady(); renderMove(); renderWall(); renderLetters(); renderRead(); renderComp(); renderFlow();
+    renderIntro(); renderFeel(); renderToday(); renderReady(); renderMove(); renderPep(); renderSent(); renderRead(); renderComp(); renderFlow();
     save();
   }
 
@@ -489,7 +551,7 @@
   function setAttendance(here, total, names){ state.here = Math.max(0, +here||0); state.total = Math.max(state.here, +total||0);
     if(Array.isArray(names)) state.names = names.filter(function(n){ return typeof n==='string' && n.trim(); }).slice(0, 40).map(function(n){ return n.trim().slice(0, 24); });
     renderIntro(); save(); }
-  var PARTS = ['attend', 'date', 'all'];
+  var PARTS = ['attend', 'feel', 'date', 'all'];
   function setIntroPart(p){ if(PARTS.indexOf(p)<0) return; state.introPart = p; renderIntro(); save(); }
   function stepIntroPart(d){ var i = PARTS.indexOf(state.introPart); setIntroPart(PARTS[(Math.max(0,i)+d+PARTS.length)%PARTS.length]); }
   function setDateStep(n){ state.dateStep = Math.max(0, Math.min(4, n|0)); state.dateShown = state.dateStep===4; renderIntro(); save(); }
@@ -524,9 +586,24 @@
     if(g.round.indexOf(i)<0) g.round.push(i); if(g.round.length>=NP) g.round = [];
     renderMove(); save(); }
   function signal(s){ var g = state.game; if(g.spinning || g.place==null) return; g.signal = ['go','stop'].indexOf(s)>=0 ? s : null; renderMove(); save(); }
-  // Word wall / Letters: one item at a time
-  function setWord(i){ state.word = clampI(i, C.words.length); renderWall(); save(); }
-  function setLetter(i){ state.letter = clampI(i, C.letters.length); renderLetters(); save(); }
+  // Learn with Pep: one Power Word or one letter at a time
+  // Learn with Pep: setting a word shows the Power Words part, setting a letter the letters part (so older iPads still work)
+  function setWord(i){ state.word = clampI(i, C.words.length); state.pepPart = 'words'; renderPep(); save(); }
+  function setLetter(i){ state.letter = clampI(i, C.letters.length); state.pepPart = 'letters'; renderPep(); save(); }
+  function setPepPart(p){ state.pepPart = p==='letters' ? 'letters' : 'words'; renderPep(); save(); }
+  // down past the last word goes on to the first letter; up before the first letter goes back to the last word
+  function pepStep(d){
+    if(state.pepPart==='letters'){ var l = (state.letter|0)+d; if(l<0){ setWord(C.words.length-1); return; } setLetter(l); return; }
+    var w = (state.word|0)+d; if(w>=C.words.length){ setLetter(0); return; } setWord(w); }
+  // Feelings check-in (set 'start' in Today, 'close' in Closing): add or take away one answer, or set a count
+  function feel(set, f, d){ if(!state.feel[set] || state.feel[set][f]===undefined) return; state.feel[set][f] = Math.max(0, (state.feel[set][f]|0)+(d===undefined?1:+d||0)); renderFeel(); save(); }
+  function setFeel(set, f, n){ if(!state.feel[set] || state.feel[set][f]===undefined) return; state.feel[set][f] = Math.max(0, +n||0); renderFeel(); save(); }
+  function clearFeel(set){ if(!state.feel[set]) return; state.feel[set] = freshFeel(); renderFeel(); save(); }
+  // Make Sentences: the level (1-3) and the helper filling the blank (null clears it)
+  function setSentLevel(L){ L = +L; if(!C.sentences.levels[L]) return; state.sent.level = L; renderSent(); save(); }
+  function setSentPick(id){ state.sent.pick = (id && sentWord(id) && state.sent.pick!==id) ? id : null; renderSent(); save(); }
+  function stepSentPick(d){ var B = C.sentences.bank, i = -1; for(var k=0;k<B.length;k++) if(B[k].id===state.sent.pick) i = k;
+    i = i<0 ? (d>0 ? 0 : B.length-1) : (i+d+B.length)%B.length; state.sent.pick = B[i].id; renderSent(); save(); }
   // Say a word aloud in English on the board computer. The Power Words and the letter cards play recorded clips
   // (audio/*.m4a, one clear voice on every computer; built-in voices drop the final p, so "help" sounded like "hell").
   // Anything else, or a clip that can't play, uses the speech built into the browser.
@@ -554,7 +631,7 @@
     }catch(e){} }
   try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){ speechSynthesis.getVoices(); }; } }catch(e){}   // Chrome loads voices late
   function sayCurrent(){ var b = boxAt(state.cur), id = b && b.id;
-    if(id==='pep'){ var l = C.letters[clampI(state.letter, C.letters.length)]; say(l.L+'. '+l.word); }
+    if(id==='pep' && state.pepPart==='letters'){ var l = C.letters[clampI(state.letter, C.letters.length)]; say(l.L+'. '+l.word); }
     else { say(C.words[clampI(state.word, C.words.length)].en); } }
   // Lesson flow sidebar on/off (off = the boxes use the full width while presenting)
   function setFlow(on){ state.flow = on===undefined ? state.flow===false : !!on; renderFlow(); save(); }
@@ -609,6 +686,11 @@
       if(act==='bbclear'){ setBrainBreak(null); return; }
       if(act==='spin'){ spin(); return; }
       if(act==='word'){ setWord(+a.dataset.i); return; }
+      if(act==='peppart'){ setPepPart(a.dataset.part); return; }
+      if(act==='feelminus'){ feel(a.dataset.set, a.dataset.f, -1); return; }
+      if(act==='feel'){ feel(a.dataset.set, a.dataset.f, 1); return; }
+      if(act==='sentlevel'){ setSentLevel(+a.dataset.l); return; }
+      if(act==='sentpick'){ setSentPick(a.dataset.id); return; }
       if(act==='letter'){ setLetter(+a.dataset.i); return; }
       if(act==='say'){ say(a.dataset.say); return; }
       if(act==='level'){ setLevel(+a.dataset.l===state.level?null:+a.dataset.l, 'board'); return; }
@@ -632,7 +714,9 @@
   function setBox(el, r){ el.style.left = r.l+'px'; el.style.top = r.t+'px'; el.style.width = r.w+'px'; el.style.height = r.h+'px'; }
   function expandedBody(el){
     var inner = stageInner(), body = el.querySelector('.body'), Wt = inner.w-10, Ht = inner.h-10-88;
-    var Z = Math.max(1, Math.min(Wt/el._bw0, Ht/el._bh0, 2.4));
+    // openW (Dec 7): the boxes that were two columns wide before the 3 × 3 board open on their old, wider canvas
+    var bx = BOXES[+el.dataset.step-1], w0 = el._bw0 * ((bx && bx.openW) || 1);
+    var Z = Math.max(1, Math.min(Wt/w0, Ht/el._bh0, 2.4));
     body.style.width = (Wt/Z)+'px'; body.style.height = (Ht/Z)+'px'; body.style.transform = 'scale('+Z+')';
   }
   function expand(){
@@ -679,6 +763,8 @@
   // ---------- keys (inside an open box; see README) ----------
   function boxKey(e){
     var id = boxAt(state.cur).id, k = e.key, kl = k.toLowerCase(), num = (k>='1' && k<='9') ? +k : 0;
+    if(id==='intro' || id==='close'){
+      if(num && num<=C.feelings.length){ feel(id==='intro' ? 'start' : 'close', C.feelings[num-1].id, 1); return true; } }
     if(id==='intro'){
       if(kl==='d'){ nextDatePiece(); return true; }
       if(k==='ArrowRight'){ stepIntroPart(1); return true; } if(k==='ArrowLeft'){ stepIntroPart(-1); return true; } }
@@ -690,11 +776,17 @@
       if(kl==='g'){ signal('go'); return true; } if(kl==='s'){ signal('stop'); return true; }
       if(kl==='i'){ gamePhase('intro'); return true; } if(kl==='p'){ gamePhase('play'); return true; }
     }
-    if(id==='wall' || id==='pep'){
-      var n = id==='wall' ? C.words.length : C.letters.length, cur = id==='wall' ? state.word : state.letter, set = id==='wall' ? setWord : setLetter;
+    if(id==='pep'){
+      var isW = state.pepPart!=='letters', n = isW ? C.words.length : C.letters.length, set = isW ? setWord : setLetter;
       if(num && num<=n){ set(num-1); return true; }
-      if(k==='ArrowDown'||k==='ArrowRight'||k===' '){ set(cur+1); return true; } if(k==='ArrowUp'||k==='ArrowLeft'){ set(cur-1); return true; }
+      if(k==='ArrowDown'||k==='ArrowRight'||k===' '){ pepStep(1); return true; } if(k==='ArrowUp'||k==='ArrowLeft'){ pepStep(-1); return true; }
+      if(kl==='t'){ setPepPart(isW ? 'letters' : 'words'); return true; }
       if(kl==='s'){ sayCurrent(); return true; }
+    }
+    if(id==='sent'){
+      if(num && num<=3){ setSentLevel(num); return true; }
+      if(k==='ArrowRight'||k==='ArrowDown'||k===' '){ stepSentPick(1); return true; } if(k==='ArrowLeft'||k==='ArrowUp'){ stepSentPick(-1); return true; }
+      if(kl==='x'){ setSentPick(null); return true; }
     }
     if(id==='read'){
       if(num && num<=3){ setLevel(num, 'board-key'); return true; }
@@ -743,7 +835,7 @@
   var API = { goto:jump, next:next, back:back, open:expand, close:function(){ collapse(false); },
     setAttendance:setAttendance, showDate:showDate, setDateStep:setDateStep, nextDatePiece:nextDatePiece, setIntroPart:setIntroPart, setBrainBreak:setBrainBreak,
     gamePhase:gamePhase, spin:spin, setPlace:setPlace, signal:signal,
-    setWord:setWord, setLetter:setLetter, say:say, sayCurrent:sayCurrent, setFlow:setFlow,
+    setWord:setWord, setLetter:setLetter, setPepPart:setPepPart, feel:feel, setFeel:setFeel, clearFeel:clearFeel, setSentLevel:setSentLevel, setSentPick:setSentPick, say:say, sayCurrent:sayCurrent, setFlow:setFlow,
     setLevel:setLevel, turn:turn, reset:reset, seqCheck:seqCheck, seqUndo:seqUndo, seqNew:seqNew,
     compPart:compPart, compPick:compPick, compExt:compExt, compPlace:compPlace, compUnplace:compUnplace, compClear:compClear, seqSet:seqSet, compPlaceAt:compPlaceAt,
     announce:function(){ announce(); }, mirror:function(s){ if(MIRROR) mirror(s); }, getState:function(){ return JSON.parse(JSON.stringify(state)); } };

@@ -2,8 +2,8 @@
 /* My class (Nov 30): the class's progress on the Puerto Rico Department of Education (DEPR) standards for this lesson,
  * the same ones the observer view lists (lib/standards.ts), from what the team records.
  *  1 By standard: for each standard, children here who met it, met it with support, are not yet there, or have no
- *    evidence. Grade 8 expectations, then the instructional-level (K) targets.
- *  2 Each child: ✓ ◐ ○ for each standard (the reader level for 8.FS.4.1a) and their initial screen. Tap a child to open
+ *    evidence. The kindergarten English Program, then Español and Social Studies.
+ *  2 Each child: ✓ ◐ ○ for each standard (the reader level is placement only) and their initial screen. Tap a child to open
  *    their page (not for observers).
  *  3 How the lesson feeds the standards: which record counts toward which code.
  * A record is evidence on the lesson's tasks, not mastery of the standard. Observers can view this page. */
@@ -18,13 +18,13 @@ export default function Page() { const rt = useRuntime(); return <Shell tab="cla
 
 const ICON: Record<DeprMark, string> = { met: '✓', sup: '◐', not: '○' };
 const WORD: Record<DeprMark, string> = { met: 'met', sup: 'with support', not: 'not yet' };
-const G8 = DEPR_CODES.filter(c => DEPR[c].level === 'Grade 8'), K = DEPR_CODES.filter(c => DEPR[c].level !== 'Grade 8');
+const G8 = DEPR_CODES.filter(c => DEPR[c].program === 'English'), K = DEPR_CODES.filter(c => DEPR[c].program !== 'English');
 const SOURCE_NAME: Record<string, string> = {
   'item:3': 'Initial screen item 3 · receptive vocabulary', 'item:4': 'Initial screen item 4 · expressive vocabulary', 'item:5': 'Initial screen item 5 · two-step direction',
   'item:6': 'Initial screen item 6 · target sound /h/', 'item:7': 'Initial screen item 7 · anchor sentence “We help.”', 'item:8': 'Initial screen item 8 · sentence frame (bonus)',
   'comp:C0': 'Comprehension check · identifies a story character', 'comp:C1': 'Comprehension check · identifies the lost object', 'comp:C2': 'Comprehension check · recalls a story event',
   'comp:C3': 'Comprehension check · sequences story pictures', 'comp:C4': 'Comprehension check · communicates how someone helped', 'reader': 'Comprehension check · reader level',
-  'obs:move': 'Class panel (By part) · Move together', 'obs:wall': 'Class panel (By part) · Word wall', 'obs:pep': 'Class panel (By part) · Letters',
+  'obs:move': 'Class panel (By part) · Move together', 'obs:pep': 'Class panel (By part) · Learn with Pep', 'obs:sent': 'Class panel (By part) · Make Sentences', 'obs:close': 'Class panel (By part) · Closing',
   'obs:read': 'Class panel (By part) · Read together', 'obs:comp': 'Class panel (By part) · Comprehension',
 };
 
@@ -55,21 +55,21 @@ function Class() {
   return (
     <div className="stack">
       <div><h1 style={{ fontSize: '1.6em' }}>My class</h1>
-        <p className="muted small" style={{ maxWidth: 920 }}>Progress on the Puerto Rico Department of Education (DEPR) standards for this lesson: the Grade 8 expectations and the instructional-level (K) targets
+        <p className="muted small" style={{ maxWidth: 920 }}>Progress on the Puerto Rico Department of Education (DEPR) standards for this lesson: the kindergarten English Program, then Español and Social Studies
           of the Dec 1 pilot, the same ones as the observer view. Built from what the team records; a record shows evidence on the lesson’s tasks, not mastery of the standard.</p></div>
 
       <div className="card pad stack sm">
         <div className="spread"><h3>By standard</h3><span className="tiny muted">{here.length} children here · ✓ met · ◐ with support · ○ not yet</span></div>
         <div className="tablewrap"><table className="res dtab"><tbody>
-          <ByStandard codes={G8} title="Grade 8 expectations" />
-          <ByStandard codes={K} title="Instructional level (K) targets" />
+          <ByStandard codes={G8} title="English Program" />
+          <ByStandard codes={K} title="Español and Social Studies" />
         </tbody></table></div>
       </div>
 
       <div className="card pad stack sm">
         <div className="spread"><h3>Each child</h3><span className="tiny muted">✓ met · ◐ with support · ○ not yet · — no evidence · L = reader level{viewer ? '' : ' · tap a child to open their page'}</span></div>
         <div style={{ overflowX: 'auto' }}><table className="b5grid dkids"><thead><tr><th>Child</th><th>Initial screen</th>
-          {[...G8, ...K].map(code => <th key={code} title={DEPR[code].text}><span className={'dlv ' + (DEPR[code].level === 'Grade 8' ? 'g8' : 'k')}>{DEPR[code].level === 'Grade 8' ? 'G8' : 'K'}</span>{code.replace(/^(8|K)\./, '')}</th>)}</tr></thead>
+          {[...G8, ...K].map(code => <th key={code} title={DEPR[code].text}><span className={'dlv ' + (DEPR[code].program === 'English' ? 'g8' : 'k')}>{DEPR[code].program === 'English' ? 'EN' : DEPR[code].program === 'Español' ? 'ES' : 'SS'}</span>{code.replace(/^K\./, '')}</th>)}</tr></thead>
           <tbody>{rows.map(({ s, st, r }) => <tr key={s.id} className={s.present === false ? 'away' : ''} style={{ cursor: viewer ? 'default' : 'pointer' }} onClick={() => open(s.id)}>
             <td className="nm"><span className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><Avatar name={s.name} /><span><b style={{ color: 'var(--navy)' }}>{s.name}</b>
               {s.present === false ? <span className="tiny muted" style={{ display: 'block' }}>not here</span> : null}</span></span></td>
@@ -79,7 +79,7 @@ function Class() {
 
       <div className="card pad stack sm">
         <h3>How the lesson feeds the standards</h3>
-        <p className="tiny muted">Recorded during the lesson; no separate test. Each record counts toward the standards the pilot standards sheet assigns it. Executive function and Brain Break are self-regulation, with no DEPR literacy standard.</p>
+        <p className="tiny muted">Recorded during the lesson; no separate test. Each record counts toward the standards the kindergarten master list assigns it. SEL and executive function (Go/Stop, Brain Break) are observations, recorded separately from these results.</p>
         <div className="tablewrap"><table className="res"><tbody>{sources.map(([k, codes]) => <tr key={k}><td className="small">{SOURCE_NAME[k] || k}</td>
           <td className="small">{codes.map(c => <span key={c} className="pill" title={DEPR[c].text} style={{ marginRight: 4 }}>{c}</span>)}</td></tr>)}</tbody></table></div>
       </div>

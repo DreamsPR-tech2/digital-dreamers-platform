@@ -97,7 +97,7 @@ function Record({ s, focus }: { s: Student; focus: KidLine[] }) {
             return <div key={i.id} className="ind"><span className="small">{i.text}{e ? <><br /><span className="evtag">{e.source}</span></> : c && c.b5Sept[i.id] !== 'nop' ? <><br /><span className="tiny muted">Sept. checkpoint</span></> : null}</span>
               <span className="st" role="group" aria-label={i.text}>{STATES.map(x => <button key={x} type="button" className={x + (cur[i.id] === x ? ' on' : '')} title={STATUS_LABEL[x]} aria-pressed={cur[i.id] === x} onClick={() => mark(i.id, x)}>{STATUS_ICON[x]}</button>)}</span></div>; })}
         </div>)}</div>
-        <p className="tiny muted">Instructional screening, not diagnostic. The language of the response is recorded, never scored. {Object.values(ev).filter(e => e.source !== 'Teacher observation').length} indicators have evidence from today; box observations: {Object.entries(s.obs || {}).map(([b, v]) => `${BOX_OBS[b]?.short} ${v === 'ok' ? '✓' : v === 'sup' ? '◐' : '○'}`).join(' · ') || 'none yet'}.</p>
+        <p className="tiny muted">Instructional screening, not diagnostic. The language of the response is recorded, never scored. {Object.values(ev).filter(e => e.source !== 'Teacher observation').length} indicators have evidence from today; box observations: {Object.entries(s.obs || {}).map(([b, v]) => `${BOX_OBS[b]?.short} ${v === 'ok' ? '✓' : v === 'sup' ? '◐' : v === 'nr' ? '–' : '○'}`).join(' · ') || 'none yet'}.</p>
       </div>
     </div>);
 }

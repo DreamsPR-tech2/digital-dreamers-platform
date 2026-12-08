@@ -1222,3 +1222,155 @@ u.fill{text-decoration:none;border-bottom:2.5px solid var(--c7);color:var(--c7);
 /* Whole board: the wheel and the three kids from the start (the place photos are only in the open card before the game) */
 .panel:not(.big):not(.presenting) .mv[data-phase="intro"] .mv-list{display:none}
 .panel:not(.big):not(.presenting) .mv[data-phase="intro"] .mv-game{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-right:50%}
+
+/* ===================== Dec 7: the unified lesson (9 boxes, 3 × 3) =====================
+ * 1 Today (attendance, feelings check-in, date) · 2 Today we will · 3 Brain Break · 4 Move together · 5 Learn with Pep
+ * (Power Words, then letters) · 6 Make Sentences · 7 Read together · 8 Comprehension · 9 Closing.
+ * Box colors are the board's own; the new boxes keep their Nov 10 colors (sentences navy, closing gold). */
+#board{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.panel.span2,.ph.span2{grid-column:span 1}
+
+/* 1 · Today: attendance and the date side by side, the feelings faces in a strip underneath */
+.intro{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"att cal" "feel feel"}
+.intro .iatt{grid-area:att}.intro .ical{grid-area:cal}.intro .ifeel{grid-area:feel}
+.ifeel{padding:3px 8px 4px;gap:2px}
+.panel:not(.big) .ifeel .ititle{display:none}
+
+/* Feelings faces (from the Nov 10 board): tap once per answer, − takes one away. Counts only. */
+.faces{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-width:0}
+.face{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 2px 3px;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;font:inherit;color:var(--navy)}
+.face:hover{border-color:var(--c);background:#fff}
+.face .fig{display:block;height:30px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(42,61,102,.18))}
+.face .bi{align-items:center;font-size:9.5px;line-height:1}
+.face .bi i{font-size:.85em}
+.face .k{display:none}
+.face .cnt{position:absolute;top:-2px;right:2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--c);color:#fff;font-weight:800;font-size:11px;line-height:18px;text-align:center;opacity:0;transform:scale(.4);transition:all .25s}
+.face .cnt.show{opacity:1;transform:none}
+.face .cnt.bump{animation:feelBump .45s cubic-bezier(.3,1.6,.4,1)}
+@keyframes feelBump{0%{transform:scale(1.7)}100%{transform:none}}
+.face .minus{display:none;position:absolute;top:-2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--c);color:var(--c);font-weight:800;font-size:13px;line-height:13px;text-align:center}
+.face:hover .minus{display:block}
+.ftotal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;padding:0 4px;color:var(--navy)}
+.ftotal b{font-family:var(--display);font-weight:800;font-size:18px;line-height:1;color:var(--c)}
+.ftotal .bi{font-size:9px;align-items:center}
+
+/* 2 · Today we will: seven rows now */
+.td-plan{gap:3px}
+.prow .bi{font-size:11px}
+
+/* 5 · Learn with Pep: part 1 the Power Words, part 2 the letters, one at a time */
+.lwp{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
+.lwp-tabs{flex:none;display:flex;align-items:center;gap:6px}
+.lwp-tab{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:2px 8px;border:2.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font:inherit;cursor:pointer;opacity:.75}
+.lwp-tab .n{flex:none;width:18px;height:18px;border-radius:50%;background:var(--muted);color:#fff;display:grid;place-items:center;font-weight:800;font-size:10px}
+.lwp-tab .bi{font-size:11.5px;flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap}
+.lwp-tab .bi i{font-size:.8em}
+.lwp-tab.on{border-color:var(--c);background:var(--cl);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.lwp-tab.on .n{background:var(--c)}
+.lwp-tab.seen{opacity:.6}
+.lwp-arrow{flex:none;color:var(--muted);font-weight:800}
+.lwp-parts{flex:1 1 0;min-height:0;display:flex}
+.lwp-parts>.wl{flex:1 1 0;min-height:0;height:auto}
+.lwp[data-part="words"] .lwp-letters,.lwp[data-part="letters"] .lwp-words{display:none}
+.panel.presenting .body>.lwp{flex:1 1 auto;min-height:0}
+
+/* 6 · Make Sentences: level, frame, word bank (from the Nov 10 three-level frames) */
+.snt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
+.snt-lvls{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.snt-lvl{border:2.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font:inherit;padding:2px 4px;cursor:pointer}
+.snt-lvl .bi{font-size:11.5px;align-items:center}
+.snt-lvl.on{border-color:var(--c);background:var(--cl);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.snt-frame{flex:none;background:#fff;border:3px solid var(--c);border-radius:14px;padding:6px 10px}
+.snt-ask{display:none}
+.snt-line{display:flex;flex-direction:column;gap:2px;font-family:var(--display);color:var(--navy);line-height:1.15}
+.snt-line b{font-weight:800;font-size:17px}
+.snt-line i{font-family:var(--body,inherit);font-size:12px;color:var(--muted)}
+.snt-line u.gap{width:70px}
+.snt-line u.fill{border-bottom-color:var(--c);color:var(--c)}
+.snt-bank{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.snt-w{min-width:0;min-height:0;display:flex;flex-direction:column;gap:2px;padding:3px;border:2.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font:inherit;cursor:pointer}
+.snt-w .media,.snt-w .phd{flex:1 1 0;min-height:0;width:100%;object-fit:cover;border-radius:7px}
+.snt-w .bi{font-size:9.5px;align-items:center;text-align:center}
+.snt-w .bi i{font-size:.85em}
+.snt-w.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.snt-modes{flex:none;font-size:10px;font-weight:700;color:var(--muted);text-align:center}
+
+/* 9 · Closing: 1 exit ticket, 2 feelings check-out, 3 angel moment (from the Nov 10 board) */
+.cls{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"exit angel" "feel feel";gap:6px}
+.cls>section{position:relative;min-width:0;min-height:0;background:#fff;border:3px solid var(--c);border-radius:14px;padding:4px 8px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.cls-exit{grid-area:exit}.cls-angel{grid-area:angel}.cls-feel{grid-area:feel}
+.cls-n{position:absolute;left:5px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:10px}
+.cls-exit>.bi{font-family:var(--display);font-size:14px;color:var(--navy);align-items:center}
+.cls-pep{height:52%;width:auto;object-fit:contain}
+.cls-angel img{flex:1 1 0;min-height:0;max-width:100%;object-fit:contain}
+.cls-angel>.bi{font-size:12px;align-items:center}
+.cls-how{display:none}
+.cls-feel .ititle{display:none}
+/* Overview: the tabs stay in the list column, clear of Pep (who stands on the right of the card) */
+.panel:not(.big) .lwp-tabs{margin-right:57%;flex-direction:column;align-items:stretch;gap:3px}
+.panel:not(.big) .lwp-arrow{display:none}
+.panel:not(.big) .lwp-tab{padding:1px 6px}
+.panel:not(.big) .lwp-tab .bi i{display:none}
+/* Overview: the feelings strip is one slim row (faces and the total), so the calendar keeps its room */
+.panel:not(.big) .ifeel{padding:2px 6px;border-width:2.5px;border-radius:12px}
+.panel:not(.big) .ifeel .face{flex-direction:row;justify-content:center;padding:0 2px}
+.panel:not(.big) .ifeel .face .fig{height:20px}
+.panel:not(.big) .ifeel .face .bi{display:none}
+.panel:not(.big) .ifeel .ftotal{flex-direction:row;align-items:baseline;gap:3px}
+.panel:not(.big) .ifeel .ftotal b{font-size:14px}
+.panel:not(.big) .cls-feel .face .bi{display:none}
+.panel:not(.big) .cls-feel .face .fig{height:22px}
+.panel:not(.big) .cls-feel .ftotal{flex-direction:row;align-items:baseline;gap:3px}
+.panel:not(.big) .cls-feel .ftotal b{font-size:14px}
+
+/* Dec 7 open boxes. The open box draws its body at the overview size (about 600 × 270 in a 3 × 3 board) and scales it
+ * up about 2.4×, so these sizes are before that scale. */
+.panel.big .intro[data-part="all"]{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);grid-template-rows:minmax(0,1fr) auto}
+.panel.big .intro[data-part="attend"]{grid-template-areas:"att";grid-template-rows:minmax(0,1fr)}
+.panel.big .intro[data-part="date"]{grid-template-areas:"cal";grid-template-rows:minmax(0,1fr)}
+.panel.big .intro[data-part="feel"]{grid-template-areas:"feel";grid-template-rows:minmax(0,1fr)}
+.panel.big .intro[data-part="attend"] .ifeel,.panel.big .intro[data-part="date"] .ifeel,
+.panel.big .intro[data-part="feel"] .iatt,.panel.big .intro[data-part="feel"] .ical{display:none}
+.panel.big .intro[data-part="all"] .ifeel{padding:3px 8px}
+.panel.big .intro[data-part="all"] .ifeel .ititle{display:none}
+.panel.big .intro[data-part="all"] .face .fig{height:26px}
+.panel.big .intro[data-part="all"] .face .bi{font-size:8px}
+.panel.big .intro[data-part="feel"] .ifeel{justify-content:center;gap:10px}
+.panel.big .intro[data-part="feel"] .ifeel .ititle{font-size:18px}
+.panel.big .intro[data-part="feel"] .face .fig{height:110px}
+.panel.big .intro[data-part="feel"] .face .bi{font-size:12px}
+.panel.big .intro[data-part="feel"] .ftotal b{font-size:30px}
+.panel.big .intro[data-part="feel"] .ftotal .bi{font-size:10px}
+.panel.big .face .k{display:grid;place-items:center;position:absolute;bottom:-3px;right:3px;width:13px;height:13px;border-radius:50%;background:var(--navy);color:#fff;font-size:8px;font-weight:800}
+.panel.big .td-plan{gap:5px}
+.panel.big .lwp{gap:6px}
+.panel.big .lwp-tabs{padding-right:21%}
+.panel.big .lwp-tab{padding:2px 8px;gap:6px}
+.panel.big .lwp-tab .bi{font-size:12px}
+.panel.big .snt{gap:6px}
+.panel.big .snt-lvls{padding:0 20%}
+.panel.big .snt-lvl .bi{font-size:11px}
+.panel.big .snt-frame{padding:6px 14px;border-radius:14px}
+.panel.big .snt-ask{display:block;margin-bottom:2px}
+.panel.big .snt-ask .bi{font-size:9px;color:var(--muted)}
+.panel.big .snt-line b{font-size:22px}
+.panel.big .snt-line i{font-size:11px}
+.panel.big .snt-line u.gap{width:90px}
+.panel.big .snt-w .bi{font-size:9.5px}
+.panel.big .snt-modes{font-size:9px}
+.panel.big .cls{gap:8px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.panel.big .cls>section{padding:6px 10px}
+.panel.big .cls-exit>.bi{font-size:18px}
+.panel.big .cls-angel>.bi{font-size:14px}
+.panel.big .cls-how{display:block}
+.panel.big .cls-how .bi{font-size:9px;align-items:center}
+.panel.big .cls-feel .ititle{display:block;font-size:12px}
+.panel.big .cls-feel .face .fig{height:34px}
+.panel.big .cls-feel .face .bi{font-size:8px}
+.panel.big .cls-feel .ftotal b{font-size:18px}
+/* open box: the Dec 7 bodies fill the height too (the generic present rule sets body children to flex:0 0 auto) */
+.panel.presenting .body>.lwp,.panel.presenting .body>.snt,.panel.presenting .body>.cls{flex:1 1 0;height:0;min-height:0}
+/* Closing reads 1 → 2 → 3: exit ticket and feelings check-out on the left, the angel moment to finish on the right */
+.cls{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"exit angel" "feel angel"}
+.panel.big .cls{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}
+.cls-feel .faces{width:100%}

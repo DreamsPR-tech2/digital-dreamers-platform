@@ -17,10 +17,10 @@ import { Avatar, toast } from '@/components/ui';
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="remote" bare>{rt.ready ? <Remote /> : null}</Shell>; }
 
-const OBS: [Obs, string][] = [['ok', 'On their own'], ['sup', 'With support'], ['no', 'Not yet']];
+const OBS: [Obs, string][] = [['ok', 'On their own'], ['sup', 'With support'], ['no', 'Missed'], ['nr', 'No response']];
 const Mark = ({ k }: { k: Obs }) => (
   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-    {k === 'ok' ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : k === 'sup' ? <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" /></> : <circle cx="12" cy="12" r="8" />}</svg>);
+    {k === 'ok' ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : k === 'sup' ? <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" /></> : k === 'nr' ? <path d="M6 12h12" /> : <circle cx="12" cy="12" r="8" />}</svg>);
 
 function send(cmd: string, ...args: unknown[]) {
   if (!isDemo() && !canControlBoard()) { toast(NOT_LEAD); return; }
@@ -81,7 +81,7 @@ function Remote() {
             {s.present === false ? null : <div className="rm-obs" role="group" aria-label={`${s.name}: ${item.question}`}>{OBS.map(([k, l]) =>
               <button key={k} type="button" className={'ob ' + k + (v === k ? ' on' : '')} aria-pressed={v === k} aria-label={l} title={l} onClick={() => mark(s, k)}><Mark k={k} /></button>)}</div>}
           </div>; })}</div>
-        <div className="rm-legend"><span><Mark k="ok" /> On their own</span><span><Mark k="sup" /> With support</span><span><Mark k="no" /> Not yet</span></div>
+        <div className="rm-legend"><span><Mark k="ok" /> On their own</span><span><Mark k="sup" /> With support</span><span><Mark k="no" /> Missed</span><span><Mark k="nr" /> No response (not a miss)</span></div>
         {d.demo && sampleReady(d) ? <button type="button" className="btn ghost" onClick={() => { St().update(x => fillBox(x, box.id, St().now())); toast('Sample answers for this part'); }}>Fill sample answers for this part</button> : null}
       </section> : null}
 
@@ -136,15 +136,26 @@ function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
       <p className="tiny muted">STOPs called so far: {d.activity.stops.length}</p>
     </>;
   }
-  if (box === 'wall' || box === 'pep') {
-    const words = box === 'wall', items: { label: string }[] = words ? c.words.map((w: { en: string }) => ({ label: w.en.toUpperCase() })) : c.letters.map((l: { L: string; word: string }) => ({ label: `${l.L} · ${l.word}` }));
+  if (box === 'pep') {   // Learn with Pep (Dec 7): the Power Words, then the letters
+    const words = bs.pepPart !== 'letters', items: { label: string }[] = words ? c.words.map((w: { en: string }) => ({ label: w.en.toUpperCase() })) : c.letters.map((l: { L: string; word: string }) => ({ label: `${l.L} · ${l.word}` }));
     const at = (words ? bs.word : bs.letter) ?? 0;
     return <>
-      <h2>{words ? 'Power Words' : 'Letters'}</h2>
+      <h2>Learn with Pep · {words ? 'Power Words' : 'Letters'}</h2>
+      <div className="rm-nav two"><button type="button" className={'btn' + (words ? ' on' : '')} onClick={() => send('setPepPart', 'words')}>1 · Power Words</button><button type="button" className={'btn' + (!words ? ' on' : '')} onClick={() => send('setPepPart', 'letters')}>2 · Letters</button></div>
       <div className="rm-chips">{items.map((x, i) => <button key={i} type="button" className={'btn' + (at === i ? ' on' : '')} onClick={() => send(words ? 'setWord' : 'setLetter', i)}>{x.label}</button>)}</div>
       <button type="button" className="btn pri" onClick={() => send('sayCurrent')}>Say it on the board</button>
     </>;
   }
+  if (box === 'sent') { const st = bs.sent || { level: 1, pick: null }; return <>
+    <h2>Make Sentences</h2>
+    <div className="rm-chips">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (st.level === L ? ' on' : '')} onClick={() => send('setSentLevel', L)}>Level {L}</button>)}</div>
+    <div className="rm-chips">{(c.sentences.bank as { id: string; en: string }[]).map(w => <button key={w.id} type="button" className={'btn' + (st.pick === w.id ? ' on' : '')} onClick={() => send('setSentPick', w.id)}>{w.en}</button>)}</div>
+  </>; }
+  if (box === 'close') { const t = bs.feel?.close || {}; return <>
+    <h2>Closing</h2>
+    <p className="small muted">Exit ticket first, then how do you feel now? Tap a face for each answer.</p>
+    <div className="rm-chips">{(c.feelings as { id: string; en: string }[]).map(f => <button key={f.id} type="button" className="btn" onClick={() => send('feel', 'close', f.id, 1)}>{f.en} · {t[f.id] || 0}</button>)}</div>
+  </>; }
   if (box === 'read') return <>
     <h2>Read together</h2>
     <div className="rm-chips">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (bs.level === L ? ' on' : '')} onClick={() => send('setLevel', L, 'override')}>Level {L}</button>)}</div>

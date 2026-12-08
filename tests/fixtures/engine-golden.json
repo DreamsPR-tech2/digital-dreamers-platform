@@ -1,0 +1,2850 @@
+{
+ "name": "Dec 11 worked example",
+ "source": "DREAMS_Assessment_Engine_Template.xlsx (worked example, fictional children), recalculated by LibreOffice",
+ "input": {
+  "asOf": "2026-12-11",
+  "obs": [
+   {
+    "seq": 1,
+    "date": "2026-12-01",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 2,
+    "date": "2026-12-01",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 3,
+    "date": "2026-12-01",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 4,
+    "date": "2026-12-01",
+    "child": "Child C",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 5,
+    "date": "2026-12-01",
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 6,
+    "date": "2026-12-01",
+    "child": "Child E",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 7,
+    "date": "2026-12-01",
+    "child": "Child F",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 8,
+    "date": "2026-12-02",
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 9,
+    "date": "2026-12-02",
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 10,
+    "date": "2026-12-02",
+    "child": "Child B",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 11,
+    "date": "2026-12-02",
+    "child": "Child D",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 12,
+    "date": "2026-12-02",
+    "child": "Child F",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 13,
+    "date": "2026-12-03",
+    "child": "Child A",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 14,
+    "date": "2026-12-03",
+    "child": "Child B",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 15,
+    "date": "2026-12-03",
+    "child": "Child C",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 16,
+    "date": "2026-12-03",
+    "child": "Child D",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 17,
+    "date": "2026-12-03",
+    "child": "Child E",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Did not understand the direction",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 18,
+    "date": "2026-12-03",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 19,
+    "date": "2026-12-03",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 20,
+    "date": "2026-12-03",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 21,
+    "date": "2026-12-04",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 22,
+    "date": "2026-12-04",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 23,
+    "date": "2026-12-04",
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 24,
+    "date": "2026-12-04",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 25,
+    "date": "2026-12-04",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 26,
+    "date": "2026-12-04",
+    "child": "Child C",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 27,
+    "date": "2026-12-04",
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 28,
+    "date": "2026-12-04",
+    "child": "Child E",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 29,
+    "date": "2026-12-04",
+    "child": "Child F",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 30,
+    "date": "2026-12-07",
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 31,
+    "date": "2026-12-07",
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 32,
+    "date": "2026-12-07",
+    "child": "Child B",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 33,
+    "date": "2026-12-07",
+    "child": "Child C",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 34,
+    "date": "2026-12-07",
+    "child": "Child D",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 35,
+    "date": "2026-12-07",
+    "child": "Child F",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 36,
+    "date": "2026-12-07",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 37,
+    "date": "2026-12-07",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 38,
+    "date": "2026-12-07",
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 39,
+    "date": "2026-12-08",
+    "child": "Child A",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 40,
+    "date": "2026-12-08",
+    "child": "Child A",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 41,
+    "date": "2026-12-08",
+    "child": "Child B",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 42,
+    "date": "2026-12-08",
+    "child": "Child C",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 43,
+    "date": "2026-12-08",
+    "child": "Child D",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 44,
+    "date": "2026-12-08",
+    "child": "Child E",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Did not understand the direction",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 45,
+    "date": "2026-12-08",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 46,
+    "date": "2026-12-08",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 47,
+    "date": "2026-12-08",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 48,
+    "date": "2026-12-08",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 49,
+    "date": "2026-12-08",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 50,
+    "date": "2026-12-09",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 51,
+    "date": "2026-12-09",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 52,
+    "date": "2026-12-09",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 53,
+    "date": "2026-12-09",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 54,
+    "date": "2026-12-09",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 55,
+    "date": "2026-12-09",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 56,
+    "date": "2026-12-09",
+    "child": "Child C",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 57,
+    "date": "2026-12-09",
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 58,
+    "date": "2026-12-09",
+    "child": "Child F",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 59,
+    "date": "2026-12-10",
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen correct",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 60,
+    "date": "2026-12-10",
+    "child": "Child B",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen wrong",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 61,
+    "date": "2026-12-10",
+    "child": "Child C",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen wrong",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 62,
+    "date": "2026-12-10",
+    "child": "Child D",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen correct",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 63,
+    "date": "2026-12-10",
+    "child": "Child E",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen wrong",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 64,
+    "date": "2026-12-10",
+    "child": "Child F",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen wrong",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 65,
+    "date": "2026-12-10",
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 66,
+    "date": "2026-12-10",
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 67,
+    "date": "2026-12-10",
+    "child": "Child B",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 68,
+    "date": "2026-12-10",
+    "child": "Child C",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 69,
+    "date": "2026-12-10",
+    "child": "Child C",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 70,
+    "date": "2026-12-10",
+    "child": "Child D",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 71,
+    "date": "2026-12-10",
+    "child": "Child F",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-SOUND",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 72,
+    "date": "2026-12-10",
+    "child": "Child B",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 73,
+    "date": "2026-12-10",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 74,
+    "date": "2026-12-10",
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "part": "Make Sentences",
+    "measure": "SENT",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 75,
+    "date": "2026-12-10",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "New materials",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 76,
+    "date": "2026-12-11",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen correct",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 77,
+    "date": "2026-12-11",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen wrong",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 78,
+    "date": "2026-12-11",
+    "child": "Child C",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "No card",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 79,
+    "date": "2026-12-11",
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen wrong",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 80,
+    "date": "2026-12-11",
+    "child": "Child F",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "SCAN-PEP",
+    "checkType": "Standard",
+    "outcome": "Seen correct",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Class scan"
+   },
+   {
+    "seq": 81,
+    "date": "2026-12-11",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "New materials",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 82,
+    "date": "2026-12-11",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 2,
+    "part": "Learn with Pep",
+    "measure": "PEP-WORDS",
+    "checkType": "Standard",
+    "outcome": "With support",
+    "reason": null,
+    "support": "Adult model",
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 83,
+    "date": "2026-12-11",
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Independent",
+    "reason": null,
+    "support": null,
+    "language": "English",
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 84,
+    "date": "2026-12-11",
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   },
+   {
+    "seq": 85,
+    "date": "2026-12-11",
+    "child": "Child C",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "No response",
+    "reason": null,
+    "support": null,
+    "language": null,
+    "scoredBy": "Teacher",
+    "mode": "Individual"
+   },
+   {
+    "seq": 86,
+    "date": "2026-12-11",
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "part": "Closing",
+    "measure": "EXIT-SAY",
+    "checkType": "Standard",
+    "outcome": "Miss",
+    "reason": "Wrong word",
+    "support": null,
+    "language": "English",
+    "scoredBy": "Aide",
+    "mode": "Individual"
+   }
+  ],
+  "roster": [
+   {
+    "child": "Child A",
+    "responseMode": "Say",
+    "present": true,
+    "lowCheckins": 0
+   },
+   {
+    "child": "Child B",
+    "responseMode": "Say",
+    "present": true,
+    "lowCheckins": 1
+   },
+   {
+    "child": "Child C",
+    "responseMode": "Point",
+    "present": true,
+    "lowCheckins": 3
+   },
+   {
+    "child": "Child D",
+    "responseMode": "Say",
+    "present": true,
+    "lowCheckins": 0
+   },
+   {
+    "child": "Child E",
+    "responseMode": "Say or point",
+    "present": false,
+    "lowCheckins": 0
+   },
+   {
+    "child": "Child F",
+    "responseMode": "Say",
+    "present": true,
+    "lowCheckins": 1
+   }
+  ],
+  "changes": [
+   {
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "since": "2026-12-07",
+    "option": 1
+   }
+  ],
+  "config": {
+   "version": "template-2026-12-08",
+   "settings": {
+    "Bar": 0.8,
+    "Conf": 0.9,
+    "NotYetCeil": 0.5,
+    "MinEvidence": 3,
+    "MinDays": 3,
+    "Window": 20,
+    "DecayRecent": 0.8,
+    "WatchN": 2,
+    "GenChecks": 2,
+    "MaintR": 5,
+    "MaintChecks": 2,
+    "CoverageD": 5,
+    "WaitW": 3,
+    "EscMin": 3,
+    "EscOptions": 2,
+    "ReteachShare": 0.5,
+    "MinScanShare": 0.8,
+    "GroupMin": 2,
+    "ChangesPerDay": 3,
+    "FocusSlots": 4,
+    "ClassSize": 15,
+    "NoRespCounts": false,
+    "AccessShare": 0.5,
+    "AccessStd": 3,
+    "AccessDays": 5,
+    "WellLow": 3,
+    "IndConf": 0.8,
+    "DecayInd": 0.9
+   },
+   "holidays": [
+    "2026-12-24",
+    "2026-12-25"
+   ],
+   "standards": [
+    {
+     "code": "K.LS.4.1",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.LS.3.1",
+     "prereq": "K.LS.4.1",
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.LS.1.1b",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.FS.2.1",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.LS.5.1a",
+     "prereq": "K.LS.3.1",
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.FS.3.1a",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.LS.1.1d",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.LS.7.1a",
+     "prereq": "K.R.3.1L",
+     "kind": "Skill",
+     "target": "English (card order: either)"
+    },
+    {
+     "code": "K.R.3.1L",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.W.8.1",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.LA.6.1",
+     "prereq": "K.LS.3.1",
+     "kind": "Skill",
+     "target": "English"
+    },
+    {
+     "code": "K.L.5.1c",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.L.5.1e",
+     "prereq": "K.L.5.1c",
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.AO.4.1",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.L.2.1l",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.L.1.1a",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.AO.5.1",
+     "prereq": "K.L.1.1a",
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.LLI.3.1",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.L.1.1f",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "Spanish"
+    },
+    {
+     "code": "K.CC.3.1",
+     "prereq": null,
+     "kind": "Skill",
+     "target": "Either"
+    },
+    {
+     "code": "K.DP.5.2",
+     "prereq": "K.CC.3.1",
+     "kind": "Skill",
+     "target": "Either"
+    },
+    {
+     "code": "K.F.5",
+     "prereq": null,
+     "kind": "Observation",
+     "target": "n/a"
+    },
+    {
+     "code": "K.P.1",
+     "prereq": null,
+     "kind": "Observation",
+     "target": "n/a"
+    },
+    {
+     "code": "K.P.5",
+     "prereq": null,
+     "kind": "Observation",
+     "target": "n/a"
+    },
+    {
+     "code": "K.DP.6.1",
+     "prereq": null,
+     "kind": "Observation",
+     "target": "n/a"
+    },
+    {
+     "code": "K.CCD.4.1",
+     "prereq": null,
+     "kind": "Observation",
+     "target": "n/a"
+    },
+    {
+     "code": "K.CR1.1.E",
+     "prereq": null,
+     "kind": "Observation",
+     "target": "n/a"
+    },
+    {
+     "code": "K.AF1.4.E",
+     "prereq": null,
+     "kind": "Observation",
+     "target": "n/a"
+    }
+   ],
+   "measures": [
+    {
+     "id": "item:3",
+     "part": "Initial screen",
+     "standard": "K.LS.4.1",
+     "target": "English",
+     "modes": [
+      "Point",
+      "eye gaze",
+      "gesture",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "item:4",
+     "part": "Initial screen",
+     "standard": "K.LS.3.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "sign",
+      "gesture",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "item:5",
+     "part": "Initial screen",
+     "standard": "K.LS.1.1b",
+     "target": "English",
+     "modes": [
+      "Act",
+      "point"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "item:6",
+     "part": "Initial screen",
+     "standard": "K.FS.2.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "point",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "item:7",
+     "part": "Initial screen",
+     "standard": "K.LS.3.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "sign",
+      "gesture",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "item:8",
+     "part": "Initial screen",
+     "standard": "K.LS.5.1a",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "build",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "EXIT-V",
+     "part": "Closing",
+     "standard": "K.LS.4.1",
+     "target": "English",
+     "modes": [
+      "Point",
+      "eye gaze",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "EXIT-SAY",
+     "part": "Closing",
+     "standard": "K.LS.3.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "EXIT-LETTER",
+     "part": "Closing",
+     "standard": "K.FS.3.1a",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "point",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "EXIT-SENT",
+     "part": "Closing",
+     "standard": "K.LS.5.1a",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "build",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "EXIT-SOUND",
+     "part": "Closing",
+     "standard": "K.FS.2.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "point",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "EXIT-STORY",
+     "part": "Closing",
+     "standard": "K.LA.6.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "PEP-WORDS",
+     "part": "Learn with Pep",
+     "standard": "K.LS.3.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "PEP-WORDS-R",
+     "part": "Learn with Pep",
+     "standard": "K.LS.4.1",
+     "target": "English",
+     "modes": [
+      "Point",
+      "eye gaze"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "PEP-SOUND",
+     "part": "Learn with Pep",
+     "standard": "K.FS.2.1",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "point to a picture"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "PEP-LETTER",
+     "part": "Learn with Pep",
+     "standard": "K.FS.3.1a",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "point to a letter"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "SCAN-PEP",
+     "part": "Learn with Pep",
+     "standard": "per item",
+     "target": "English",
+     "modes": [
+      "Hold up a card"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "MOVE-DIR",
+     "part": "Move together",
+     "standard": "K.LS.1.1b",
+     "target": "Either",
+     "modes": [
+      "Act"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "CHANT",
+     "part": "Move together",
+     "standard": "K.LS.1.1d",
+     "target": "English",
+     "modes": [
+      "Voice",
+      "sign",
+      "gesture",
+      "clap",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "SS-JOBS",
+     "part": "Move together",
+     "standard": "K.CC.3.1",
+     "target": "Either",
+     "modes": [
+      "Point",
+      "act",
+      "speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "SS-PUBLIC",
+     "part": "Move together",
+     "standard": "K.DP.5.2",
+     "target": "Either",
+     "modes": [
+      "Point",
+      "act",
+      "speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "SENT",
+     "part": "Make Sentences",
+     "standard": "K.LS.5.1a",
+     "target": "English",
+     "modes": [
+      "Speech",
+      "build",
+      "point to the word bank",
+      "sign",
+      "AAC",
+      "dictate"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "WRITE",
+     "part": "Make Sentences",
+     "standard": "K.W.8.1",
+     "target": "English",
+     "modes": [
+      "Draw",
+      "dictate",
+      "label",
+      "write",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "READ-Q",
+     "part": "Read together",
+     "standard": "K.R.3.1L",
+     "target": "English",
+     "modes": [
+      "Point",
+      "speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "comp:C0-C2",
+     "part": "Comprehension",
+     "standard": "K.R.3.1L",
+     "target": "English",
+     "modes": [
+      "Cards",
+      "point",
+      "eye gaze",
+      "speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "comp:C3",
+     "part": "Comprehension",
+     "standard": "K.LS.7.1a",
+     "target": "English",
+     "modes": [
+      "Move cards",
+      "point",
+      "eye gaze",
+      "speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "comp:C4",
+     "part": "Comprehension",
+     "standard": "K.CC.3.1",
+     "target": "Either",
+     "modes": [
+      "Point",
+      "act",
+      "speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-WORD-R",
+     "part": "Learn with Pep (Spanish)",
+     "standard": "K.L.5.1c",
+     "target": "Spanish",
+     "modes": [
+      "Point",
+      "eye gaze",
+      "gesture",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-WORD",
+     "part": "Learn with Pep (Spanish)",
+     "standard": "K.L.5.1e",
+     "target": "Spanish",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-DIR",
+     "part": "Move together (Spanish)",
+     "standard": "K.AO.4.1",
+     "target": "Spanish",
+     "modes": [
+      "Act",
+      "point"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-LETTER",
+     "part": "Learn with Pep (Spanish)",
+     "standard": "K.L.2.1l",
+     "target": "Spanish",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-SENT",
+     "part": "Closing (Spanish)",
+     "standard": "K.L.1.1a",
+     "target": "Spanish",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-DESCRIBE",
+     "part": "Make Sentences (Spanish)",
+     "standard": "K.AO.5.1",
+     "target": "Spanish",
+     "modes": [
+      "Speech",
+      "build",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-STORY",
+     "part": "Read together (Spanish)",
+     "standard": "K.LLI.3.1",
+     "target": "Spanish",
+     "modes": [
+      "Point",
+      "speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "ES-NARRATE",
+     "part": "Move together (Spanish)",
+     "standard": "K.L.1.1f",
+     "target": "Spanish",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC"
+     ],
+     "kind": "Skill"
+    },
+    {
+     "id": "OBS-FEEL",
+     "part": "Intro",
+     "standard": "K.F.5",
+     "target": "n/a",
+     "modes": [
+      "Point to a face",
+      "sign",
+      "speech",
+      "AAC"
+     ],
+     "kind": "Observation"
+    },
+    {
+     "id": "OBS-CALM",
+     "part": "Brain Break",
+     "standard": "K.P.1",
+     "target": "n/a",
+     "modes": [
+      "Show",
+      "point",
+      "act",
+      "speech",
+      "AAC"
+     ],
+     "kind": "Observation"
+    },
+    {
+     "id": "OBS-EMPATHY",
+     "part": "Read together",
+     "standard": "K.P.5",
+     "target": "n/a",
+     "modes": [
+      "Act",
+      "point to a face",
+      "speech",
+      "AAC"
+     ],
+     "kind": "Observation"
+    },
+    {
+     "id": "OBS-COURTESY",
+     "part": "Make Sentences",
+     "standard": "K.DP.6.1",
+     "target": "n/a",
+     "modes": [
+      "Speech",
+      "sign",
+      "AAC",
+      "gesture"
+     ],
+     "kind": "Observation"
+    },
+    {
+     "id": "OBS-DECIDE",
+     "part": "Move together",
+     "standard": "K.CCD.4.1",
+     "target": "n/a",
+     "modes": [
+      "Act",
+      "point",
+      "speech",
+      "AAC"
+     ],
+     "kind": "Observation"
+    },
+    {
+     "id": "EF-WM",
+     "part": "Initial screen / Move together",
+     "standard": "(no DEPR code; ELOF P-ATL 8)",
+     "target": "n/a",
+     "modes": [
+      "Act"
+     ],
+     "kind": "Observation"
+    },
+    {
+     "id": "EF-STOP",
+     "part": "Move together",
+     "standard": "K.CR1.1.E",
+     "target": "n/a",
+     "modes": [
+      "Freeze",
+      "hands down",
+      "eyes closed"
+     ],
+     "kind": "Observation"
+    },
+    {
+     "id": "EF-SWITCH",
+     "part": "Brain Break",
+     "standard": "K.AF1.4.E",
+     "target": "n/a",
+     "modes": [
+      "Stomp",
+      "clap",
+      "tap",
+      "seated equivalents"
+     ],
+     "kind": "Observation"
+    }
+   ],
+   "unitMap": [
+    {
+     "date": "2026-12-01",
+     "main": "K.LS.3.1",
+     "others": [
+      "K.FS.2.1",
+      "K.LS.5.1a"
+     ]
+    },
+    {
+     "date": "2026-12-02",
+     "main": "K.FS.2.1",
+     "others": [
+      "K.LS.3.1",
+      "K.LS.5.1a"
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "main": "K.LS.5.1a",
+     "others": [
+      "K.LS.3.1",
+      "K.FS.2.1"
+     ]
+    },
+    {
+     "date": "2026-12-04",
+     "main": "K.LS.3.1",
+     "others": [
+      "K.FS.2.1",
+      "K.LS.5.1a"
+     ]
+    },
+    {
+     "date": "2026-12-07",
+     "main": "K.FS.2.1",
+     "others": [
+      "K.LS.3.1",
+      "K.LS.5.1a"
+     ]
+    },
+    {
+     "date": "2026-12-08",
+     "main": "K.LS.5.1a",
+     "others": [
+      "K.LS.3.1",
+      "K.FS.2.1"
+     ]
+    },
+    {
+     "date": "2026-12-09",
+     "main": "K.LS.3.1",
+     "others": [
+      "K.FS.2.1",
+      "K.LS.5.1a"
+     ]
+    },
+    {
+     "date": "2026-12-10",
+     "main": "K.FS.2.1",
+     "others": [
+      "K.LS.3.1",
+      "K.LS.5.1a"
+     ]
+    },
+    {
+     "date": "2026-12-11",
+     "main": "K.LS.3.1",
+     "others": [
+      "K.FS.2.1",
+      "K.LS.5.1a"
+     ]
+    },
+    {
+     "date": "2026-12-14",
+     "main": "K.LS.5.1a",
+     "others": [
+      "K.LS.3.1"
+     ]
+    }
+   ],
+   "menu": [
+    {
+     "stage": "Not enough evidence",
+     "reason": "Any",
+     "part": "Any",
+     "options": [
+      "Focus check tomorrow on this standard"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Any",
+     "part": "Any",
+     "options": [
+      "Reteach with modeling and prompts",
+      "Smaller step: go down one level",
+      "Different format (gesture, picture, partner)"
+     ]
+    },
+    {
+     "stage": "Acquiring",
+     "reason": "Any",
+     "part": "Any",
+     "options": [
+      "Fade one support at a time",
+      "Practice with quick feedback",
+      "Model only if accuracy drops"
+     ]
+    },
+    {
+     "stage": "Independent",
+     "reason": "Any",
+     "part": "Any",
+     "options": [
+      "Move up a level; check this level with new materials",
+      "Practice in another lesson part"
+     ]
+    },
+    {
+     "stage": "Generalized",
+     "reason": "Any",
+     "part": "Any",
+     "options": [
+      "Retention check after R school days with no checks on this level"
+     ]
+    },
+    {
+     "stage": "Maintained",
+     "reason": "Any",
+     "part": "Any",
+     "options": [
+      "Done at this level"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Correct in Spanish",
+     "part": "Learn with Pep",
+     "options": [
+      "Language bridge: Spanish word, then English, with the picture",
+      "Pair with a bilingual partner"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Any",
+     "part": "Learn with Pep",
+     "options": [
+      "Pre-teach the missed Power Words with picture cards before the reader",
+      "2-minute sound game in a small group"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Any",
+     "part": "Move Together",
+     "options": [
+      "First \u00b7 Next cards; model each action before GO",
+      "A partner to copy"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Any",
+     "part": "Comprehension",
+     "options": [
+      "Retell with the three cards: First \u00b7 Next \u00b7 Last, adult models",
+      "Order 2 cards before 3"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Any",
+     "part": "Read together",
+     "options": [
+      "Reread the same pages with a who/where question and picture choices"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Any",
+     "part": "Make Sentences",
+     "options": [
+      "Frame with a picture card (Level 1)",
+      "Partner builds, child points"
+     ]
+    },
+    {
+     "stage": "Not yet",
+     "reason": "Sound substitution",
+     "part": "Learn with Pep",
+     "options": [
+      "/h/ contrast game: Spanish h is silent, English /h/ is a breath"
+     ]
+    },
+    {
+     "stage": "Not enough evidence",
+     "reason": "No response",
+     "part": "Any",
+     "options": [
+      "Re-probe by pointing or in Spanish with a familiar adult"
+     ]
+    }
+   ]
+  }
+ },
+ "expected": {
+  "tomorrow": "2026-12-14",
+  "rows": [
+   {
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "stage": "Generalized",
+    "low": 0.81488053205518,
+    "high": 0.981263744336824,
+    "watch": false,
+    "coverage": "",
+    "evidence": "11 of 11 independent (0 with support, 0 missed) over 7 days; recency-weighted: 6.9 of 6.9 independent, 4.6 correct of 4.6",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "",
+    "tomorrow": "",
+    "nextStep": "Retention check after R school days with no checks on this level",
+    "why": "Generalized at level 1: independent low end 0.81 vs bar 0.80 over 7 of 3 days; recent accuracy high end 0.98 vs Not-yet line 0.50; 11 of 3 sessions minimum; new materials 2 of 2 days",
+    "current": false,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child A",
+    "standard": "K.LS.3.1",
+    "level": 2,
+    "stage": "Not enough evidence",
+    "low": 0.105572809000084,
+    "high": 0.948683298050514,
+    "watch": false,
+    "coverage": "",
+    "evidence": "0 of 1 independent (1 with support, 0 missed) over 1 days; recency-weighted: 0.0 of 1.0 independent, 1.0 correct of 1.0",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow on this standard",
+    "why": "Not enough evidence at level 2: independent low end 0.11 vs bar 0.80 over 1 of 3 days; recent accuracy high end 0.95 vs Not-yet line 0.50; 1 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child A",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "stage": "Acquiring",
+    "low": 0.245431003524226,
+    "high": 0.977782156117222,
+    "watch": false,
+    "coverage": "",
+    "evidence": "2 of 6 independent (4 with support, 0 missed) over 3 days; recency-weighted: 1.7 of 4.7 independent, 3.7 correct of 3.7",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "",
+    "tomorrow": "",
+    "nextStep": "Fade one support at a time",
+    "why": "Acquiring at level 1: independent low end 0.25 vs bar 0.80 over 3 of 3 days; recent accuracy high end 0.98 vs Not-yet line 0.50; 6 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "\u2014"
+   },
+   {
+    "child": "Child A",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "stage": "Acquiring",
+    "low": 0.384413847406377,
+    "high": 0.969836229915839,
+    "watch": false,
+    "coverage": "",
+    "evidence": "2 of 3 independent (1 with support, 0 missed) over 2 days; recency-weighted: 1.7 of 2.7 independent, 2.4 correct of 2.4",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "",
+    "tomorrow": "",
+    "nextStep": "Fade one support at a time",
+    "why": "Acquiring at level 1: independent low end 0.38 vs bar 0.80 over 2 of 3 days; recent accuracy high end 0.97 vs Not-yet line 0.50; 3 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child B",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "stage": "Acquiring",
+    "low": 0.0327789812679462,
+    "high": 0.532802771162636,
+    "watch": false,
+    "coverage": "",
+    "evidence": "0 of 8 independent (1 with support, 7 missed) over 6 days; recency-weighted: 0.0 of 5.7 independent, 0.8 correct of 4.2",
+    "evidenceAge": "",
+    "changeCheck": "Not working: try next option",
+    "action": "Change",
+    "tomorrow": "Change tomorrow",
+    "nextStep": "Switch to the next option on the Menu; after 2 failed options, specialist review",
+    "why": "Acquiring at level 1: independent low end 0.03 vs bar 0.80 over 6 of 3 days; recent accuracy high end 0.53 vs Not-yet line 0.50; 8 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child B",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "stage": "Acquiring",
+    "low": 0.648034879254441,
+    "high": 0.969836229915839,
+    "watch": false,
+    "coverage": "",
+    "evidence": "3 of 3 independent (0 with support, 0 missed) over 3 days; recency-weighted: 2.7 of 2.7 independent, 2.4 correct of 2.4",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "",
+    "tomorrow": "",
+    "nextStep": "Fade one support at a time",
+    "why": "Acquiring at level 1: independent low end 0.65 vs bar 0.80 over 3 of 3 days; recent accuracy high end 0.97 vs Not-yet line 0.50; 3 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "\u2014"
+   },
+   {
+    "child": "Child B",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "stage": "Not yet",
+    "low": 0.058373434031048,
+    "high": 0.487961843181995,
+    "watch": true,
+    "coverage": "",
+    "evidence": "0 of 3 independent (0 with support, 3 missed) over 3 days; recency-weighted: 0.0 of 2.7 independent, 0.0 correct of 2.4",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "Change",
+    "tomorrow": "Change tomorrow",
+    "nextStep": "Reteach with modeling and prompts",
+    "why": "Not yet at level 1: independent low end 0.06 vs bar 0.80 over 3 of 3 days; recent accuracy high end 0.49 vs Not-yet line 0.50; 3 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child C",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "stage": "Not enough evidence",
+    "low": 0.2,
+    "high": 0.9,
+    "watch": false,
+    "coverage": "No scored evidence",
+    "evidence": "0 of 0 independent (0 with support, 0 missed) over 0 days; recency-weighted: 0.0 of 0.0 independent, 0.0 correct of 0.0",
+    "evidenceAge": "Still no stage after 8 school days",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow in the child's response mode",
+    "why": "Not enough evidence at level 1: independent low end 0.20 vs bar 0.80 over 0 of 3 days; recent accuracy high end 0.90 vs Not-yet line 0.50; 0 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child C",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "stage": "Not enough evidence",
+    "low": 0.2,
+    "high": 0.9,
+    "watch": false,
+    "coverage": "No scored evidence",
+    "evidence": "0 of 0 independent (0 with support, 0 missed) over 0 days; recency-weighted: 0.0 of 0.0 independent, 0.0 correct of 0.0",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow in the child's response mode",
+    "why": "Not enough evidence at level 1: independent low end 0.20 vs bar 0.80 over 0 of 3 days; recent accuracy high end 0.90 vs Not-yet line 0.50; 0 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "\u2014"
+   },
+   {
+    "child": "Child C",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "stage": "Not enough evidence",
+    "low": 0.447213595499958,
+    "high": 0.948683298050514,
+    "watch": false,
+    "coverage": "Overdue",
+    "evidence": "1 of 1 independent (0 with support, 0 missed) over 1 days; recency-weighted: 1.0 of 1.0 independent, 1.0 correct of 1.0",
+    "evidenceAge": "Still no stage after 6 school days",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow on this standard",
+    "why": "Not enough evidence at level 1: independent low end 0.45 vs bar 0.80 over 1 of 3 days; recent accuracy high end 0.95 vs Not-yet line 0.50; 1 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child D",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "stage": "Acquiring",
+    "low": 0.405339805232015,
+    "high": 0.766722169485367,
+    "watch": true,
+    "coverage": "",
+    "evidence": "4 of 6 independent (0 with support, 2 missed) over 5 days; recency-weighted: 2.8 of 4.7 independent, 1.9 correct of 3.7",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow; no lesson change yet",
+    "why": "Acquiring at level 1: independent low end 0.41 vs bar 0.80 over 5 of 3 days; recent accuracy high end 0.77 vs Not-yet line 0.50; 6 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child D",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "stage": "Acquiring",
+    "low": 0.408171036739438,
+    "high": 0.969836229915839,
+    "watch": false,
+    "coverage": "",
+    "evidence": "2 of 3 independent (1 with support, 0 missed) over 3 days; recency-weighted: 1.8 of 2.7 independent, 2.4 correct of 2.4",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "",
+    "tomorrow": "",
+    "nextStep": "Fade one support at a time",
+    "why": "Acquiring at level 1: independent low end 0.41 vs bar 0.80 over 3 of 3 days; recent accuracy high end 0.97 vs Not-yet line 0.50; 3 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "\u2014"
+   },
+   {
+    "child": "Child D",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "stage": "Not enough evidence",
+    "low": 0.574084551931228,
+    "high": 0.963070409036856,
+    "watch": false,
+    "coverage": "",
+    "evidence": "2 of 2 independent (0 with support, 0 missed) over 2 days; recency-weighted: 1.9 of 1.9 independent, 1.8 correct of 1.8",
+    "evidenceAge": "Still no stage after 6 school days",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow on this standard",
+    "why": "Not enough evidence at level 1: independent low end 0.57 vs bar 0.80 over 2 of 3 days; recent accuracy high end 0.96 vs Not-yet line 0.50; 2 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child E",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "stage": "Not enough evidence",
+    "low": 0.271326934590645,
+    "high": 0.963070409036856,
+    "watch": false,
+    "coverage": "",
+    "evidence": "1 of 2 independent (1 with support, 0 missed) over 2 days; recency-weighted: 0.9 of 1.9 independent, 1.8 correct of 1.8",
+    "evidenceAge": "Still no stage after 8 school days",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow on this standard",
+    "why": "Not enough evidence at level 1: independent low end 0.27 vs bar 0.80 over 2 of 3 days; recent accuracy high end 0.96 vs Not-yet line 0.50; 2 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child E",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "stage": "Not enough evidence",
+    "low": 0.2,
+    "high": 0.9,
+    "watch": false,
+    "coverage": "No scored evidence",
+    "evidence": "0 of 0 independent (0 with support, 0 missed) over 0 days; recency-weighted: 0.0 of 0.0 independent, 0.0 correct of 0.0",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow in the child's response mode",
+    "why": "Not enough evidence at level 1: independent low end 0.20 vs bar 0.80 over 0 of 3 days; recent accuracy high end 0.90 vs Not-yet line 0.50; 0 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "\u2014"
+   },
+   {
+    "child": "Child E",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "stage": "Not enough evidence",
+    "low": 0.0740601953044911,
+    "high": 0.560602943923921,
+    "watch": true,
+    "coverage": "",
+    "evidence": "0 of 2 independent (0 with support, 2 missed) over 2 days; recency-weighted: 0.0 of 1.9 independent, 0.0 correct of 1.8",
+    "evidenceAge": "Still no stage after 6 school days",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Check tomorrow (focus child)",
+    "nextStep": "Focus check tomorrow; no lesson change yet",
+    "why": "Not enough evidence at level 1: independent low end 0.07 vs bar 0.80 over 2 of 3 days; recent accuracy high end 0.56 vs Not-yet line 0.50; 2 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child F",
+    "standard": "K.LS.3.1",
+    "level": 1,
+    "stage": "Acquiring",
+    "low": 0.384413847406377,
+    "high": 0.969836229915839,
+    "watch": false,
+    "coverage": "",
+    "evidence": "2 of 3 independent (1 with support, 0 missed) over 3 days; recency-weighted: 1.7 of 2.7 independent, 2.4 correct of 2.4",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "",
+    "tomorrow": "",
+    "nextStep": "Fade one support at a time",
+    "why": "Acquiring at level 1: independent low end 0.38 vs bar 0.80 over 3 of 3 days; recent accuracy high end 0.97 vs Not-yet line 0.50; 3 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   },
+   {
+    "child": "Child F",
+    "standard": "K.FS.2.1",
+    "level": 1,
+    "stage": "Not yet",
+    "low": 0.058373434031048,
+    "high": 0.487961843181995,
+    "watch": true,
+    "coverage": "",
+    "evidence": "0 of 3 independent (0 with support, 3 missed) over 3 days; recency-weighted: 0.0 of 2.7 independent, 0.0 correct of 2.4",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "Change",
+    "tomorrow": "Waits: not taught tomorrow",
+    "nextStep": "Reteach with modeling and prompts",
+    "why": "Not yet at level 1: independent low end 0.06 vs bar 0.80 over 3 of 3 days; recent accuracy high end 0.49 vs Not-yet line 0.50; 3 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "\u2014"
+   },
+   {
+    "child": "Child F",
+    "standard": "K.LS.5.1a",
+    "level": 1,
+    "stage": "Independent",
+    "low": 0.807175421875072,
+    "high": 0.980899034989777,
+    "watch": false,
+    "coverage": "",
+    "evidence": "10 of 10 independent (0 with support, 0 missed) over 4 days; recency-weighted: 6.5 of 6.5 independent, 4.5 correct of 4.5",
+    "evidenceAge": "",
+    "changeCheck": "",
+    "action": "Check",
+    "tomorrow": "Waiting: focus slots full",
+    "nextStep": "Move up a level; check this level with new materials",
+    "why": "Independent at level 1: independent low end 0.81 vs bar 0.80 over 4 of 3 days; recent accuracy high end 0.98 vs Not-yet line 0.50; 10 of 3 sessions minimum; new materials 0 of 2 days",
+    "current": true,
+    "prereqStatus": "OK"
+   }
+  ],
+  "children": [
+   {
+    "child": "Child A",
+    "dailyCoverage": "",
+    "access": "",
+    "wellbeing": "",
+    "focus": true
+   },
+   {
+    "child": "Child B",
+    "dailyCoverage": "",
+    "access": "",
+    "wellbeing": "",
+    "focus": null
+   },
+   {
+    "child": "Child C",
+    "dailyCoverage": "",
+    "access": "Access or regulation review (no-responses across 3 standards)",
+    "wellbeing": "Follow up on check-ins (3 low in 5 days)",
+    "focus": true
+   },
+   {
+    "child": "Child D",
+    "dailyCoverage": "",
+    "access": "",
+    "wellbeing": "",
+    "focus": true
+   },
+   {
+    "child": "Child E",
+    "dailyCoverage": "",
+    "access": "",
+    "wellbeing": "",
+    "focus": true
+   },
+   {
+    "child": "Child F",
+    "dailyCoverage": "No individual check today",
+    "access": "",
+    "wellbeing": "",
+    "focus": false
+   }
+  ],
+  "classLines": [
+   {
+    "standard": "K.LS.3.1",
+    "counts": {
+     "Not enough evidence": 3,
+     "Not yet": 0,
+     "Acquiring": 3,
+     "Independent": 0,
+     "Generalized": 0,
+     "Maintained": 0
+    },
+    "decision": "No class change: 2 of 5 seen wrong"
+   },
+   {
+    "standard": "K.FS.2.1",
+    "counts": {
+     "Not enough evidence": 2,
+     "Not yet": 1,
+     "Acquiring": 3,
+     "Independent": 0,
+     "Generalized": 0,
+     "Maintained": 0
+    },
+    "decision": "Not taught tomorrow: no class change"
+   },
+   {
+    "standard": "K.LS.5.1a",
+    "counts": {
+     "Not enough evidence": 3,
+     "Not yet": 1,
+     "Acquiring": 1,
+     "Independent": 1,
+     "Generalized": 0,
+     "Maintained": 0
+    },
+    "decision": "No scan today"
+   }
+  ],
+  "checks": [
+   1,
+   4,
+   5,
+   2,
+   1,
+   2,
+   1,
+   1,
+   0,
+   0,
+   0
+  ]
+ }
+}

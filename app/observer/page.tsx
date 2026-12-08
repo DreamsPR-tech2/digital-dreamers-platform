@@ -1,7 +1,7 @@
 'use client';
 /* Live view for a visitor (the Secretary on Dec 1), on their own computer. View only, as a split screen:
  *  ┌ Lead iPad: the teacher's Lesson screen, live ┬ Classroom board, live ┐
- *  └ Assessments: each child + every tap          ┴ Standards alignment: DEPR (Grade 8 and K)    ┘
+ *  └ Assessments: each child + every tap          ┴ Standards alignment: DEPR kindergarten    ┘
  * Each pane leads with one figure. Any pane can be expanded to fill the view (its button, or keys 1–4; Esc returns),
  * and Present hides the app around it and goes full screen.
  * The two top panes are real pages in view-only mirror mode (/lesson/?embed=1, board.html?mirror=1): they draw
@@ -189,8 +189,8 @@ function Live() {
           </div>
         </PaneBox>
 
-        <PaneBox id="align" n={4} label="The standard it meets" about="Each part gives evidence for Puerto Rico Department of Education (DEPR) standards: Grade 8 and instructional-level (K)." max={max} onMax={setMax}
-          figure={box ? (goalsNow.length ? goalsNow.join(' · ') : 'No literacy standard') : 'No part on yet'} unit={box ? (goalsNow.length ? DEPR[goalsNow[0]].level + ' · DEPR ' + DEPR[goalsNow[0]].program : 'routine and self-regulation') : 'the standard for each part shows here'}
+        <PaneBox id="align" n={4} label="The standard it meets" about="Each part gives evidence for Puerto Rico Department of Education (DEPR) kindergarten standards. SEL and executive function are observed separately." max={max} onMax={setMax}
+          figure={box ? (goalsNow.length ? goalsNow.join(' · ') : 'No skill standard') : 'No part on yet'} unit={box ? (goalsNow.length ? DEPR[goalsNow[0]].level + ' · DEPR ' + DEPR[goalsNow[0]].program : 'routine and self-regulation') : 'the standard for each part shows here'}
           sub={box && goalsNow.length ? DEPR[goalsNow[0]].text : undefined}>
           <div className="qb align">
             {box ? <p className="teach"><span className="partfig sm" style={{ ['--bc' as string]: color(box.id) }}><i>{box.n}</i>{box.title}</span>

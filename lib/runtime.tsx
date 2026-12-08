@@ -19,7 +19,7 @@ export const boardUrl = () => withRoom(`${BASE}/board/board.html`);
 export const boardImg = (p?: string | null) => (p ? `${BASE}/board/${p}` : '');
 
 export type Mark = 'Y' | 'N' | null;
-export type Obs = 'ok' | 'sup' | 'no';
+export type Obs = 'ok' | 'sup' | 'no' | 'nr';   // nr = no response (never a miss)
 export interface Student {
   id: string; no: number; name: string;
   a1?: number | null; a2?: number | null; a3?: number | null; a4?: number | null; a5?: number | null;
@@ -63,6 +63,9 @@ export interface BoardState {
   round: number[]; level: number | null; page: number; seq: { placed: number[]; checked: boolean };
   /* Box 8 follow-up (class packet): part shown, the class's picks, optional extension, Level 2 place order */
   comp?: { part: 'order' | 'follow'; who: string | null; where: string | null; ext: boolean | 'order' | 'helpers'; places: (string | null)[]; checked: boolean };
+  /* Dec 7 unified lesson: Box 5 Learn with Pep shows the Power Words or the letters; Box 6 Make Sentences; the feelings
+   * check-in counts (start = Box 1, close = Box 9) */
+  pepPart?: 'words' | 'letters'; sent?: { level: number; pick: string | null }; feel?: { start: Record<string, number>; close: Record<string, number> };
 }
 export interface Me { name: string; role: 'lead' | 'screener' | 'teacher' | 'tech' | 'board' | 'observer' }
 export interface SyncStatus {

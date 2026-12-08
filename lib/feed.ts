@@ -20,7 +20,7 @@ export function alignShort(ind: string | null | undefined) {
 }
 const domOf = (ind: string | null | undefined): DomainId | 'reg' => (ind && INDICATOR[ind] ? domainOf(ind).id : 'reg');
 const ITEM_WHAT: Record<number, string> = { 3: 'Power Words shown', 4: 'says Power Words', 5: 'two-step direction', 6: 'the /h/ sound', 7: 'anchor sentence “We help.”', 8: 'bonus' };
-const OBS_WORD: Record<string, string> = { ok: '✓ on their own', sup: '◐ with support', no: '○ not yet' };
+const OBS_WORD: Record<string, string> = { ok: '✓ on their own', sup: '◐ with support', no: '○ missed', nr: '– no response' };
 const given = (v: unknown) => v !== null && v !== undefined && v !== '';
 let seq = 0;
 const ev = (e: Omit<FeedEvent, 'id'>): FeedEvent => ({ id: `${Date.parse(e.at) || 0}-${++seq}`, ...e });
@@ -82,8 +82,8 @@ export function boardEvents(prev: FeedBoard | null, next: FeedBoard | null, C: F
   if (next.cur !== prev.cur && box) push(`Board moved to ${box.n} ${box.title}`, 'obs:' + box.id, boxIndicator(box.id));
   if (next.here !== prev.here && next.total) push(`Attendance: ${next.here} of ${next.total} here`, '', 'bk1');
   if (next.bb !== prev.bb && next.bb) push(`Brain Break: ${C.brainBreaks.find(b => b.id === next.bb)?.en ?? next.bb}`, '', null, 'reg');
-  if (next.word !== prev.word && box?.id === 'wall' && C.words[next.word ?? 0]) push(`Word wall shows ${C.words[next.word ?? 0].en.toUpperCase()} / ${C.words[next.word ?? 0].es.toUpperCase()}`, 'obs:wall', 'ol3');
-  if (next.letter !== prev.letter && box?.id === 'pep' && C.letters[next.letter ?? 0]) push(`Letters: ${C.letters[next.letter ?? 0].L} for ${C.letters[next.letter ?? 0].word}`, 'obs:pep', 'ak3');
+  if (next.word !== prev.word && box?.id === 'pep' && C.words[next.word ?? 0]) push(`Learn with Pep shows ${C.words[next.word ?? 0].en.toUpperCase()} / ${C.words[next.word ?? 0].es.toUpperCase()}`, 'obs:pep', 'ol3');
+  if (next.letter !== prev.letter && box?.id === 'pep' && C.letters[next.letter ?? 0]) push(`Learn with Pep, letters: ${C.letters[next.letter ?? 0].L} for ${C.letters[next.letter ?? 0].word}`, 'obs:pep', 'ak3');
   if (next.level !== prev.level && next.level) push(`Reader set to Level ${next.level}`, 'reader', 'cp3');
   if (next.place !== prev.place && next.place != null && C.places?.[next.place]) push(`Game place: ${C.places[next.place].en}`, 'obs:move', 'bk2');
   if (next.signal !== prev.signal && next.signal) push(next.signal === 'stop' ? 'STOP called: everyone freezes' : 'GO: everyone moves', '', null, 'reg');

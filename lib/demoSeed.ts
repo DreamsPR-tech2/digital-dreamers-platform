@@ -1,10 +1,10 @@
 /* Live demo: a lesson already under way, so a visitor sees real data the moment they open a room.
  * About 25 minutes in: 7 of the 8 fictional children here (Elías away), parts 1–4 recorded, four STOPs in the game,
- * five initial screens done and Luna's halfway. The board is moved to part 5 (Word wall) separately.
+ * five initial screens done and Luna's halfway. The board is moved to part 5 (Learn with Pep) separately.
  * Recorded by role, not by name (the teacher leads; the assistant screens; the co-teacher records parts). Pure: runs in tests.
  */
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-type Obs = 'ok' | 'sup' | 'no';
+type Obs = 'ok' | 'sup' | 'no' | 'nr';
 
 const HERE = ['Natalia', 'Joaquín', 'Zoe', 'Mason', 'Luna', 'Thiago', 'Aurora'];
 const PARTS: Record<string, Record<string, Obs>> = {
@@ -12,9 +12,9 @@ const PARTS: Record<string, Record<string, Obs>> = {
   today: { Natalia: 'ok', 'Joaquín': 'ok', Zoe: 'ok', Mason: 'sup', Luna: 'sup', Thiago: 'ok', Aurora: 'ok' },
   ready: { Natalia: 'ok', 'Joaquín': 'ok', Zoe: 'ok', Mason: 'sup', Luna: 'sup', Thiago: 'no', Aurora: 'ok' },
   move: { Natalia: 'ok', 'Joaquín': 'sup', Zoe: 'ok', Mason: 'ok', Luna: 'sup', Thiago: 'sup', Aurora: 'no' },
-  wall: { Natalia: 'ok', Zoe: 'ok', 'Joaquín': 'sup', Aurora: 'sup' },   // part 5, still being recorded
+  pep: { Natalia: 'ok', Zoe: 'ok', 'Joaquín': 'sup', Aurora: 'sup' },   // part 5 (Learn with Pep), still being recorded
 };
-const PART_BY: Record<string, string> = { intro: 'Assistant', today: 'Assistant', ready: 'Co-teacher', move: 'Co-teacher', wall: 'Co-teacher' };
+const PART_BY: Record<string, string> = { intro: 'Assistant', today: 'Assistant', ready: 'Co-teacher', move: 'Co-teacher', pep: 'Co-teacher' };
 const STOPS: Record<string, ('Y' | 'N')[]> = { 'Joaquín': ['Y', 'Y', 'N', 'Y'], Mason: ['N', 'Y', 'N', 'N'], Luna: ['Y', 'Y', 'Y', 'N'], Thiago: ['N', 'N', 'Y', 'N'], Aurora: ['Y', 'Y', 'Y', 'Y'] };
 const PLACES = ['school', 'mall', 'fort', 'firehouse'];
 type QC = { words: string[]; count?: number; sup4?: string; steps?: [number, boolean]; sup5?: string; sound?: boolean; anchor?: number; sup7?: string; mode: string; part?: boolean };

@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const S = require('../lib/wehelp/scoring.js');
 
 const CONTENT = {
-  boxes: ['intro', 'today', 'ready', 'move', 'wall', 'pep', 'read', 'comp'].map((id, i) => ({ id, n: i + 1, title: id })),
+  boxes: ['intro', 'today', 'ready', 'move', 'pep', 'sent', 'read', 'comp', 'close'].map((id, i) => ({ id, n: i + 1, title: id })),
   words: ['help', 'do', 'see', 'go', 'stop'].map(en => ({ en, es: en })),
   letters: [{ L: 'H', word: 'help' }, { L: 'D', word: 'do' }, { L: 'S', word: 'see' }, { L: 'G', word: 'go' }],
   brainBreaks: [{ id: 'fivefinger', en: 'Five-Finger Breathing' }, { id: 'calm', en: 'Calm Breathing' }],
@@ -39,7 +39,7 @@ test('Initial screen and box observations become Big 5 evidence', () => {
   assert.equal(ev.ol3.status, 'obs');   // item 3, all five words
   assert.equal(ev.ol1.status, 'not');   // item 5, two-step direction
   assert.equal(ev.pa3.status, 'emg');   // item 6, target sound, but only with a model
-  assert.equal(ev.ak3.status, 'emg');   // letters box with support
+  assert.equal(ev.ak3.status, 'emg');   // Learn with Pep with support (the letters)
   assert.equal(ev.cp4.status, 'obs');   // sequencing box
   assert.equal(Object.values(ev).some(e => e.source.includes('Ready')), false); // Brain Break is outside the Big 5
   assert.equal(todayEvidence({ a1: 3 }).ol3.status, 'emg');   // 3–4 words: emerging
@@ -49,8 +49,8 @@ test('Initial screen and box observations become Big 5 evidence', () => {
   assert.equal(todayEvidence({ a3: null, a3_status: 'not_administered' } as any).ol1, undefined);
   // second screen replaces the start score for that item
   assert.equal(todayEvidence({ a4: 0, r4: 1 }).pa3.status, 'obs');
-  // the best evidence wins (strengths-based): word wall ✓ beats item 3 = 1 word
-  assert.equal(todayEvidence({ a1: 1, obs: { wall: 'ok' } }).ol3.status, 'obs');
+  // the best evidence wins (strengths-based): Learn with Pep ✓ beats item 3 = 1 word
+  assert.equal(todayEvidence({ a1: 1, obs: { pep: 'ok' } }).ol3.status, 'obs');
 });
 
 test('readiness keeps the 70/30 group standard; no evidence and no profile means no group', () => {
@@ -59,7 +59,7 @@ test('readiness keeps the 70/30 group standard; no evidence and no profile means
   const z = childByName('Zoe')!, l = childByName('Luna')!;
   assert.equal(groupOf(readiness(z, {})), 'adv');
   assert.equal(groupOf(readiness(l, {})), 'beg');
-  assert.equal(todayIndependence({ a1: 5, a2: 0, obs: { wall: 'ok', pep: 'no' } }), 50);
+  assert.equal(todayIndependence({ a1: 5, a2: 0, obs: { pep: 'ok', sent: 'no' } }), 50);
   assert.equal(series(childByName('Elías'), {}, 'ol')[0], null); // joined in October
 });
 
@@ -94,7 +94,7 @@ test('tomorrow’s plan explains every change and presets the board', () => {
   assert.deepEqual(Object.keys(P.generic).sort(), CONTENT.boxes.map(b => b.id).sort());
   assert.ok(P.stats.points > 40 && P.stats.decisions > 3 && P.stats.individual > 0, JSON.stringify(P.stats));
   assert.ok(P.boardWhy.word.includes('DO') && P.boardWhy.level.includes('Level 2'));
-  assert.ok(P.boxes.wall.some(l => l.kind === 'chg' && /DO \(5\)/.test(l.text)));
+  assert.ok(P.boxes.pep.some(l => l.kind === 'chg' && /DO \(5\)/.test(l.text)));
   assert.ok(P.boxes.comp.some(l => /Recheck still open/.test(l.text)));
   assert.ok(P.focus && BIG5.some(b => b.id === P.focus!.dom));
   assert.equal(Object.values(P.groups).flat().length, 8);
@@ -118,18 +118,18 @@ test('live feed: each change becomes one event with its iPad and its DEPR alignm
   const C = { ...CONTENT, places: [{ en: 'School' }] };
   const before: any[] = [{ id: 'a', name: 'Ana', obs: {}, stop: [] }, { id: 'b', name: 'Beto', obs: {}, stop: [] }];
   const after: any[] = [
-    { id: 'a', name: 'Ana', present: true, obs: { wall: 'ok' }, stop: ['Y'], a3: 1, a3_status: 'correct', recorded_by: 'Assistant' },
+    { id: 'a', name: 'Ana', present: true, obs: { pep: 'ok' }, stop: ['Y'], a3: 1, a3_status: 'correct', recorded_by: 'Assistant' },
     { id: 'b', name: 'Beto', obs: {}, stop: [] }];
   const dev = (w: string) => (w === 'Teacher' ? 'lead' : 'assess') as any;
   const E = dataEvents(before, after, C, '2026-12-01T15:00:00Z', dev);
   assert.equal(E.length, 4, E.map(e => e.what).join(' | '));
   assert.ok(E.every(e => e.child === 'Ana' && e.who === 'Assistant' && e.device === 'assess'));
-  assert.ok(E.find(e => /^5 wall/.test(e.what))!.align.includes('DEPR K.LA.6.1'));
-  assert.ok(E.find(e => /item 5/.test(e.what))!.align.includes('K.LS.1.1b') && E.find(e => /item 5/.test(e.what))!.align.includes('8.LS.1.1d'));
+  assert.ok(E.find(e => /^5 pep/.test(e.what))!.align.includes('DEPR K.LS.3.1'));
+  assert.ok(E.find(e => /item 5/.test(e.what))!.align.includes('K.LS.1.1b'));
   assert.equal(E.find(e => /STOP 1/.test(e.what))!.dom, 'reg');
   assert.deepEqual(dataEvents(after, after, C, '', dev), []);   // no change, no event
   const B = boardEvents({ cur: 4, signal: 'go' }, { cur: 5, signal: 'stop' }, C, '2026-12-01T15:01:00Z');
-  assert.ok(B.some(e => e.what === 'Board moved to 5 wall' && e.align.includes('K.LA.6.1')));
+  assert.ok(B.some(e => e.what === 'Board moved to 5 pep' && e.align.includes('K.LS.3.1')));
   assert.ok(B.some(e => /STOP called/.test(e.what)));
   const cv = coverage(after);
   assert.equal(cv.doms.find(d => d.id === 'ol')!.kids, 1);
@@ -148,15 +148,17 @@ test('live demo: a new room starts mid-lesson with believable, consistent data',
   const sm = S.classSummary(d.students.map(rec));
   assert.equal(sm.screened, 5);                       // five finished, Luna halfway
   assert.equal(d.activity.stops.length, 4);
-  assert.equal(d.students.filter((s: any) => s.obs?.wall).length, 4);   // part 5 still being recorded
-  assert.ok(d.students.every((s: any) => !s.obs || Object.keys(s.obs).every(k => ['intro', 'today', 'ready', 'move', 'wall'].includes(k))));
+  assert.equal(d.students.filter((s: any) => s.obs?.pep).length, 4);   // part 5 (Learn with Pep) still being recorded
+  assert.ok(d.students.every((s: any) => !s.obs || Object.keys(s.obs).every(k => ['intro', 'today', 'ready', 'move', 'pep'].includes(k))));
 });
 
-test('the full sample lesson gives evidence for every DEPR standard, with By part off', async () => {
-  const { DEPR_CODES, deprStatus } = await import('../lib/standards.ts');
+test('the full sample lesson gives evidence for every skill standard that has a data source, with By part off', async () => {
+  const { DEPR, DEPR_CODES, SOURCE_DEPR, deprStatus } = await import('../lib/standards.ts');
   const d = sampleLesson(), seen = new Set<string>();
   for (const s of d.students) Object.keys(deprStatus(s, { parts: false })).forEach(c => seen.add(c));
-  assert.deepEqual(DEPR_CODES.filter(c => !seen.has(c)), []);
+  const sourced = new Set(Object.entries(SOURCE_DEPR).filter(([k]) => !k.startsWith('obs:') && k !== 'item:8').flatMap(([, v]) => v).filter(c => DEPR[c].kind === 'Skill'));
+  assert.deepEqual([...sourced].filter(c => !seen.has(c)), []);
+  assert.ok(DEPR_CODES.length === 21 && sourced.size < DEPR_CODES.length);   // Español, writing, chant and more have no capture screen yet
   assert.ok(d.students.every((s: any) => s.present === false || s.b8?.items?.C3));   // every child here has a comprehension check
 });
 
@@ -164,12 +166,12 @@ test('tomorrow (DEPR): whole class at half or more not yet, small group below, s
   const { buildTomorrow } = await import('../lib/tomorrow.ts');
   const d = sampleLesson(), sm = S.classSummary(d.students.map((s: any) => ({ ...s, student_no: s.no })));
   const P = buildTomorrow({ students: d.students, results: sm.students, summary: sm, content: CONTENT, brainBreaksUsed: [], date: '2026-12-01', byPart: false });
-  assert.equal(P.rows.length, 13);
+  assert.equal(P.rows.length, 21);   // the kindergarten skill standards (SEL and EF are observations)
   for (const l of P.lines) {
     assert.ok(l.because.length > 0);
     if (l.scope === 'group') assert.ok(l.children.length > 0);
   }
-  const sound = P.lines.find(l => l.id === 'sound')!, row = P.rows.find(r => r.code === 'K.FS.2.1f')!;
+  const sound = P.lines.find(l => l.id === 'sound')!, row = P.rows.find(r => r.code === 'K.FS.2.1')!;
   const ev = row.met + row.sup + row.not;
   assert.equal(sound.scope, row.not === 0 ? 'same' : row.not * 2 >= ev ? 'class' : 'group');
   assert.ok(Object.values(P.kids).every(k => k.focus.length <= 2));

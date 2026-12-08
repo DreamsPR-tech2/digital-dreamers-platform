@@ -9,7 +9,7 @@
  *           none → the part stays the same. Then each child: reading level, strengths (standards met), and up to two
  *           focus standards, each with its support.
  * Every line carries "because": the standards and the numbers behind it. Pure: no window, so it runs in tests. */
-import { DEPR, deprStatus, type DeprMark } from './standards.ts';
+import { DEPR, deprStatus, type DeprMark, DEPR_CODES } from './standards.ts';
 import { missedWords, nextSchoolDay } from './plan.ts';
 
 export interface TStudent { id: string; no: number; name: string; present?: boolean; stop?: ('Y' | 'N' | null)[]; obs?: Record<string, string>; [k: string]: unknown }
@@ -33,17 +33,17 @@ export interface TPlan {
 /** The rules: each group of standards, the part of the lesson where it is taught, and what changes tomorrow. */
 export interface Rule { id: string; codes: string[]; part: string; whole: string; group: string; support: string; same: string }
 export const RULES: Rule[] = [
-  { id: 'words', codes: ['K.LA.4.1a', 'K.LA.6.1'], part: 'wall', whole: 'Pre-teach the Power Words before the reader; start the word wall on the word most children missed',
+  { id: 'words', codes: ['K.LS.4.1', 'K.LS.3.1'], part: 'pep', whole: 'Pre-teach the Power Words before the reader; start the word wall on the word most children missed',
     group: 'Pre-teach their missed Power Words with picture cards before the reader', support: 'Pre-teach the Power Words they missed, with picture cards', same: 'Five Power Words, one card at a time' },
-  { id: 'sound', codes: ['K.FS.2.1f'], part: 'pep', whole: 'Open Letters with a 2-minute /h/ sound game (“help or see?”)',
+  { id: 'sound', codes: ['K.FS.2.1', 'K.FS.3.1a'], part: 'pep', whole: 'Open Letters with a 2-minute /h/ sound game (“help or see?”)',
     group: 'A 2-minute /h/ sound game in a small group, before Letters', support: '/h/ sound game: “What sound does help start with?”', same: 'H · D · S · G with the word for each' },
-  { id: 'direction', codes: ['K.LS.1.1b', '8.LS.1.1d'], part: 'move', whole: 'In the game, model each place’s action first, then GO; First · Next cards on the board',
+  { id: 'direction', codes: ['K.LS.1.1b'], part: 'move', whole: 'In the game, model each place’s action first, then GO; First · Next cards on the board',
     group: 'A partner to copy in the game, with First · Next cards', support: 'First · Next cards; the action modeled first', same: 'The game as today: GO and STOP at the four places' },
-  { id: 'phrase', codes: ['K.LS.1.1d', '8.LS.5.1a', 'K.LS.5.1a'], part: 'intro', whole: 'Open the day with the “We help!” chant, then the frame “I see a ___”',
+  { id: 'phrase', codes: ['K.LS.1.1d', 'K.LS.5.1a'], part: 'intro', whole: 'Open the day with the “We help!” chant, then the frame “I see a ___”',
     group: 'Echo “We help.” with a partner, then on their own', support: 'Echo “We help.” with a partner, then say it alone', same: 'The greeting and the date, as today' },
-  { id: 'story', codes: ['8.LS.1.1c', '8.LLI.2.1'], part: 'comp', whole: 'Before reading on, retell the story with the three picture cards: First · Next · Last',
+  { id: 'story', codes: ['K.R.3.1L', 'K.LS.7.1a'], part: 'comp', whole: 'Before reading on, retell the story with the three picture cards: First · Next · Last',
     group: 'Called first for the retell, with First · Next · Last cards', support: 'Retell with First · Next · Last picture cards', same: 'The retell with the three story cards' },
-  { id: 'evidence', codes: ['8.R.1.1', '8.LLI.1.1'], part: 'comp', whole: 'Model “How do you know?”: point to the line in the text that shows how someone helped',
+  { id: 'evidence', codes: ['K.CC.3.1', 'K.LA.6.1'], part: 'comp', whole: 'Model “How did they help?”: point to the helper and say what they do, using a Power Word',
     group: 'Find the line that shows how someone helped, with an adult', support: 'Point to the line in the text that shows how someone helped', same: 'Ask how someone helped, as today' },
 ];
 const RULE_OF = Object.fromEntries(RULES.flatMap(r => r.codes.map(c => [c, r])));
@@ -62,7 +62,7 @@ export function buildTomorrow(inp: TInput): TPlan {
   P.label = fmtDay(P.date);
 
   // Step 2 · each standard, counted for the children here
-  P.rows = Object.keys(DEPR).map(code => { const r: StdRow = { code, met: 0, sup: 0, not: 0, none: 0 };
+  P.rows = DEPR_CODES.map(code => { const r: StdRow = { code, met: 0, sup: 0, not: 0, none: 0 };
     here.forEach(s => { const m = st[s.id][code]?.mark; if (m) r[m]++; else r.none++; }); return r; });
   P.stats.records = here.reduce((a, s) => a + Object.keys(st[s.id]).length, 0);
   const line = (l: Omit<ClassLine, 'children'> & { children?: string[] }) => P.lines.push({ children: [], ...l });
@@ -85,18 +85,18 @@ export function buildTomorrow(inp: TInput): TPlan {
     } else if (notYet.length) line({ id: r.id, part: r.part, text: `${r.group}: ${notYet.map(s => s.name).join(', ')}`, scope: 'group', codes: r.codes, because, children: notYet.map(s => s.id) });
     else line({ id: r.id, part: r.part, text: r.same, scope: 'same', codes: r.codes, because: `${codes}: all ${withEv.length} children with evidence met it or met it with support` });
   }
-  // the reader level (8.FS.4.1a): the class reads at the level most children reached on the initial screen
+  // the reader level (placement only; no kindergarten code): the class reads at the level most children reached on the initial screen
   const L = sm.class_level;
   if (L) {
     const below = here.filter(s => (res(s)?.start_level || 0) && res(s).start_level! < L), above = here.filter(s => (res(s)?.start_level || 0) > L);
     P.boardWhy.level = `Level ${L}: the level most children reached on the initial screen`;
-    line({ id: 'reader', part: 'read', scope: 'same', codes: ['8.FS.4.1a'], text: `Reader Level ${L} for the whole class`,
+    line({ id: 'reader', part: 'read', scope: 'same', codes: [], text: `Reader Level ${L} for the whole class`,
       because: `Initial screen: Level 1 ${sm.level_counts[1] || 0} · Level 2 ${sm.level_counts[2] || 0} · Level 3 ${sm.level_counts[3] || 0}` });
-    if (below.length) line({ id: 'reader-below', part: 'read', scope: 'group', codes: ['8.FS.4.1a'], text: `Re-read the Level ${L - 1} pages with an adult: ${below.map(s => s.name).join(', ')}`,
+    if (below.length) line({ id: 'reader-below', part: 'read', scope: 'group', codes: [], text: `Re-read the Level ${L - 1} pages with an adult: ${below.map(s => s.name).join(', ')}`,
       because: `Initial screen level below the class level (Level ${L})`, children: below.map(s => s.id) });
-    if (above.length) line({ id: 'reader-above', part: 'read', scope: 'group', codes: ['8.FS.4.1a'], text: `Read the Level ${L + 1} story aloud and lead: ${above.map(s => s.name).join(', ')}`,
+    if (above.length) line({ id: 'reader-above', part: 'read', scope: 'group', codes: [], text: `Read the Level ${L + 1} story aloud and lead: ${above.map(s => s.name).join(', ')}`,
       because: `Initial screen level above the class level (Level ${L})`, children: above.map(s => s.id) });
-  } else { P.boardWhy.level = 'Set from the initial screen'; line({ id: 'reader', part: 'read', scope: 'same', codes: ['8.FS.4.1a'], text: 'Reader level from the initial screen', because: 'No initial screen saved yet' }); }
+  } else { P.boardWhy.level = 'Set from the initial screen'; line({ id: 'reader', part: 'read', scope: 'same', codes: [], text: 'Reader level from the initial screen', because: 'No initial screen saved yet' }); }
   // executive function (self-regulation, no DEPR standard)
   const stopNo = here.filter(s => { const v = (s.stop || []).filter(Boolean); return v.filter(x => x === 'N').length > v.filter(x => x === 'Y').length; });
   if (sm.stop_percent !== null && sm.stop_percent < 50) {

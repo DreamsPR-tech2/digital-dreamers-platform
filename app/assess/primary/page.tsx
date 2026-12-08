@@ -34,7 +34,7 @@ const TOOL: Record<number, { title: string; pts: string; how: string; rows: () =
     rows: () => WORDS().map(w => `Communicates “${w}”`) },
   5: { title: 'Two-step direction', pts: '0–1', how: 'Give one fixed First/Next command. Correct when both steps are completed in order.',
     rows: () => ['Completes both steps in order'], extra: { key: 'a3_steps', label: 'Steps completed', options: ['0', '1', '2'] } },
-  6: { title: 'Initial sound /h/', pts: '0–1', how: 'Target letter Hh, word “help”. Correct when the student produces or identifies the /h/ sound.',
+  6: { title: 'Initial sound /h/', pts: '0–1', how: 'Initial /h/ in spoken “help”; keep print out of view. Correct when the student produces or identifies the /h/ sound.',
     rows: () => ['Produces or identifies the /h/ sound'] },
   7: { title: 'We help.', pts: '0–1', how: 'Invite the anchor sentence “We help.” using the student’s communication system. Correct when both words are communicated, in any mode.',
     rows: () => ['Communicates “We help.” (both words)'], extra: { key: 'a5_anchor', label: 'Words communicated', options: ['0', '1', '2'] } },

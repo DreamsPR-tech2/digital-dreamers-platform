@@ -80,13 +80,14 @@ export function dataPoints(s: PlanInput['students'][number]) {
 export function genericPlan(C: PlanInput['content']): Record<string, string[]> {
   const g: Record<string, string[]> = {
     intro: ['Who is here? · calendar'],
-    today: ['Plan with the six pictures'],
+    today: ['Today we will, with the seven pictures'],
     ready: ['Any Brain Break, whole class'],
     move: ['Let’s Explore Puerto Rico: GO and STOP, the same for everyone'],
-    wall: ['Five Power Words in order: HELP, DO, SEE, GO, STOP'],
-    pep: ['H · D · S · G in order, whole class'],
+    pep: ['Learn with Pep: five Power Words in order (HELP, DO, SEE, GO, STOP), then H · D · S · G, whole class'],
+    sent: ['Make Sentences: Level 2 frame “The ___ helps us.” for everyone'],
     read: ['Reader Level 2 for everyone (the default)'],
     comp: ['Story retell: put the 3 story cards in order (First · Next · Last), whole class'],
+    close: ['Exit ticket, feelings check-out, angel moment'],
   };
   C.boxes.forEach(b => { if (!g[b.id]) g[b.id] = ['Same as today']; });
   return g;
@@ -131,7 +132,7 @@ export function generatePlan(inp: PlanInput): Plan {
     away.forEach(s => kid(s, 'Catch up on today: Power Words + initial screen', 'Not here today, so there’s no data on them yet')); }
 
   /* 2 · Plan */
-  add('today', 'Plan with the six pictures · point and say each part', 'same', keepWhy('today', 'The visual schedule is the daily routine'), keepTrail('today', 'bk4', 'Follows the plan'));
+  add('today', 'Today we will, with the seven pictures · point and say each part', 'same', keepWhy('today', 'The visual schedule is the daily routine'), keepTrail('today', 'bk4', 'Follows the plan'));
   const planK = students.filter(s => notOk(s, 'today'));
   if (planK.length) { add('today', `First · Next strip on the table for ${names(planK)}`, 'chg', `${planK.length} needed support to follow the plan`,
     { saw: `${names(planK, 8)} marked ◐ or ○ on “Did they follow the plan on the board?”`, means: alignText('bk4'),
@@ -174,7 +175,7 @@ export function generatePlan(inp: PlanInput): Plan {
     { saw: `${names(helperK, 8)} marked ◐ or ○ on “Did they go to the place and do its action?”`, means: alignText('ol1'), rule: 'A child who needed support with the two steps (go, then do) gets the action modelled first and a partner to copy.' });
   helperK.forEach(s => kid(s, 'Partner to copy at the game; action modelled first', 'Box 4: needed support to go and do the action'));
 
-  /* 5 · Word wall */
+  /* 5 · Learn with Pep, part 1: the Power Words */
   const miss: Record<string, number> = {};
   students.forEach(s => missedWords(s).forEach(w => (miss[w] = (miss[w] || 0) + 1)));
   const missed = Object.entries(miss).sort((a, b) => b[1] - a[1]);
@@ -183,25 +184,25 @@ export function generatePlan(inp: PlanInput): Plan {
     const wi = C.words.findIndex(w => w.en === missed[0][0]); if (wi >= 0) P.board.word = wi;
     P.boardWhy.word = `Starts on ${missed[0][0].toUpperCase()}: missed by ${missed[0][1]} on initial screen item 3`;
     const trail: Trail = { saw: `Initial screen item 3 (show the Power Word card): missed ${missed.map(([w, n]) => `${w.toUpperCase()} by ${n}`).join(', ')}`,
-      means: alignText('ol3'), rule: 'Words a child missed are pre-taught before the reader uses them; the wall starts on the word most children missed.' };
-    add('wall', `Pre-teach before the reader: ${missed.map(([w, n]) => `${w.toUpperCase()} (${n})`).join(' · ')}`, 'chg', `${of(pre.length, sm.screened)} screened had a Power Word to pre-teach`, trail);
-    add('wall', `Start the wall on ${missed[0][0].toUpperCase()}, then the rest as a quick review`, 'new', `${missed[0][0]} missed by ${missed[0][1]}`, trail);
+      means: alignText('ol3'), rule: 'Words a child missed are pre-taught before the reader uses them; Learn with Pep starts on the word most children missed.' };
+    add('pep', `Pre-teach before the reader: ${missed.map(([w, n]) => `${w.toUpperCase()} (${n})`).join(' · ')}`, 'chg', `${of(pre.length, sm.screened)} screened had a Power Word to pre-teach`, trail);
+    add('pep', `Start the Power Words on ${missed[0][0].toUpperCase()}, then the rest as a quick review`, 'new', `${missed[0][0]} missed by ${missed[0][1]}`, trail);
     pre.forEach(s => { const m = missedWords(s); if (m.length) kid(s, 'Pre-teach ' + m.join(', '), `Item 3: showed ${5 - m.length} of 5 Power Words`); });
-  } else add('wall', 'Five Power Words, one card at a time · say it, show it', 'same',
-    sm.screened ? `No Power Word to pre-teach for the ${sm.screened} screened` : keepWhy('wall', 'No initial screen yet, so the wall stays as planned'), keepTrail('wall', 'ol3', 'Power Words'));
+  } else add('pep', 'Five Power Words, one card at a time · say it, show it', 'same',
+    sm.screened ? `No Power Word to pre-teach for the ${sm.screened} screened` : keepWhy('pep', 'No initial screen yet, so the Power Words stay as planned'), keepTrail('pep', 'ol3', 'Power Words'));
 
-  /* 6 · Letters */
+  /* 5 · Learn with Pep, part 2: the letters */
   const snd = flagged('sound_game'), letK = students.filter(s => notOk(s, 'pep'));
   if (snd.length) { P.board.letter = Math.max(0, C.letters.findIndex(l => l.L === 'H'));
     P.boardWhy.letter = `Starts on H: ${snd.length} did not make the /h/ sound`;
     add('pep', 'Quick /h/ sound game first: HELP or SEE? (2 minutes)', 'chg', `${of(snd.length, sm.screened)} did not produce the target sound`,
       { saw: `Initial screen item 6 (target sound /h/): ${names(snd, 8)} did not produce it`, means: alignText('pa3'),
-        rule: 'If any child misses the target sound, tomorrow opens Letters with a 2-minute sound game on it.' });
+        rule: 'If any child misses the target sound, tomorrow opens the letters with a 2-minute sound game on it.' });
     snd.forEach(s => kid(s, '/h/ sound game', 'Item 6: did not make the /h/ sound yet')); }
   else add('pep', 'H · D · S · G with the word for each', 'same', sm.screened ? `Everyone screened made the /h/ sound` : keepWhy('pep', 'The letters follow the Power Words'), keepTrail('pep', 'ak3', 'Letters'));
   if (letK.length) { add('pep', `Tactile letter cards for ${names(letK)}`, 'chg', `${letK.length} needed support on letters`,
     { saw: `${names(letK, 8)} marked ◐ or ○ on “Did they link each letter to its sound?”`, means: alignText('ak3'), rule: 'A child who needed support on letters gets cards they can trace and hold.' });
-    letK.forEach(s => kid(s, 'Tactile letter cards', 'Box 6: needed support linking letters to sounds')); }
+    letK.forEach(s => kid(s, 'Tactile letter cards', 'Box 5: needed support with the Power Words or linking letters to sounds')); }
 
   /* 7 · Read together */
   const L = sm.class_level;
@@ -236,7 +237,7 @@ export function generatePlan(inp: PlanInput): Plan {
 
   // Big 5 focus: the lowest domain in today's evidence gets a 5-minute small group in the box that teaches it
   if (P.focus) {
-    const where: Record<DomainId, string> = { bk: 'move', ol: 'wall', pa: 'pep', ak: 'pep', cp: 'comp' };
+    const where: Record<DomainId, string> = { bk: 'move', ol: 'pep', pa: 'pep', ak: 'pep', cp: 'comp' };
     const act: Record<DomainId, string> = { bk: 'name a helper for each place card', ol: 'two-word phrase with each card (“we help”, “we go”)',
       pa: 'clap help · see · stop and find the /h/ word', ak: 'trace H, D, S, G and match each to its picture', cp: 'order three pictures and tell First · Next · Last' };
     const low = students.filter((s, i) => { const t = todayDomainScore(evs[i], P.focus!.dom); return t !== null && t < 50; });

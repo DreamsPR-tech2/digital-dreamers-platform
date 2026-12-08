@@ -51,15 +51,19 @@ export const MONTHS = ['Sep', 'Oct', 'Nov', 'Dec'];
 /* ---------- how the We Help! lesson becomes Big 5 evidence ---------- */
 /** One observation per board box (tap ✓ ◐ ○ on the class panel while the box is up). `b5: null` = outside the Big 5. */
 /** `question`: what the screener answers for each child while that part is on (By part, in Assess). */
-export const BOX_OBS: Record<string, { label: string; question: string; b5: string | null; short: string }> = {
+/** `also`: more indicators the same mark counts for (Learn with Pep is the Power Words and the letters in one part). */
+export const BOX_OBS: Record<string, { label: string; question: string; b5: string | null; also?: string[]; short: string }> = {
   intro: { label: 'Answers at “Who is here?”', question: 'Did they respond to “Who is here?”', b5: 'bk1', short: 'Here' },
   today: { label: 'Follows the plan on the board', question: 'Did they follow the plan on the board?', b5: 'bk4', short: 'Plan' },
   ready: { label: 'Gets their body ready with the Brain Break', question: 'Did they get their body ready with the Brain Break?', b5: null, short: 'Ready' },
   move:  { label: 'Goes to the place and does its action', question: 'Did they go to the place and do its action?', b5: 'ol1', short: 'Action' },   // Nov 30: no more “Who helps here?”
-  wall:  { label: 'Shows or says the Power Words', question: 'Did they show or say the Power Words?', b5: 'ol3', short: 'Words' },
-  pep:   { label: 'Links H, D, S, G to their sounds', question: 'Did they link each letter to its sound?', b5: 'ak3', short: 'Letters' },
+  // Dec 7: Word wall and Letters are one part, Learn with Pep. Its one mark counts for the Power Words (ol3) and the
+  // letter–sound link (ak3), as the two old marks did.
+  pep:   { label: 'Shows or says the Power Words and links letters to sounds', question: 'Did they show or say the Power Words and link each letter to its sound?', b5: 'ol3', also: ['ak3'], short: 'Pep' },
+  sent:  { label: 'Makes a sentence with the frame', question: 'Did they make a sentence with the frame?', b5: 'ol2', short: 'Sentence' },
   read:  { label: 'Answers who or what about the reader', question: 'Did they answer who or what about the reader?', b5: 'cp3', short: 'Reader' },
   comp:  { label: 'Puts the story pictures in order', question: 'Did they put the story pictures in order?', b5: 'cp4', short: 'Order' },
+  close: { label: 'Answers the exit ticket', question: 'Did they answer the exit ticket?', b5: null, short: 'Exit' },
 };
 /** Initial screen (9-point screen) items → Big 5 indicators. Keys are the stored fields:
  * a1 = item 3 receptive vocabulary (0–5), a2 = item 4 expressive (0–1), a3 = item 5 two-step direction (0–1),
@@ -94,7 +98,7 @@ export function todayEvidence(s: LiveStudent): Record<string, Evidence> {
   const add = (ind: string, status: B5Status, source: string) => {
     const cur = out[ind]; if (!cur || RANK[status] > RANK[cur.status]) out[ind] = { ind, status, source };
   };
-  for (const [box, v] of Object.entries(s.obs || {})) { const m = BOX_OBS[box]; if (m?.b5 && OBS_TO_B5[v]) add(m.b5, OBS_TO_B5[v], `Box · ${m.short}`); }
+  for (const [box, v] of Object.entries(s.obs || {})) { const m = BOX_OBS[box]; if (m?.b5 && OBS_TO_B5[v]) [m.b5, ...(m.also || [])].forEach(b => add(b, OBS_TO_B5[v], `Box · ${m.short}`)); }
   const x = s as Record<string, unknown>;
   for (const [k, ind] of Object.entries(QC_B5)) {
     if (k === 'bonus') { const b = BONUS_B5[String(x.bonus)]; if (b) add(ind, b, 'Initial screen · item 8 bonus'); continue; }

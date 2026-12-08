@@ -35,7 +35,7 @@
   /* Type */
   --display: 'Poppins', system-ui, sans-serif; --body: 'Poppins', system-ui, sans-serif;
   /* Lesson parts = board box colours. Kept from the board as approved (Nov 27), an exception to the brand guide's
-   * one-alternate-palette rule: Today gold, Plan green, Brain Break purple, Move together orange, Word wall red,
+   * one-alternate-palette rule: Today gold, Plan green, Brain Break purple, Move together orange, Learn with Pep red,
    * Letters blue, Read together pink, Comprehension teal. */
   --c1: #2E86D1; --c2: #3FA35B; --c3: #7A4FBF; --c4: #E63946; --c5: #E2559A; --c6: #2A3D66; --c7: #1FA594; --c8: #F28C28; --c9: #E0A800;
 }
@@ -233,7 +233,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 .prow .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dots { display: flex; gap: 3px; margin-top: 4px; }
 .dots i { width: 14px; height: 6px; border-radius: 3px; background: var(--no-soft); }
-.dots i.ok { background: var(--ok); } .dots i.sup { background: var(--gold-b); } .dots i.no { background: #F2A3A9; } .dots i.cur { outline: 2px solid var(--navy); outline-offset: 1px; }
+.dots i.ok { background: var(--ok); } .dots i.sup { background: var(--gold-b); } .dots i.no { background: #F2A3A9; } .dots i.nr { background: var(--line); } .dots i.cur { outline: 2px solid var(--navy); outline-offset: 1px; }
 .obsbtns { display: flex; gap: 4px; }
 .phead { background: var(--canvas); padding-top: 7px; padding-bottom: 7px; font-size: .8125em; font-weight: 700; color: var(--ink-3); }
 .obh { width: 74px; text-transform: none; letter-spacing: 0; font-size: 1em; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; }
@@ -242,6 +242,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 .ob { width: 74px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; font-size: 1.05em; color: var(--ink-3); }
 .ob.ok.on { background: var(--ok); border-color: var(--ok); color: #fff; } .ob.sup.on { background: var(--gold-b); border-color: var(--gold-b); color: var(--charcoal); }
 .ob.no.on { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
+.ob.nr.on { background: #fff; border-color: var(--ink-3); color: var(--ink-3); border-style: dashed; }
 .qcmini { font-size: .8125em; font-weight: 700; color: var(--ink-3); display: inline-flex; gap: 4px; align-items: center; }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .8125em; color: var(--ink-3); font-weight: 600; }
 .legend span { display: inline-flex; gap: 5px; align-items: center; }
@@ -300,11 +301,12 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 .parts th.now .nowtag { display: block; margin-top: 2px; font-size: .9em; color: var(--red); }
 .parts th.later { opacity: .55; }
 /* current part: the three choices */
-.tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 46px; }
+.tri { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 46px; }
 .tri button { border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; font-size: 1.1em; color: var(--ink-3); }
 .tri button.ok.on { background: var(--ok); border-color: var(--ok); color: #fff; }
 .tri button.sup.on { background: var(--gold-b); border-color: var(--gold-b); color: var(--charcoal); }
 .tri button.no.on { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
+.tri button.nr.on { background: #fff; border-color: var(--ink-3); border-style: dashed; color: var(--ink-3); }
 .tri button:disabled { opacity: .35; }
 /* finished part: a dropdown that shows only the mark */
 .psel { position: relative; display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; font-size: 1.1em; color: var(--ink-3); cursor: pointer; }
@@ -313,6 +315,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 .psel.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
 .psel.sup { background: var(--gold-b); border-color: var(--gold-b); color: var(--charcoal); }
 .psel.no { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
+.psel.nr { background: #fff; border-color: var(--ink-3); border-style: dashed; color: var(--ink-3); }
 .psel.away { opacity: .35; cursor: default; }
 .pcell.later { display: block; height: 46px; border-radius: 10px; border: 1.5px dashed var(--line); background: var(--canvas); }
 .pcell { display: block; width: 100%; min-width: 0; height: 46px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; font-size: 1.1em; color: var(--ink-3); }
@@ -439,6 +442,10 @@ svg.chart text { font-family: var(--body); }
   body { background: #fff; }
   .card { box-shadow: none; }
 }
+/* Printouts that need page numbers (Results, Tomorrow): "Page 2 of 5" in the bottom margin of every sheet.
+ * Uses @page margin boxes: Chrome and Edge 131+ print them; other browsers print without the numbers. */
+@page paged { margin: 14mm 12mm 16mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt 'Poppins', sans-serif; color: #555; } }
+@media print { .printpaged { page: paged; } }
 /* Executive function follows the lesson: what the board is doing now */
 .flowbar { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 14px; background: var(--no-soft); color: var(--navy); }
 .flowbar b { font-size: 1.05em; }
@@ -675,14 +682,15 @@ html.presenting .liveview { height: calc(100vh - 20px); border-radius: 14px; }
 .rm-game .stop.on { background: var(--red); color: #fff; border-color: var(--red); }
 .rm-rh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rm-kids { display: flex; flex-direction: column; }
-.rm-kid { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--no-soft); }
+.rm-kid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--no-soft); }
 .rm-kid:first-child { border-top: 0; } .rm-kid.away { opacity: .5; }
-.rm-kn { display: flex; align-items: center; gap: 8px; min-width: 0; } .rm-kn b { color: var(--navy); } .rm-kn small { color: var(--ink-3); }
+.rm-kn { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 150px; } .rm-kn b { color: var(--navy); } .rm-kn small { color: var(--ink-3); }
 .rm-obs { display: flex; gap: 6px; flex: none; }
 .rm-obs .ob { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink-3); display: grid; place-items: center; }
 .rm-obs .ob.ok.on { background: var(--teal-d); border-color: var(--teal-d); color: #fff; }
 .rm-obs .ob.sup.on { background: var(--gold-b); border-color: var(--gold-b); color: var(--navy); }
 .rm-obs .ob.no.on { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
+.rm-obs .ob.nr.on { background: #fff; border-color: var(--ink-3); color: var(--ink-3); border-style: dashed; }
 .rm-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .8125em; color: var(--ink-3); } .rm-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .rm-legend svg { width: 16px; height: 16px; }
 .rm-foot { margin: 16px 14px 0; display: flex; gap: 16px; flex-wrap: wrap; font-size: .875em; font-weight: 700; }
@@ -998,12 +1006,12 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
   #class { scroll-margin-top: 118px; }
   /* class panel: name and dots on one line, the three marks full width underneath */
   .prow { grid-template-columns: 36px minmax(0, 1fr); row-gap: 8px; padding: 10px 12px; }
-  .prow > .obsbtns { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .prow > .obsbtns { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .prow > span:empty { display: none; }
   .prow .ob { width: auto; height: 48px; font-size: 1.2em; }
   .prow.phead { grid-template-columns: 1fr; }
   .prow.phead > span { display: none; }
-  .prow.phead .obsbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .prow.phead .obsbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .prow.phead .obh { width: auto; }
 }
 

@@ -52,7 +52,13 @@
   }
   // Session log: brain breaks picked, game places drawn, STOPs called (with the place)
   function blankActivity(){ return { brainBreaks: [], draws: [], stops: [] }; }
-  function fixActivity(d){ var a = d.activity || {}; d.activity = { brainBreaks: a.brainBreaks || [], draws: a.draws || [], stops: a.stops || [] }; return d; }
+  function fixActivity(d){ var a = d.activity || {}; d.activity = { brainBreaks: a.brainBreaks || [], draws: a.draws || [], stops: a.stops || [] }; (d.students || []).forEach(fixParts); return d; }
+  // Dec 7: Word wall (wall) and Letters (pep) are one lesson part, Learn with Pep (pep). A record saved before keeps its
+  // mark: an old wall mark becomes the pep mark, and when both were marked the lower one is kept (no < sup < ok).
+  var MARK_RANK = { no: 0, sup: 1, ok: 2 };
+  function fixParts(s){ var o = s && s.obs; if(!o || o.wall === undefined) return;
+    if(o.pep === undefined || (MARK_RANK[o.wall] !== undefined && MARK_RANK[o.wall] < MARK_RANK[o.pep])) o.pep = o.wall;
+    delete o.wall; }
 
   var data, subs = [];
   function loadCache(){ try{ var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if(d && d.v === 1) return fixActivity(d); }catch(e){} return seed(); }

@@ -81,6 +81,19 @@ function EfHere() {
     </details>);
 }
 
+/** Feelings check-in (Dec 7, from the Nov 10 board): one tap per answer on the board's faces. Counts only, never names.
+ * set 'start' is Box 1 (Today), 'close' is Box 9 (Closing). */
+function FeelTally({ bs, set }: { bs: Partial<BoardState>; set: 'start' | 'close' }) {
+  const t = bs.feel?.[set] || {}, total = Object.values(t).reduce((a, n) => a + (n || 0), 0);
+  return <div className="stack sm">
+    <div className="spread"><h3>{set === 'start' ? 'How do you feel?' : 'How do you feel now?'}</h3><span className="pill">{total} answered</span></div>
+    <p className="small muted">Tap a face once for each answer. Every mode counts: speech, pointing, gesture, sign, AAC or Spanish.</p>
+    <div className="chips">{(C().feelings as { id: string; en: string }[]).map(f => <span key={f.id} className="row" style={{ gap: 4 }}>
+      <button type="button" className="chip" onClick={() => send('feel', set, f.id, 1)}>{f.en} · {t[f.id] || 0}</button>
+      <button type="button" className="chip" aria-label={'One less ' + f.en} disabled={!t[f.id]} onClick={() => send('feel', set, f.id, -1)}>−</button></span>)}</div>
+  </div>;
+}
+
 function Controls({ bs }: { bs: Partial<BoardState> }) {
   const c = C(), d = St().get(), list = students(), sm = summary();
   const cur = bs.cur || 1, box = c.boxes[cur - 1];
@@ -93,7 +106,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
     const show = (p: string) => part === 'all' || part === p;
     return <>
       <div className="stack sm"><h3>On the board</h3>
-        <div className="seg" role="group" aria-label="What the open box shows">{[['attend', '1 · Who is here?'], ['date', '2 · Calendar'], ['all', 'Both']].map(([k, l]) =>
+        <div className="seg" role="group" aria-label="What the open box shows">{[['attend', '1 · Who is here?'], ['feel', '2 · Feelings'], ['date', '3 · Calendar'], ['all', 'All']].map(([k, l]) =>
           <button key={k} type="button" className={'btn' + (part === k ? ' on' : '')} aria-pressed={part === k} onClick={() => send('setIntroPart', k)}>{l}</button>)}</div>
         {bs.open ? null : <p className="small muted">Tap “Open box full size” so the chosen part fills the board.</p>}</div>
       {show('attend') ? <div className="stack sm">
@@ -105,6 +118,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
             <button type="button" className={'fbtn' + (s.present === true ? ' on' : '')} aria-pressed={s.present === true} onClick={() => setPresent(s.id, true)}>Here</button>
             <button type="button" className={'fbtn' + (s.present === false ? ' on off' : '')} aria-pressed={s.present === false} onClick={() => setPresent(s.id, false)}>Not here</button></div></div>)}</div>
       </div> : null}
+      {show('feel') ? <FeelTally bs={bs} set="start" /> : null}
       {show('date') ? <DateSteps bs={bs} /> : null}
     </>;
   }
@@ -156,11 +170,13 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       {act.draws.length || act.stops.length ? <div className="gamelog"><b>Today so far</b> · {act.draws.length} place{act.draws.length === 1 ? '' : 's'}, {act.stops.length} stop{act.stops.length === 1 ? '' : 's'}<br /><GameTimeline act={act} /></div> : null}
     </>;
   }
-  if (box.id === 'wall' || box.id === 'pep') {
-    const isW = box.id === 'wall', items = isW ? c.words : c.letters, at = Math.max(0, Math.min(items.length - 1, (isW ? bs.word : bs.letter) || 0));
+  if (box.id === 'pep') {   // Learn with Pep (Dec 7): part 1 the Power Words, part 2 the letters
+    const isW = bs.pepPart !== 'letters', items = isW ? c.words : c.letters, at = Math.max(0, Math.min(items.length - 1, (isW ? bs.word : bs.letter) || 0));
     const cmd = isW ? 'setWord' : 'setLetter';
     const label = (x: { en: string; L: string; word: string }) => (isW ? x.en : x.L + x.L.toLowerCase() + ' · ' + x.word);
     return <>
+      <div className="seg" role="group" aria-label="Which part of Learn with Pep">{[['words', '1 · Power Words'], ['letters', '2 · Letters']].map(([k, l]) =>
+        <button key={k} type="button" className={'btn' + ((isW ? 'words' : 'letters') === k ? ' on' : '')} aria-pressed={(isW ? 'words' : 'letters') === k} onClick={() => send('setPepPart', k)}>{l}</button>)}</div>
       <h3>{isW ? 'Power Word' : 'Letter'} {at + 1} of {items.length}: {label(items[at])}</h3>
       <div className="chips">{items.map((x: { en: string; L: string; word: string }, i: number) => <button key={i} type="button" className={'chip' + (i === at ? ' on' : '')} onClick={() => send(cmd, i)}>{i + 1} · {label(x)}</button>)}</div>
       <div className="row"><button type="button" className="btn" disabled={at === 0} onClick={() => send(cmd, Math.max(0, at - 1))}>← Previous</button>
@@ -169,6 +185,24 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       <p className="small muted">The board computer says the English {isW ? 'word' : 'letter and word'} aloud. Its speakers need to be on, and the board needs one click or key press after it opens.</p>
     </>;
   }
+  if (box.id === 'sent') {   // Make Sentences (Dec 7, from the Nov 10 board)
+    const st = bs.sent || { level: 1, pick: null }, S = c.sentences;
+    return <>
+      <h3>Sentence frame</h3>
+      <div className="seg" role="group" aria-label="Level">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (st.level === L ? ' on' : '')} aria-pressed={st.level === L} onClick={() => send('setSentLevel', L)}>Level {L}</button>)}</div>
+      <p className="small">{(S.levels[st.level] || S.levels[1]).en.join(' ___ ').replace(' ___ .', ' ___.')}</p>
+      <h3>Word bank</h3>
+      <div className="chips">{(S.bank as { id: string; en: string }[]).map(w => <button key={w.id} type="button" className={'chip' + (st.pick === w.id ? ' on' : '')} onClick={() => send('setSentPick', w.id)}>{w.en}</button>)}</div>
+      <p className="small muted">The class fills the blank together, then each focus child makes their own sentence (say it, point, build it with cards, write, dictate or AAC). Record each focus child in the class panel.</p>
+    </>;
+  }
+  if (box.id === 'close') return <>   {/* Closing (Dec 7): exit ticket, feelings check-out, angel moment */}
+    <h3>1 · Exit ticket</h3>
+    <p className="small muted">Ask every child the one last question on today’s main standard and record it in the class panel.</p>
+    <FeelTally bs={bs} set="close" />
+    <h3>3 · Angel moment</h3>
+    <p className="small muted">Thumbs crossed, fingers spread. Celebrate participation.</p>
+  </>;
   if (box.id === 'read') {
     const rec = sm.class_level, curL = bs.level || null;
     const choose = (L: number, src: string) => {

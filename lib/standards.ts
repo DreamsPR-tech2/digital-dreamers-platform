@@ -1,73 +1,107 @@
-/* Puerto Rico Department of Education (DEPR) standards for the Dec 1 pilot, as given in
- * "LVBD Grade 8 Dec 1 Pilot Standards" (the pilot team's standards sheet, Nov 30 2026). Its sources:
- *   DEPR English Program · Essential Competencies by Grade Level (2022), pp. 85–91 (Grade 8) and the Kindergarten
- *   section, Core Competencies column (instructional-level targets for the modified curriculum);
- *   DEPR Programa de Español · Competencias esenciales por grado (2022), pp. 48–50.
- * The sheet says to record the Grade 8 expectation and the instructional-level skill in separate fields, so each
- * standard carries its level. Expectation text is the sheet's own brief wording.
+/* Puerto Rico Department of Education (DEPR) kindergarten standards for DREAMS, from the "Kindergarten standards master
+ * list" (DREAMS / All Access Academics, Dec 2026; the user's PDF). The same list serves all four units; only the
+ * application changes from unit to unit (the expert template's Items tab). Its sources: DEPR English Program
+ * (kindergarten pp. 1–9); Bilingual Education Program guide (Español, pp. 1–4; Integrated kindergarten pp. 11, 16, 21);
+ * CASEL with DEPR Salud Emocional en Acción; DEPR School Health / Physical Education; Head Start ELOF.
  *
- * SOURCE_DEPR ties every kind of record the platform keeps to the codes the sheet assigns it (the screen items are
- * mapped in the sheet's "Instructional targets" table; the Grade 8 codes follow its task descriptions). A record is
- * evidence for a code, never mastery of it. Parts 1–3 (greeting, plan, Brain Break) and the executive function check
- * have no literacy standard in the sheet, so they map to none.
+ * Skill standards are staged by the assessment engine. SEL and executive-function standards are Observations: the list
+ * says to "record these observations separately from the English score", so they never get a stage.
+ * K.FS.2.1f (three-phoneme words) is not used: "help" has four phonemes, so the Unit 3 screen does not establish it.
+ * Replaces the Dec 1 pilot's Grade 8 codes (8.*) and K.LA.4.1a.
+ *
+ * SOURCE_DEPR ties every kind of record the platform keeps to the codes it gives evidence for (one record → its first
+ * code in the engine; see lib/engine/fromRecords.ts). A record is evidence for a code, never mastery of it.
  */
-export type DeprLevel = 'Grade 8' | 'Instructional (K)';
-export interface DeprStandard { code: string; text: string; program: 'English' | 'Español'; level: DeprLevel }
+export type DeprProgram = 'English' | 'Español' | 'Social Studies' | 'SEL' | 'Physical education';
+export type DeprKind = 'Skill' | 'Observation';
+export type DeprLevel = 'Kindergarten' | 'Observation';
+export interface DeprStandard { code: string; text: string; program: DeprProgram; kind: DeprKind; level: DeprLevel; target: 'English' | 'Spanish' | 'Either' | null; elof?: string }
 
-const S = (code: string, text: string, program: DeprStandard['program'], level: DeprLevel): DeprStandard => ({ code, text, program, level });
+const S = (code: string, text: string, program: DeprProgram, kind: DeprKind, target: DeprStandard['target'], elof?: string): DeprStandard =>
+  ({ code, text, program, kind, level: kind === 'Skill' ? 'Kindergarten' : 'Observation', target, ...(elof ? { elof } : {}) });
 export const DEPR: Record<string, DeprStandard> = Object.fromEntries([
-  // Grade 8 · English Program essential competencies
-  S('8.LS.1.1c', 'Interpret a read-aloud, connecting story elements and recognizing tone or mood.', 'English', 'Grade 8'),
-  S('8.LS.1.1d', 'Interpret, give and discuss complex directions.', 'English', 'Grade 8'),
-  S('8.LS.5.1a', 'Use a growing repertoire of familiar phrases or compose an original response.', 'English', 'Grade 8'),
-  S('8.R.1.1', 'Support interpretations of grade-level texts with evidence.', 'English', 'Grade 8'),
-  S('8.FS.4.1a', 'Read on-level text for a purpose and show understanding.', 'English', 'Grade 8'),
-  // Grade 8 · Programa de Español
-  S('8.LLI.1.1', 'Draw an inference and support it with information from the text.', 'Español', 'Grade 8'),
-  S('8.LLI.2.1', 'Trace a central idea through characters and events and summarize the text.', 'Español', 'Grade 8'),
-  // Instructional targets for the modified curriculum (DEPR English, Kindergarten core competencies)
-  S('K.LA.4.1a', 'Use an illustration and context to figure out an unfamiliar word.', 'English', 'Instructional (K)'),
-  S('K.LA.6.1', 'Use vocabulary learned through conversation or shared reading.', 'English', 'Instructional (K)'),
-  S('K.LS.1.1b', 'Carry out a spoken two-step direction.', 'English', 'Instructional (K)'),
-  S('K.FS.2.1f', 'Isolate and pronounce sounds in three-phoneme words.', 'English', 'Instructional (K)'),
-  S('K.LS.1.1d', 'Repeat and respond to a chant, song, poem or rhyme.', 'English', 'Instructional (K)'),
-  S('K.LS.5.1a', 'Form a statement using a starter or model.', 'English', 'Instructional (K)'),
+  // English Program (staged; English target, credited in the child's usual communication mode)
+  S('K.LS.4.1', 'Show understanding of spoken language.', 'English', 'Skill', 'English'),
+  S('K.LS.3.1', 'Communicate using gestures, words or short phrases.', 'English', 'Skill', 'English'),
+  S('K.LS.1.1b', 'Follow a spoken two-step direction.', 'English', 'Skill', 'English'),
+  S('K.FS.2.1', 'Show awareness of sounds in spoken words.', 'English', 'Skill', 'English'),
+  S('K.LS.5.1a', 'Make a statement using a model or starter.', 'English', 'Skill', 'English'),
+  S('K.FS.3.1a', 'Connect a printed consonant to its usual sound.', 'English', 'Skill', 'English'),
+  S('K.LS.1.1d', 'Respond to chants, poems, songs or rhymes.', 'English', 'Skill', 'English'),
+  S('K.LS.7.1a', 'Retell simple events in sequence.', 'English', 'Skill', 'English'),
+  S('K.R.3.1L', 'Identify story characters, setting and events with support.', 'English', 'Skill', 'English'),
+  S('K.W.8.1', 'Respond to a prompt through emergent writing with support.', 'English', 'Skill', 'English'),
+  S('K.LA.6.1', 'Use words learned in conversation or reading.', 'English', 'Skill', 'English'),
+  // Bilingual Education Program · Español (staged; Spanish target; used during Spanish instruction)
+  S('K.L.5.1c', 'Give meaning to words.', 'Español', 'Skill', 'Spanish'),
+  S('K.L.5.1e', 'Recognize and use familiar vocabulary.', 'Español', 'Skill', 'Spanish'),
+  S('K.AO.4.1', 'Respond to oral directions.', 'Español', 'Skill', 'Spanish'),
+  S('K.L.2.1l', 'Produce consonant sounds associated with letters.', 'Español', 'Skill', 'Spanish'),
+  S('K.L.1.1a', 'Communicate a simple oral sentence.', 'Español', 'Skill', 'Spanish'),
+  S('K.AO.5.1', 'With support, describe familiar people or places using simple sentences and details.', 'Español', 'Skill', 'Spanish'),
+  S('K.LLI.3.1', "With support, name a story's characters, setting, and main events.", 'Español', 'Skill', 'Spanish'),
+  S('K.L.1.1f', 'Use verbs when narrating an activity or event.', 'Español', 'Skill', 'Spanish'),
+  // Bilingual Education Program · Social Studies (staged; in the language of instruction)
+  S('K.CC.3.1', 'Identify jobs and describe the work people do.', 'Social Studies', 'Skill', 'Either'),
+  S('K.DP.5.2', 'Name basic tasks of public employees, including teachers and firefighters.', 'Social Studies', 'Skill', 'Either'),
+  // SEL (CASEL competencies; observations, recorded separately from the English score)
+  S('K.F.5', 'Self-awareness. Expresses feelings, emotions and needs.', 'SEL', 'Observation', null),
+  S('K.P.1', 'Self-management. Recognizes healthy ways to manage emotions.', 'SEL', 'Observation', null),
+  S('K.P.5', 'Social awareness. Identifies benefits of showing respect and empathy.', 'SEL', 'Observation', null),
+  S('K.DP.6.1', 'Relationship skills. Shows courtesy and respect in interactions.', 'SEL', 'Observation', null),
+  S('K.CCD.4.1', 'Responsible decision-making. Identifies the benefits of a good decision.', 'SEL', 'Observation', null),
+  // Executive function (physical education indicators; observations)
+  S('K.CR1.1.E', 'Follow group directions and rules (inhibitory control).', 'Physical education', 'Observation', null, 'P-ATL 5'),
+  S('K.AF1.4.E', 'Model a movement sequence (cognitive flexibility).', 'Physical education', 'Observation', null, 'P-ATL 9'),
 ].map(x => [x.code, x]));
-export const DEPR_CODES = Object.keys(DEPR);
-export const DEPR_SOURCE = 'DEPR English Program (2022) · Programa de Español (2022), from the Dec 1 pilot standards sheet';
+/** The staged (Skill) codes: what progress, evidence counts and tomorrow's plan are about. */
+export const DEPR_CODES = Object.keys(DEPR).filter(c => DEPR[c].kind === 'Skill');
+/** SEL and executive-function codes: observed and shown on their own, never mixed with the skill results. */
+export const DEPR_OBSERVATIONS = Object.keys(DEPR).filter(c => DEPR[c].kind === 'Observation');
+/** Working memory has no DEPR code in the list (Head Start ELOF P-ATL 8 only); it is observed in item 5 under this id. */
+export const EF_OBS = [{ id: 'EF-WM', name: 'Working memory', elof: 'P-ATL 8', from: 'Initial screen item 5 (steps, order, repeats)' }];
+export const DEPR_SOURCE = 'DEPR kindergarten standards master list (DREAMS, Dec 2026): English Program; Bilingual Education Program (Español, Social Studies); SEL; School Health / Physical Education';
 
 /** Each kind of record → the DEPR codes it gives evidence for.
  *  item:N = initial screen / recheck item N · obs:<part> = the class-panel mark for that part · comp:Cn = comprehension
- *  check item · reader = the comprehension check's reader level. */
+ *  check item · reader = the reader level (placement only, no kindergarten code) · stop = the STOP grid (an observation). */
 export const SOURCE_DEPR: Record<string, string[]> = {
-  'item:3': ['K.LA.4.1a'],                 // receptive vocabulary
-  'item:4': ['K.LA.6.1'],                  // expressive vocabulary
-  'item:5': ['K.LS.1.1b', '8.LS.1.1d'],    // two-step direction
-  'item:6': ['K.FS.2.1f'],                 // target sound
-  'item:7': ['K.LS.1.1d', '8.LS.5.1a'],    // anchor sentence (chant, familiar phrase)
-  'item:8': ['K.LS.5.1a', '8.LS.5.1a'],    // sentence frame (bonus)
-  'obs:move': ['K.LS.1.1b', '8.LS.1.1d'],  // go to the place, then do its action
-  'obs:wall': ['K.LA.6.1'],                // shows or says the Power Words
-  'obs:pep': ['K.FS.2.1f'],                // links each letter to its sound
-  'obs:read': ['8.LS.1.1c'],               // answers who or what about the reader
-  'obs:comp': ['8.LS.1.1c'],               // puts the story pictures in order
-  'comp:C0': ['8.LS.1.1c'],                // identifies a story character
-  'comp:C1': ['8.LS.1.1c'],                // identifies the lost object
-  'comp:C2': ['8.LS.1.1c'],                // recalls a story event
-  'comp:C3': ['8.LS.1.1c', '8.LLI.2.1'],   // sequences story pictures (three-event retell)
-  'comp:C4': ['8.R.1.1', '8.LLI.1.1'],     // communicates how someone helped (evidence, inference)
-  'reader': ['8.FS.4.1a'],                 // reads the on-level reader
+  'item:3': ['K.LS.4.1'],                  // select each named action picture (partial evidence of comprehension)
+  'item:4': ['K.LS.3.1'],                  // communicate three of five English words from pictures
+  'item:5': ['K.LS.1.1b'],                 // touch HELP, then give STOP (working memory observed separately: EF-WM)
+  'item:6': ['K.FS.2.1'],                  // initial /h/ in spoken "help", print out of view
+  'item:7': ['K.LS.3.1'],                  // "We help." (when modeled, also K.LS.5.1a With support: fromRecords and deprStatus)
+  'item:8': ['K.LS.5.1a'],                 // "I see a ___" (optional, not in the nine points)
+  'obs:move': ['K.LS.1.1b'],               // go to the place, then do its action
+  'obs:pep': ['K.LS.3.1'],                 // Learn with Pep, one mark: the Power Words (letters K.FS.3.1a need their own mark)
+  'obs:pep-words': ['K.LS.3.1'],           // Learn with Pep, Power Words half (when the mark is split)
+  'obs:pep-letters': ['K.FS.3.1a'],        // Learn with Pep, letters half: the sound for the printed letter
+  'obs:sent': ['K.LS.5.1a'],               // Make Sentences: a statement with the frame
+  // The Closing exit ticket gives evidence on the day's main standard (Unit_Map), passed in by fromRecords.
+  'obs:close': [],
+  'obs:read': ['K.R.3.1L'],                // who helps, where they meet, what happens
+  'obs:comp': ['K.LS.7.1a'],               // puts the story pictures in order
+  'comp:C0': ['K.R.3.1L'],                 // identifies a story character
+  'comp:C1': ['K.R.3.1L'],                 // identifies the lost object
+  'comp:C2': ['K.R.3.1L'],                 // recalls a story event
+  'comp:C3': ['K.LS.7.1a'],                // sequences story pictures (first, next, last)
+  'comp:C4': ['K.CC.3.1', 'K.LA.6.1'],     // communicates how someone helped (the work people do; a Power Word)
+  'reader': [],                            // reader level: placement only (no kindergarten code)
+  'stop': ['K.CR1.1.E'],                   // Go/Stop: stops on cue (inhibitory control), an observation
 };
+/** Observations planned in each lesson part (SEL and executive function), shown apart from the skill standards. */
+export const OBS_PART: Record<string, string[]> = { intro: ['K.F.5'], ready: ['K.P.1', 'K.AF1.4.E'], move: ['K.CR1.1.E', 'K.CCD.4.1'], sent: ['K.DP.6.1'], read: ['K.P.5'] };
 export const deprOf = (source: string): string[] => SOURCE_DEPR[source] || [];
 
-/** What each lesson part teaches and assesses (its class-panel question). Parts 1–3 have no literacy standard. */
+/** The skill standards each lesson part teaches and assesses (its class-panel question). Parts 1–3 have none; their
+ * observations are in OBS_PART. */
 export const PART_DEPR: Record<string, string[]> = {
   intro: [], today: [], ready: [],
-  move: deprOf('obs:move'), wall: deprOf('obs:wall'), pep: deprOf('obs:pep'), read: deprOf('obs:read'), comp: deprOf('obs:comp'),
+  move: deprOf('obs:move'), pep: deprOf('obs:pep'), sent: deprOf('obs:sent'), read: deprOf('obs:read'), comp: deprOf('obs:comp'), close: deprOf('obs:close'),
 };
 /** The initial screen (items 3–7) and the comprehension check, as code lists. */
 export const SCREEN_DEPR = [...new Set(['item:3', 'item:4', 'item:5', 'item:6', 'item:7'].flatMap(deprOf))];
-export const COMP_DEPR = [...new Set(['comp:C0', 'comp:C1', 'comp:C2', 'comp:C3', 'comp:C4', 'reader'].flatMap(deprOf))];
+export const COMP_DEPR = [...new Set(['comp:C0', 'comp:C1', 'comp:C2', 'comp:C3', 'comp:C4'].flatMap(deprOf))];
 
 /** One child's records → the DEPR codes with evidence (any recorded response counts; not scored / not administered
  * does not). Pure: takes the stored student record. */
@@ -82,7 +116,7 @@ export function deprEvidence(s: { obs?: Record<string, string>; b8?: { level?: n
   return out;
 }
 /** Short label for the feed: the DEPR codes a record counts toward. */
-export const deprLabel = (source: string) => { const c = deprOf(source); return c.length ? 'DEPR ' + c.join(', ') : 'No DEPR literacy standard (self-regulation)'; };
+export const deprLabel = (source: string) => { const c = deprOf(source); return c.length ? 'DEPR ' + c.join(', ') : 'No DEPR skill standard (routine)'; };
 
 /* ---------- each child's result on each standard ----------
  * met = correct on their own · sup = correct with a prompt, model or assistance · not = not yet (incorrect).
@@ -90,7 +124,8 @@ export const deprLabel = (source: string) => { const c = deprOf(source); return 
  * Not scored, not administered and missing never count. Item 3 (0–5 words): 5 met, 3–4 with support, else not yet.
  * Items 4–7: 1 point met (with support when the screener recorded a prompt or model), 0 not yet. Item 8 bonus:
  * Completed met, Attempted with support. Comprehension items: 1 met (with support unless Independent / not recorded),
- * 0 not yet. The reader level counts as met at that level. Class-panel marks only when By part is on. */
+ * 0 not yet. The reader level is placement only (no code). Class-panel marks only when By part is on; a no-response
+ * mark ('nr') is never a result. */
 export type DeprMark = 'met' | 'sup' | 'not';
 export interface DeprResult { mark: DeprMark; source: string; level?: number }
 const RANK: Record<DeprMark, number> = { not: 1, sup: 2, met: 3 };
@@ -107,6 +142,8 @@ export function deprStatus(s: { obs?: Record<string, string>; b8?: { level?: num
       const num = +(v as number), sup = x[k + '_support'] === 'prompt' || x[k + '_support'] === 'model';
       const mark: DeprMark = n === 3 ? (num >= 5 ? 'met' : num >= 3 ? 'sup' : 'not') : num >= 1 ? (sup ? 'sup' : 'met') : 'not';
       add('item:' + n, mark, `${p === 'r' ? 'Recheck' : 'Initial screen'} · item ${n}`);
+      // The master list: "Item 7 when modeled at baseline (mark Supported)" is also evidence for K.LS.5.1a
+      if (n === 7 && num >= 1 && sup && (!out['K.LS.5.1a'] || out['K.LS.5.1a'].mark === 'not')) out['K.LS.5.1a'] = { mark: 'sup', source: `${p === 'r' ? 'Recheck' : 'Initial screen'} · item 7 (modeled)` };
     }
   });
   if (x.bonus === 'Completed') add('item:8', 'met', 'Initial screen · item 8 (bonus)'); else if (x.bonus === 'Attempted') add('item:8', 'sup', 'Initial screen · item 8 (bonus)');

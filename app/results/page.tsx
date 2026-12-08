@@ -5,6 +5,8 @@ import Shell from '@/components/Shell';
 import { C, flagText, St, students, summary, useRuntime } from '@/lib/runtime';
 import { BIG5, todayDomainScore, todayEvidence, levelOf, LEVELS } from '@/lib/big5';
 import { Avatar, fmtTime, LevelPill, toast } from '@/components/ui';
+import { StageChanges } from '@/components/EnginePlan';
+import { useEngine } from '@/lib/engine/useEngine';
 
 const HELP: [string, string][] = [['help_asked', 'Asked for help'], ['help_offered', 'Offered help'], ['support', 'Used support']];
 const bbName = (id: string) => C().brainBreaks.find((b: { id: string }) => b.id === id)?.en || id;
@@ -13,7 +15,7 @@ const placeName = (id: string) => C().places.find((p: { id: string }) => p.id ==
 export default function Page() { const rt = useRuntime(); return <Shell tab="results">{rt.ready ? <Results /> : null}</Shell>; }
 
 function Results() {
-  const router = useRouter(), sm = summary(), list = students(), d = St().get(), act = d.activity;
+  const router = useRouter(), sm = summary(), list = students(), d = St().get(), act = d.activity, E = useEngine();
   const here = list.filter(s => s.present === true).length, re = sm.students.filter(r => r.rescreened);
   const b8 = list.map(s => window.WeHelpScoring.comprehension(St().toRec(s))), b8done = b8.filter(c => c.complete);
   const evs = list.map(s => todayEvidence(s));
@@ -26,7 +28,7 @@ function Results() {
   };
   const ev = [...act.draws.map(x => ({ at: x.at, t: '📍 ' + placeName(x.place) })), ...act.stops.map(x => ({ at: x.at, t: '✋ Stop ' + x.n }))].sort((a, b) => (a.at < b.at ? -1 : 1));
   return (
-    <div className="stack">
+    <div className="stack printpaged">
       <div className="spread"><div><h1 style={{ fontSize: '1.6em' }}>Today’s results</h1><p className="muted small">{d.session.site} · {d.session.date} · accuracy and support reported separately, always with the number of children.</p></div>
         <div className="row"><button type="button" className="btn" onClick={csv}>⬇ Export CSV (no names)</button><Link href="/tomorrow/" className="btn red">What do I teach tomorrow? →</Link></div></div>
       <div className="sumbox">
@@ -39,6 +41,7 @@ function Results() {
         <div className="stat"><small>Recheck</small><b>{sm.students.filter(r => r.rescreen_done).length}<em> of {sm.rescreen_list.length} done</em></b></div>
         <div className="stat"><small>Comprehension check · correct / scored</small><b>{b8.reduce((a, c) => a + c.correct, 0)}<em> of {b8.reduce((a, c) => a + c.scored, 0)} · {b8done.length} children complete</em></b></div>
       </div>
+      {E ? <StageChanges E={E} /> : null}
       <div className="g2">
         <div className="card pad stack sm"><h3>What to do tomorrow · initial screen flags</h3>
           {sm.recommendations.length ? <div className="reco">{sm.recommendations.map(r => <div key={r.flag}>{flagText(r.flag)}{r.students ? <small> ({r.students} of {sm.screened} children)</small> : null}</div>)}</div> : <p className="muted small">No flags yet.</p>}

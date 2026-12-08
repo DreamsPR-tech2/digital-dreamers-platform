@@ -29,16 +29,16 @@ export const NOT_LEAD = 'Only the lesson lead can control the board. You can see
 /** Use before any board command: shows the message and returns false for anyone but the lesson lead. */
 export function leadOnly() { if (canControlBoard()) return true; toast(NOT_LEAD); return false; }
 
-type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'observer' | 'class' | 'big5' | 'setup' | 'signin' | 'demo' | 'remote' | 'start';
+type Tab = 'today' | 'lesson' | 'assess' | 'results' | 'tomorrow' | 'observer' | 'class' | 'growth' | 'big5' | 'setup' | 'signin' | 'demo' | 'remote' | 'start';
 const NAV: (readonly [Tab, string] | 'sep')[] = [
   ['today', 'Today'], 'sep', ['lesson', 'Lesson'], ['assess', 'Assess'], 'sep',
   // Live view is the visitor's (Secretary's) screen: shown to an observer only, never in the teacher's menu
-  ['results', 'Results'], ['tomorrow', 'Tomorrow'], ['observer', 'Live view'], 'sep', ['class', 'Class'],
+  ['results', 'Results'], ['tomorrow', 'Tomorrow'], ['observer', 'Live view'], 'sep', ['class', 'Class'], ['growth', 'Growth'],
   // Rooms (Dec 1 site only): make a classroom, its roster and links; save and close it; reopen any saved one
   ['start', 'Rooms'],
 ];
 /** What an observer can open. Everything else sends them to the Live view. */
-const OBSERVER_TABS: Tab[] = ['observer', 'tomorrow', 'class', 'big5', 'setup', 'signin', 'demo', 'remote'];
+const OBSERVER_TABS: Tab[] = ['observer', 'tomorrow', 'class', 'growth', 'big5', 'setup', 'signin', 'demo', 'remote'];
 
 function SyncPill() {
   const { status } = useRuntime();
