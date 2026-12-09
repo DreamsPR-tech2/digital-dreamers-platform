@@ -16,8 +16,8 @@ window.WEHELP_CONFIG = {
     var j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
     if(j.sb && j.sb.url && j.sb.key && !localStorage.getItem('dreams-platform:wehelp-connect:v1'))
       localStorage.setItem('dreams-platform:wehelp-connect:v1', JSON.stringify({ url: j.sb.url, key: j.sb.key }));
-    if(j.bp !== undefined){ var st = JSON.parse(localStorage.getItem('dreams-platform:settings:v1') || '{}'); st.byPart = !!j.bp;
-      localStorage.setItem('dreams-platform:settings:v1', JSON.stringify(st)); }
+    if(j.bp !== undefined){ var st = JSON.parse(localStorage.getItem('dreams-platform:settings:v2') || '{}'); st.byPart = !!j.bp;
+      localStorage.setItem('dreams-platform:settings:v2', JSON.stringify(st)); }
     if(j.cls && j.cls.site && /^\d{4}-\d{2}-\d{2}$/.test(j.cls.date)) localStorage.setItem('dreams-platform:class:v1', JSON.stringify(j.cls));
   }catch(e){}
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}

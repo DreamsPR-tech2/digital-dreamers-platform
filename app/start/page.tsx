@@ -142,7 +142,7 @@ function Start() {
 
       <section className="card pad stack sm"><h2 className="stepttl"><i>3</i>Settings</h2>
         <label className="switchrow"><input type="checkbox" checked={set.byPart} onChange={e => setSetting('byPart', e.target.checked)} />
-          <span><b>By part</b><br /><span className="small muted">Record every child for every part of the lesson (✓ ◐ ○): the class panel on the Lesson page, the By part tab in Assess, and the part counts on the observer view. Off for Dec 1.</span></span></label>
+          <span><b>By part</b><br /><span className="small muted">Record every child for every part of the lesson (✓ ◐ ○): the class panel on the Lesson page, the By part tab in Assess, and the part counts on the observer view. On by default.</span></span></label>
         <p className="tiny muted">The settings travel with the links: each device that opens one uses them.</p></section>
 
       <section className="card pad stack sm"><h2 className="stepttl"><i>4</i>Links</h2>

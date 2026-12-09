@@ -1,5 +1,5 @@
 'use client';
-/* By part (Assess, switched on in Setup; off by default since Nov 30): every child × every part of the lesson, recorded as ✓ independent · ◐ with support · ○ not yet.
+/* By part (Assess, on by default since Dec 8; can be switched off in Setup): every child × every part of the lesson, recorded as ✓ independent · ◐ with support · ○ not yet.
  * One column is in focus: by default the part on the board now, and its question is shown above the chart.
  * The focused column has the three choices as buttons; other reached parts are dropdowns; parts not reached are blank.
  * Tap a reached column's header to edit that part instead; "Catch up to live" goes back to the board's part.

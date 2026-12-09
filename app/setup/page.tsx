@@ -67,6 +67,6 @@ function AssessSettings() {
   return (
     <div className="card pad stack sm"><h3>Assess</h3>
       <label className="switchrow"><input type="checkbox" checked={set.byPart} onChange={e => { setSetting('byPart', e.target.checked); toast(e.target.checked ? 'By part is on' : 'By part is off'); }} />
-        <span><b>By part</b><br /><span className="small muted">A tab in Assess to record every child for every part of the lesson (✓ ◐ ○). Off for Dec 1. This iPad only.</span></span></label>
+        <span><b>By part</b><br /><span className="small muted">A tab in Assess to record every child for every part of the lesson (✓ ◐ ○). On by default. This iPad only.</span></span></label>
     </div>);
 }

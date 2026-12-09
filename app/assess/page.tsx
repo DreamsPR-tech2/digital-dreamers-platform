@@ -1,7 +1,7 @@
 'use client';
 /* Assess overview: where each assessment stands right now, then every child × every assessment.
  * Initial (the 9-point screen, 1:1 during parts 1–4) · Executive function (each STOP in the game) · Recheck (the bottom
- * three, the same screen at the end) · Comprehension check (box 8). By part is in Setup (off by default). */
+ * three, the same screen at the end) · Comprehension check (box 8). By part is in Setup (on by default). */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import Shell from '@/components/Shell';
