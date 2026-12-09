@@ -246,6 +246,7 @@ function LessonBody() {
     if (lead && conn && box?.id === 'intro' && (bs.here !== here || bs.total !== list.length || shown.join('|') !== names.join('|'))) send('setAttendance', here, list.length, names);
   });
   const note: [string, string] | undefined = box && c.notes[box.id];
+  const going = bs.going ? c.boxes[bs.going - 1] : null;   // the board is moving to a part tapped on the bar (Dec 8)
   const color = (b: { color: string }) => `var(--${b.color})`;
   return (
     <div className="stack">
@@ -258,7 +259,8 @@ function LessonBody() {
       {lead ? null : <p className="note viewonly"><b>You’re signed in as Assess.</b> You can see everything the lesson lead does here, but only the lesson lead controls the board. Record children in <Link href="/assess/">Assess</Link>.</p>}
       {conn ? null : <p className="note boardhint">Open the board on the classroom TV computer. {St().mode === 'synced' ? 'Sign it in with the board account; it then follows this iPad from any device.' : 'In this-device mode it must be another tab of this same browser.'}</p>}
       <div className="stack" style={{ gap: 14 }} onClickCapture={guardBoard}>
-      <LessonProgress cur={cur} />
+      <LessonProgress cur={cur} onPick={n => send('goPart', n)} />
+      {going ? null : <>
       {/* One set of controls at a time (Nov 30): on the whole board, move between parts or open one; with a part open full size, only close it. */}
       <div className="row lctl">
         {bs.open ? <button type="button" className="btn pri big lc-move" onClick={() => send('close')}>Close box</button> : <>
@@ -267,8 +269,9 @@ function LessonBody() {
           <button type="button" className="btn warn lc-move" onClick={() => send('next')}>Done, next →</button>
           <button type="button" className="btn ghost" onClick={() => send('setFlow', bs.flow === false ? 1 : 0)}>Lesson flow on board: {bs.flow === false ? 'Off' : 'On'}</button></>}
         {d.demo && sampleReady(d) ? <button type="button" data-any className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={() => { St().update(x => fillAll(x, St().now())); toast('Sample lesson filled for the 8 demo children'); }}>Fill the whole sample lesson</button> : null}
+      </div></>}
       </div>
-      </div>
+      {going ? <div className="lgoing" role="status">Transitioning to {going.title}</div> : <>
       <div className={'lessonlay' + (byPart ? '' : ' solo')}>
         <div className="stack">
           <div className="card pad stack ctlcard" style={{ ['--bc' as string]: box ? color(box) : 'var(--blue)' }} onClickCapture={guardBoard}>
@@ -285,7 +288,7 @@ function LessonBody() {
           <button type="button" className="btn" onClick={() => send('back')}>← Back</button>
           {byPart ? <a className="btn ghost pb-class" href="#class">Class{box ? ` ${list.filter(s => s.present !== false && s.obs?.[box.id]).length}/${list.filter(s => s.present !== false).length}` : ''}</a> : null}
           <button type="button" className="btn warn" onClick={() => send('next')}>Done, next →</button></>}
-      </nav>
+      </nav></>}
     </div>
   );
 }

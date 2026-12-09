@@ -1,87 +1,64 @@
 'use client';
-/* My class (Nov 30): the class's progress on the Puerto Rico Department of Education (DEPR) standards for this lesson,
- * the same ones the observer view lists (lib/standards.ts), from what the team records.
- *  1 By standard: for each standard, children here who met it, met it with support, are not yet there, or have no
- *    evidence. The kindergarten English Program, then Español and Social Studies.
- *  2 Each child: ✓ ◐ ○ for each standard (the reader level is placement only) and their initial screen. Tap a child to open
- *    their page (not for observers).
- *  3 How the lesson feeds the standards: which record counts toward which code.
- * A record is evidence on the lesson's tasks, not mastery of the standard. Observers can view this page. */
-import { useRouter } from 'next/navigation';
-import Shell, { isObserver } from '@/components/Shell';
-import { result, students, useRuntime } from '@/lib/runtime';
-import { DEPR, DEPR_CODES, SOURCE_DEPR, deprStatus, type DeprMark, type DeprResult } from '@/lib/standards';
+/* My class (Nov 30; Dec 8 on the engine's stages): the class's progress on this unit's skills, in the same words as
+ * Lesson, Results and Tomorrow (components/EnginePlan.tsx):
+ *  1 By skill: for each skill, grouped by area, how many children here are at each stage (No stage yet, Not yet,
+ *    Acquiring, Independent and up). Skills with no records yet are listed as such.
+ *  2 Each child, skill by skill: the same chart as Results; tap a cell for the answers behind it.
+ *  3 How the lesson feeds the skills: which record counts toward which skill.
+ * Stages come from the assessment engine (lib/engine/), never from a single record. Observers can view this page. */
+import Shell from '@/components/Shell';
+import { useRuntime } from '@/lib/runtime';
+import { DEPR, DEPR_CODES, SOURCE_DEPR, areaName, byArea, stdName } from '@/lib/standards';
 import { useSettings } from '@/lib/settings';
-import { Avatar, LevelPill } from '@/components/ui';
+import { useEngine } from '@/lib/engine/useEngine';
+import { EachChild, measureName } from '@/components/EnginePlan';
+import type { Stage } from '@/lib/engine/engine';
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="class">{rt.ready ? <Class /> : null}</Shell>; }
 
-const ICON: Record<DeprMark, string> = { met: '✓', sup: '◐', not: '○' };
-const WORD: Record<DeprMark, string> = { met: 'met', sup: 'with support', not: 'not yet' };
-const G8 = DEPR_CODES.filter(c => DEPR[c].program === 'English'), K = DEPR_CODES.filter(c => DEPR[c].program !== 'English');
-const SOURCE_NAME: Record<string, string> = {
-  'item:3': 'Initial screen item 3 · receptive vocabulary', 'item:4': 'Initial screen item 4 · expressive vocabulary', 'item:5': 'Initial screen item 5 · two-step direction',
-  'item:6': 'Initial screen item 6 · target sound /h/', 'item:7': 'Initial screen item 7 · anchor sentence “We help.”', 'item:8': 'Initial screen item 8 · sentence frame (bonus)',
-  'comp:C0': 'Comprehension check · identifies a story character', 'comp:C1': 'Comprehension check · identifies the lost object', 'comp:C2': 'Comprehension check · recalls a story event',
-  'comp:C3': 'Comprehension check · sequences story pictures', 'comp:C4': 'Comprehension check · communicates how someone helped', 'reader': 'Comprehension check · reader level',
-  'obs:move': 'Class panel (By part) · Move together', 'obs:pep': 'Class panel (By part) · Learn with Pep', 'obs:sent': 'Class panel (By part) · Make Sentences', 'obs:close': 'Class panel (By part) · Closing',
-  'obs:read': 'Class panel (By part) · Read together', 'obs:comp': 'Class panel (By part) · Comprehension',
-};
-
-function Cell({ r }: { r: DeprResult | undefined }) {
-  if (!r) return <td className="dp none" title="No evidence yet">—</td>;
-  return <td className={'dp ' + r.mark} title={`${WORD[r.mark]} · ${r.source}`}>{r.level ? `L${r.level}` : ICON[r.mark]}</td>;
-}
+/** The bar's four bands, in the stage words every page uses. Independent, Generalized and Maintained share one band. */
+const BANDS: { id: string; name: string; stages: Stage[] }[] = [
+  { id: 'ny', name: 'Not yet', stages: ['Not yet'] },
+  { id: 'acq', name: 'Acquiring', stages: ['Acquiring'] },
+  { id: 'ind', name: 'Independent or higher', stages: ['Independent', 'Generalized', 'Maintained'] },
+  { id: 'none', name: 'No stage yet', stages: ['Not enough evidence'] },
+];
 
 function Class() {
-  const router = useRouter(), list = students(), viewer = isObserver(), byPart = useSettings().byPart;
-  const here = list.filter(s => s.present !== false);
-  const rows = list.map(s => ({ s, st: deprStatus(s as never, { parts: byPart }), r: result(s) }));
-  const count = (code: string) => { const n = { met: 0, sup: 0, not: 0, none: 0 };
-    rows.filter(x => x.s.present !== false).forEach(x => { const m = x.st[code]?.mark; if (m) n[m]++; else n.none++; }); return n; };
-  const open = (id: string) => { if (!viewer) router.push(`/child/?id=${id}`); };
-  const sources = Object.entries(SOURCE_DEPR).filter(([k]) => byPart || !k.startsWith('obs:'));
-
-  const ByStandard = ({ codes, title }: { codes: string[]; title: string }) => <>
-    <tr className="dgroup"><th colSpan={3}>{title}</th></tr>
-    {codes.map(code => { const n = count(code), tot = here.length || 1;
-      return <tr key={code}><td><b className="dcode">{code}</b><span className="tiny muted" style={{ display: 'block' }}>DEPR {DEPR[code].program}</span></td>
-        <td className="small">{DEPR[code].text}</td>
-        <td className="dbar"><div className="dmeter" aria-hidden="true">
-          <i className="met" style={{ width: (n.met / tot) * 100 + '%' }} /><i className="sup" style={{ width: (n.sup / tot) * 100 + '%' }} /><i className="not" style={{ width: (n.not / tot) * 100 + '%' }} /></div>
-          <span className="tiny"><b>{n.met}</b> met · <b>{n.sup}</b> with support · <b>{n.not}</b> not yet{n.none ? <span className="muted"> · {n.none} no evidence</span> : null}</span></td></tr>; })}
-  </>;
+  const byPart = useSettings().byPart, E = useEngine();
+  const cur = E ? E.plan.rows.filter(r => r.current) : [];
+  const kids = E ? [...new Set(E.plan.rows.map(r => r.child))] : [];
+  const sources = Object.entries(SOURCE_DEPR).map(([k, codes]) => [k, codes.filter(c => DEPR_CODES.includes(c))] as const)
+    .filter(([k, codes]) => codes.length && (byPart || !k.startsWith('obs:')));
+  const tag = (c: string) => <span className="std" title={`${c} · ${DEPR[c]?.text ?? ''}`}><b>{stdName(c)}</b> <small className="dcode">{c}</small></span>;
 
   return (
     <div className="stack">
       <div><h1 style={{ fontSize: '1.6em' }}>My class</h1>
-        <p className="muted small" style={{ maxWidth: 920 }}>Progress on the Puerto Rico Department of Education (DEPR) standards for this lesson: the kindergarten English Program, then Español and Social Studies
-          of the Dec 1 pilot, the same ones as the observer view. Built from what the team records; a record shows evidence on the lesson’s tasks, not mastery of the standard.</p></div>
+        <p className="muted small" style={{ maxWidth: 920 }}>Where the class is on this unit’s skills (DEPR kindergarten standards), in the same stages as Results and Tomorrow:
+          No stage yet, Not yet, Acquiring, then Independent and up. A stage comes from every answer recorded so far, never from one.</p></div>
 
       <div className="card pad stack sm">
-        <div className="spread"><h3>By standard</h3><span className="tiny muted">{here.length} children here · ✓ met · ◐ with support · ○ not yet</span></div>
+        <div className="spread"><h3>By skill</h3><span className="tiny muted">{kids.length} children · {BANDS.map(b => <span key={b.id} className="cband"><i className={'cb ' + b.id} />{b.name}</span>)}</span></div>
         <div className="tablewrap"><table className="res dtab"><tbody>
-          <ByStandard codes={G8} title="English Program" />
-          <ByStandard codes={K} title="Español and Social Studies" />
+          {byArea(DEPR_CODES).map(([area, codes]) => [
+            <tr key={'g' + area} className="dgroup"><th colSpan={2}>{areaName(area)}</th></tr>,
+            ...codes.map(code => { const rs = cur.filter(r => r.standard === code);
+              const n = BANDS.map(b => rs.filter(r => b.stages.includes(r.stage)).length), tot = kids.length || 1;
+              return <tr key={code}><td>{tag(code)}<span className="tiny muted" style={{ display: 'block' }}>{DEPR[code].text}</span></td>
+                <td className="dbar">{rs.length ? <><div className="dmeter" aria-hidden="true">{BANDS.slice(0, 3).map((b, i) => <i key={b.id} className={'cb ' + b.id} style={{ width: (n[i] / tot) * 100 + '%' }} />)}</div>
+                  <span className="tiny">{BANDS.map((b, i) => n[i] ? <span key={b.id}>{i && BANDS.slice(0, i).some((_, j) => n[j]) ? ' · ' : ''}<b>{n[i]}</b> {b.name.toLowerCase()}</span> : null)}</span></>
+                  : <span className="tiny muted">No records yet</span>}</td></tr>; })])}
         </tbody></table></div>
       </div>
 
-      <div className="card pad stack sm">
-        <div className="spread"><h3>Each child</h3><span className="tiny muted">✓ met · ◐ with support · ○ not yet · — no evidence · L = reader level{viewer ? '' : ' · tap a child to open their page'}</span></div>
-        <div style={{ overflowX: 'auto' }}><table className="b5grid dkids"><thead><tr><th>Child</th><th>Initial screen</th>
-          {[...G8, ...K].map(code => <th key={code} title={DEPR[code].text}><span className={'dlv ' + (DEPR[code].program === 'English' ? 'g8' : 'k')}>{DEPR[code].program === 'English' ? 'EN' : DEPR[code].program === 'Español' ? 'ES' : 'SS'}</span>{code.replace(/^K\./, '')}</th>)}</tr></thead>
-          <tbody>{rows.map(({ s, st, r }) => <tr key={s.id} className={s.present === false ? 'away' : ''} style={{ cursor: viewer ? 'default' : 'pointer' }} onClick={() => open(s.id)}>
-            <td className="nm"><span className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><Avatar name={s.name} /><span><b style={{ color: 'var(--navy)' }}>{s.name}</b>
-              {s.present === false ? <span className="tiny muted" style={{ display: 'block' }}>not here</span> : null}</span></span></td>
-            <td>{r.complete ? <span className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>{r.start_total !== null ? <span className="pill">{r.start_total}/9</span> : null}<LevelPill L={r.start_level} /></span> : <span className="pill wait">Not screened</span>}</td>
-            {[...G8, ...K].map(code => <Cell key={code} r={st[code]} />)}</tr>)}</tbody></table></div>
-      </div>
+      {E ? <EachChild E={E} /> : null}
 
       <div className="card pad stack sm">
-        <h3>How the lesson feeds the standards</h3>
-        <p className="tiny muted">Recorded during the lesson; no separate test. Each record counts toward the standards the kindergarten master list assigns it. SEL and executive function (Go/Stop, Brain Break) are observations, recorded separately from these results.</p>
-        <div className="tablewrap"><table className="res"><tbody>{sources.map(([k, codes]) => <tr key={k}><td className="small">{SOURCE_NAME[k] || k}</td>
-          <td className="small">{codes.map(c => <span key={c} className="pill" title={DEPR[c].text} style={{ marginRight: 4 }}>{c}</span>)}</td></tr>)}</tbody></table></div>
+        <h3>How the lesson feeds the skills</h3>
+        <p className="tiny muted">Recorded during the lesson; no separate test. Each record counts toward the skills the kindergarten master list assigns it. SEL and executive function (Go/Stop, Brain Break) are observations, recorded apart from the skills.</p>
+        <div className="tablewrap"><table className="res"><tbody>{sources.map(([k, codes]) => <tr key={k}><td className="small">{measureName(k)}</td>
+          <td className="small">{codes.map(c => <span key={c} style={{ marginRight: 10 }}>{tag(c)}</span>)}</td></tr>)}</tbody></table></div>
       </div>
     </div>);
 }

@@ -59,7 +59,7 @@
   var MIRROR = /[?&]mirror=1/.test(location.search);
   if(MIRROR) document.documentElement.classList.add('mirror');
   function snapshot(){ var g = state.game;
-    return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, pepPart:state.pepPart, sent:{level:state.sent.level, pick:state.sent.pick, pick2:state.sent.pick2}, feel:state.feel, open:typeof pres!=='undefined' && pres.mode!=='overview', date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
+    return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, pepPart:state.pepPart, sent:{level:state.sent.level, pick:state.sent.pick, pick2:state.sent.pick2}, feel:state.feel, open:typeof pres!=='undefined' && pres.mode!=='overview', going:typeof goingTo!=='undefined' ? goingTo : null, date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
       here:state.here, total:state.total, bb:state.bb, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
       level:state.level, page:state.page, seq:{placed:state.seq.placed, checked:state.seq.checked},
       comp:{part:state.comp.part, who:state.comp.who, where:state.comp.where, ext:state.comp.ext, places:state.comp.places, checked:state.comp.checked}}; }
@@ -220,6 +220,18 @@
   $('#list').innerHTML = BOXES.map(function(b){
     return '<li data-step="'+b.n+'"><span class="box"><span>'+b.n+'</span><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl"><b>'+esc(b.title)+'</b><i>'+esc(b.es)+'</i></span></li>';
   }).join('');
+  // Lesson bar (Dec 8): replaces the Lesson flow column on the right. One track in the boxes' colours across the top of
+  // the board, a labeled stop per part; tapping a stop does what the Lesson page's bar does (goPart).
+  $('#lbStops').innerHTML = BOXES.map(function(b){
+    return '<li data-step="'+b.n+'" style="--c:var(--'+b.color+')"><button type="button" aria-label="Go to part '+b.n+', '+esc(b.title)+'"><span class="lb-pt"></span><span class="lb-l"><b><em>'+b.n+'</em>'+esc(b.title)+'</b><i>'+esc(b.es)+'</i></span></button></li>';
+  }).join('');
+  var stops = $$('#lbStops li');
+  // stops are as wide as their labels need, so place the colours and the big dot at each stop's real centre
+  function lbCentres(){ var W = $('#lbStops').offsetWidth || 1; return stops.map(function(li){ return (li.offsetLeft + li.offsetWidth/2)/W*100; }); }
+  function placeBar(){ var c = lbCentres(), fin = state.cur > LAST, at = fin ? 100 : c[state.cur-1], cb = boxAt(Math.min(state.cur, LAST));
+    $('.lb-track').style.backgroundImage = 'linear-gradient(90deg, '+BOXES.map(function(b, i){ return 'var(--'+b.color+') '+c[i].toFixed(1)+'%'; }).join(', ')+')';
+    $('#lbRest').style.left = at+'%'; $('#lbDot').style.left = at+'%'; $('#lbDot').style.setProperty('--c', 'var(--'+(cb ? cb.color : 'c2')+')'); }
+  addEventListener('resize', function(){ placeBar(); }); if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ placeBar(); });
   $('#eyebrow').innerHTML = '<b>'+esc(C.unit.eyebrow.split(' · ')[0])+'</b> · '+esc(C.unit.eyebrow.split(' · ')[1]||'');
   $('#title').innerHTML = bi(C.unit.title, C.unit.titleEs);
   $('#asideSub').textContent = C.unit.title+' · '+C.site;
@@ -527,6 +539,9 @@
       p.classList.add(finished || n<state.cur ? 'done' : n===state.cur ? 'active' : 'upcoming'); });
     items.forEach(function(li){ var n = +li.dataset.step; li.classList.remove('active','done');
       if(finished || n<state.cur) li.classList.add('done'); else if(n===state.cur) li.classList.add('active'); });
+    stops.forEach(function(li){ var n = +li.dataset.step; li.classList.remove('active','done');
+      if(finished || n<state.cur) li.classList.add('done'); else if(n===state.cur) li.classList.add('active'); });
+    placeBar();
     var done = finished ? LAST : state.cur-1;
     $('#pbar').style.width = (done/LAST*100)+'%';
     $('#ptext').textContent = finished ? 'All done ✓' : 'Step '+state.cur+' of '+LAST;
@@ -542,9 +557,9 @@
   }
 
   // ---------- actions (also the API the teacher portal calls) ----------
-  function next(){ if(state.cur>LAST){ state.cur = 1; } else state.cur++; render(); }
-  function back(){ if(state.cur>1){ state.cur = Math.min(state.cur-1, LAST); render(); } }
-  function jump(n){ if(n>=1 && n<=LAST){ state.cur = n; render(); } }
+  function next(){ cancelGo(); if(state.cur>LAST){ state.cur = 1; } else state.cur++; render(); }
+  function back(){ cancelGo(); if(state.cur>1){ state.cur = Math.min(state.cur-1, LAST); render(); } }
+  function jump(n){ cancelGo(); if(n>=1 && n<=LAST){ state.cur = n; render(); } }
   function reset(){ if(pres.mode!=='overview') return; clearTimeout(spinT); state = fresh(); render(); }
   // Today: attendance from the iPad (count, plus the first names of the children marked here, in the order they were
   // marked; the platform sends names, the pilot portal sends only the count), the date, and which part fills the open box
@@ -636,7 +651,7 @@
   // Lesson flow sidebar on/off (off = the boxes use the full width while presenting)
   function setFlow(on){ state.flow = on===undefined ? state.flow===false : !!on; renderFlow(); save(); }
   function renderFlow(){
-    var off = state.flow===false, st = $('#stage'); $('#flowBtn').setAttribute('aria-pressed', String(!off));
+    var off = state.flow===false, st = $('#stage'), fb = $('#flowBtn'); if(fb) fb.setAttribute('aria-pressed', String(!off));   // the switch left the header Dec 8; L and the iPad still toggle the bar
     if(st.classList.contains('noflow')===off) return;
     st.classList.toggle('noflow', off);
     if(pres.mode==='expanded' && pres.el){ var el = pres.el; el.style.transition = 'none'; setBox(el, stageInner()); expandedBody(el); void el.offsetWidth; el.style.transition = ''; }
@@ -705,7 +720,7 @@
   $('#next').onclick = function(){ if(pres.mode==='overview') next(); };
   $('#back').onclick = function(){ if(pres.mode==='overview') back(); };
   $('#reset').onclick = reset;
-  $('#flowBtn').onclick = function(){ setFlow(); };
+  stops.forEach(function(li){ li.querySelector('button').onclick = function(){ if(!MIRROR) goPart(+li.dataset.step); }; });
   items.forEach(function(li){ li.onclick = function(){ if(pres.mode==='overview') jump(+li.dataset.step); }; });
 
   // ---------- present mode: Enter opens the current box full size, B puts it back ----------
@@ -757,6 +772,22 @@
       if(advance!==false && state.cur<LAST) state.cur++;
       render();
     }, Math.max(PD+80, FADE+510));
+  }
+  // goPart (Dec 8): the Lesson page's labeled stops. Close the open box if there is one, walk the highlight back or
+  // forward one square at a time to part n, then open it full size. A new tap while walking takes over from there.
+  // While it moves, the snapshot carries `going` (the part it is heading to) so the Lesson page can grey out its controls.
+  var hopT = null, HOP = 260, goingTo = null;
+  function cancelGo(){ if(goingTo===null) return; clearTimeout(hopT); goingTo = null; announce(); }
+  function goPart(n){ n = +n; if(!(n>=1 && n<=LAST)) return;
+    if(pres.mode==='expanded' && state.cur===n && goingTo===null) return;  // already open on that part
+    clearTimeout(hopT); goingTo = n; announce();
+    (function walk(){
+      if(pres.mode==='expanded'){ collapse(false); }
+      if(pres.mode!=='overview'){ hopT = setTimeout(walk, 120); return; } // wait out an open or close in progress
+      if(state.cur>LAST){ state.cur = n; render(); }
+      if(state.cur!==n){ state.cur += state.cur<n ? 1 : -1; render(); hopT = setTimeout(walk, HOP); return; }
+      hopT = setTimeout(function(){ if(state.cur===n) expand(); hopT = setTimeout(function(){ goingTo = null; announce(); }, PD+120); }, HOP);
+    })();
   }
   window.addEventListener('resize', function(){ if(pres.mode==='expanded' && pres.el){ var el = pres.el; el.style.transition = 'none'; setBox(el, stageInner()); expandedBody(el); void el.offsetWidth; el.style.transition = ''; } });
 
@@ -832,7 +863,7 @@
   fit(); setTimeout(fit, 300);
 
   // ---------- control surface for the teacher portal ----------
-  var API = { goto:jump, next:next, back:back, open:expand, close:function(){ collapse(false); },
+  var API = { goto:jump, goPart:goPart, next:next, back:back, open:expand, close:function(){ collapse(false); },
     setAttendance:setAttendance, showDate:showDate, setDateStep:setDateStep, nextDatePiece:nextDatePiece, setIntroPart:setIntroPart, setBrainBreak:setBrainBreak,
     gamePhase:gamePhase, spin:spin, setPlace:setPlace, signal:signal,
     setWord:setWord, setLetter:setLetter, setPepPart:setPepPart, feel:feel, setFeel:setFeel, clearFeel:clearFeel, setSentLevel:setSentLevel, setSentPick:setSentPick, say:say, sayCurrent:sayCurrent, setFlow:setFlow,

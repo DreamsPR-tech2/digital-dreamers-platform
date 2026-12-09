@@ -9,10 +9,12 @@ import { useRuntime } from '@/lib/runtime';
 import { useEngine } from '@/lib/engine/useEngine';
 import { checkpointCsv, growthReport, type CheckpointDef, type Movement } from '@/lib/engine/growth';
 import { STAGES, type Stage } from '@/lib/engine/engine';
-import { DEPR } from '@/lib/standards';
+import { DEPR, stdName } from '@/lib/standards';
 import { toast } from '@/components/ui';
+import { flagOn } from '@/lib/flags';
 
-export default function Page() { const rt = useRuntime(); return <Shell tab="growth">{rt.ready ? <Growth /> : null}</Shell>; }
+// Behind the 'growth' flag (Dec 8): hidden from the menu, and this page says so, unless the flag is on (lib/flags.ts)
+export default function Page() { const rt = useRuntime(); return <Shell tab="growth">{rt.ready ? (flagOn('growth') ? <Growth /> : <p className="empty">Growth isn’t turned on for this site yet.</p>) : null}</Shell>; }
 
 const pct = (x: number | null) => (x === null ? '–' : Math.round(x * 100) + '%');
 const num = (x: number | null, d = 0) => (x === null ? '–' : x.toFixed(d));
@@ -81,12 +83,12 @@ function Growth() {
       {R.movement.map(m => <MovementTable key={m.from + m.to} m={m} />)}
 
       <section className="card pad stack sm"><h2 className="stepttl"><i>3</i>By standard <span className="muted small">at {last.name}</span></h2>
-        <div className="tablewrap"><table className="res"><thead><tr><th>Standard</th><th>Language</th><th>Children</th><th>On track</th><th>Lasting</th><th>Started</th><th>Reached Independent</th><th>Median days</th></tr></thead>
+        <div className="tablewrap"><table className="res"><thead><tr><th>Skill</th><th>Language</th><th>Children</th><th>On track</th><th>Lasting</th><th>Started</th><th>Reached Independent</th><th>Median days</th></tr></thead>
           <tbody>{[...new Set(last.rows.map(r => r.standard))].map(std => {
             const rows = last.rows.filter(r => r.standard === std), p = R.pace.find(x => x.standard === std);
             const on = rows.filter(r => ['Independent', 'Generalized', 'Maintained'].includes(r.stage) || ['Independent', 'Generalized', 'Maintained'].includes(r.priorBest || '')).length;
             const lasts = rows.filter(r => ['Generalized', 'Maintained'].includes(r.stage) || ['Generalized', 'Maintained'].includes(r.priorBest || '')).length;
-            return <tr key={std}><td title={DEPR[std]?.text}><b className="dcode">{std}</b></td><td className="small">{rows[0]?.target || '–'}</td><td className="n">{rows.length}</td>
+            return <tr key={std}><td><span className="std" title={`${std} · ${DEPR[std]?.text ?? ''}`}><b>{stdName(std)}</b> <small className="dcode">{std}</small></span></td><td className="small">{rows[0]?.target || '–'}</td><td className="n">{rows.length}</td>
               <td className="n">{on}</td><td className="n">{lasts}</td><td className="n">{p?.started ?? 0}</td><td className="n">{p?.reached ?? 0}</td><td className="n">{num(p?.medianDays ?? null)}</td></tr>; })}</tbody></table></div>
       </section>
 

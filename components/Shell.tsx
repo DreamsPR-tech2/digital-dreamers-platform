@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { demoRoom, isDemo, isEmbed, St, summary, useRuntime, type Me } from '@/lib/runtime';
 import { Ico, Logo, toast, Toaster } from './ui';
+import { flagOn } from '@/lib/flags';
 
 /* Two team roles. The lesson lead controls the board. Assess (the assistant) sees everything and records children,
  * but can't control the board. Synced accounts with any other team role (teacher, tech) count as Assess.
@@ -89,7 +90,7 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
         <div className="in">
           <Link href="/today/" className="brand" aria-label="DREAMS home"><Logo h={48} /></Link>
           <nav className="nav" aria-label="Sections">
-            {NAV.filter(n => (viewer ? n !== 'sep' && OBSERVER_TABS.includes(n[0]) : n === 'sep' || (n[0] !== 'observer' && !(n[0] === 'start' && isDemo())))).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
+            {NAV.filter(n => n === 'sep' || n[0] !== 'growth' || (mounted && flagOn('growth'))).filter(n => (viewer ? n !== 'sep' && OBSERVER_TABS.includes(n[0]) : n === 'sep' || (n[0] !== 'observer' && !(n[0] === 'start' && isDemo())))).map((n, i) => n === 'sep' ? <span key={i} className="sep" /> :
               <Link key={n[0]} href={`/${n[0]}/`} className={tab === n[0] ? 'on' : ''}>
                 {n[0] === 'lesson' && rt.connected ? <span className="live" title="Board connected" /> : null}
                 {n[1]}{n[0] === 'assess' && re ? <span className="badge" title="Recheck waiting">{re}</span> : null}

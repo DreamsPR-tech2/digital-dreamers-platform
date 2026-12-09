@@ -54,6 +54,44 @@ export const DEPR: Record<string, DeprStandard> = Object.fromEntries([
   S('K.CR1.1.E', 'Follow group directions and rules (inhibitory control).', 'Physical education', 'Observation', null, 'P-ATL 5'),
   S('K.AF1.4.E', 'Model a movement sequence (cognitive flexibility).', 'Physical education', 'Observation', null, 'P-ATL 9'),
 ].map(x => [x.code, x]));
+/** Plain names and skill areas, so pages show "Says or signs words · Words" instead of a bare code (Dec 8). The code
+ * and the full DEPR wording stay available (small, and on hover). Areas are listed in teaching order. */
+export const SKILL_AREAS = [
+  { id: 'words', name: 'Words', about: 'understanding and using the Power Words' },
+  { id: 'sounds', name: 'Sounds and letters', about: 'first sounds in spoken words; letter sounds' },
+  { id: 'listening', name: 'Directions and chants', about: 'two-step directions; joining chants' },
+  { id: 'sentences', name: 'Sentences and writing', about: 'sentences from a frame; drawing and writing' },
+  { id: 'stories', name: 'Stories', about: 'who, where and what; retelling in order' },
+  { id: 'community', name: 'Community helpers', about: 'jobs and the work people do (either language)' },
+  { id: 'espanol', name: 'Español', about: 'the same skills in Spanish, during Spanish instruction' },
+  { id: 'sel', name: 'Feelings and relationships', about: 'SEL observations (never staged)' },
+  { id: 'ef', name: 'Self-control', about: 'executive-function observations (never staged)' },
+] as const;
+export type SkillArea = typeof SKILL_AREAS[number]['id'];
+const NAMES: Record<string, [string, SkillArea]> = {
+  'K.LS.4.1': ['Understands spoken words', 'words'], 'K.LS.3.1': ['Says or signs words', 'words'], 'K.LA.6.1': ['Uses words in stories', 'words'],
+  'K.FS.2.1': ['Hears first sounds', 'sounds'], 'K.FS.3.1a': ['Letter sounds', 'sounds'],
+  'K.LS.1.1b': ['Follows two-step directions', 'listening'], 'K.LS.1.1d': ['Joins chants', 'listening'],
+  'K.LS.5.1a': ['Makes sentences', 'sentences'], 'K.W.8.1': ['Draws and writes', 'sentences'],
+  'K.R.3.1L': ['Who, where, what in a story', 'stories'], 'K.LS.7.1a': ['Retells in order', 'stories'],
+  'K.CC.3.1': ['Jobs and the work people do', 'community'], 'K.DP.5.2': ["Public workers' tasks", 'community'],
+  'K.L.5.1c': ['Matches Spanish words', 'espanol'], 'K.L.5.1e': ['Names words in Spanish', 'espanol'], 'K.AO.4.1': ['Follows Spanish directions', 'espanol'],
+  'K.L.2.1l': ['Spanish letter sounds', 'espanol'], 'K.L.1.1a': ['Says a Spanish sentence', 'espanol'], 'K.AO.5.1': ['Describes in Spanish', 'espanol'],
+  'K.LLI.3.1': ['Spanish story: who, where, what', 'espanol'], 'K.L.1.1f': ['Narrates with verbs in Spanish', 'espanol'],
+  'K.F.5': ['Expresses feelings', 'sel'], 'K.P.1': ['Calms down', 'sel'], 'K.P.5': ['Shows empathy', 'sel'], 'K.DP.6.1': ['Shows courtesy', 'sel'], 'K.CCD.4.1': ['Makes fair choices', 'sel'],
+  'K.CR1.1.E': ['Stops on cue', 'ef'], 'K.AF1.4.E': ['Switches to a new rule', 'ef'],
+};
+/** The plain name of a standard ("Says or signs words"); an unknown code is shown as itself. */
+export const stdName = (code: string) => NAMES[code]?.[0] ?? code;
+/** The skill area id of a standard; unknown codes go last. */
+export const stdArea = (code: string): SkillArea | 'other' => NAMES[code]?.[1] ?? 'other';
+export const areaName = (id: string) => SKILL_AREAS.find(a => a.id === id)?.name ?? 'Other';
+/** Codes grouped by skill area, in teaching order: [[area, codes], …]. */
+export function byArea(codes: string[]): [string, string[]][] {
+  const order = [...SKILL_AREAS.map(a => a.id as string), 'other'];
+  const m = new Map<string, string[]>(); for (const c of codes) { const a = stdArea(c); if (!m.has(a)) m.set(a, []); m.get(a)!.push(c); }
+  return order.filter(a => m.has(a)).map(a => [a, m.get(a)!]);
+}
 /** The staged (Skill) codes: what progress, evidence counts and tomorrow's plan are about. */
 export const DEPR_CODES = Object.keys(DEPR).filter(c => DEPR[c].kind === 'Skill');
 /** SEL and executive-function codes: observed and shown on their own, never mixed with the skill results. */

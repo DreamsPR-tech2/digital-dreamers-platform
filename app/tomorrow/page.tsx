@@ -1,8 +1,8 @@
 'use client';
-/* Tomorrow (Dec 7): 1 what we collected today, then the assessment engine's plan (components/EnginePlan.tsx,
- *  lib/engine/): the safety net, the class, the changes the lead accepts or skips, the focus children, what waits,
- *  and each child's stage. Tomorrow's board settings still come from lib/tomorrow.ts (reader level, Brain Break,
- *  where Learn with Pep starts). */
+/* Tomorrow (Dec 8: instructions, not data): 1 set up the board, 2 the focus children and when to check them, 3 the
+ *  lesson part by part (components/EnginePlan.tsx, from the assessment engine in lib/engine/). What we collected, the
+ *  class by skill and what is waiting are folded under "The data behind this plan"; each child's stages are on Results.
+ *  Tomorrow's board settings still come from lib/tomorrow.ts (reader level, Brain Break, where Learn with Pep starts). */
 import Link from 'next/link';
 import Shell, { isObserver, leadOnly } from '@/components/Shell';
 import { C, comp, St, students, summary, useRuntime } from '@/lib/runtime';
@@ -36,25 +36,31 @@ function Tomorrow() {
     ['STOPs marked', `${here.reduce((a, s) => a + (s.stop || []).filter(Boolean).length, 0)}`], ['Rechecks', `${sm.rechecked} of ${sm.recheck_count}`],
   ];
 
+  // what the board shows differently in each part tomorrow, for the part-by-part plan
+  const boardNote: Record<string, string> = {
+    ready: bbName ? `Brain Break: ${bbName}` : '', read: B.level ? `Reader set to Level ${B.level}` : '',
+    pep: `Start the Power Words on ${c.words[B.word]?.en.toUpperCase()} and the letters on ${c.letters[B.letter]?.L} · ${c.letters[B.letter]?.word}`,
+  };
+  const collectedEl = <div className="stack sm"><h3>What we collected today</h3>
+    <div className="tstats">{collected.map(([k, v]) => <div key={k}><b>{v}</b><span>{k}</span></div>)}</div>
+    <p className="tiny muted">Not scored (NS) and not administered never count. {E ? `${E.today.length} observations came from today’s records.` : ''}</p></div>;
+
   return (
     <div className="stack printpaged">
       <div className="hero">
         <div><div className="hk">Tomorrow · We Help! day 2</div><h1>{P.label}</h1>
-          <p>Built by fixed rules from every day recorded so far: what we collected → where each child is on each standard → what changes tomorrow. Every line shows its numbers. Accept, change or skip each lesson change; your decision is saved and the engine reads it tomorrow.</p></div>
+          <p>What to do differently tomorrow: set up the board, know your focus children and when to check them, then follow the lesson part by part. Accept, change or skip each child’s lesson change; your decision is saved and the engine reads it tomorrow.</p></div>
         <div className="row noprint" style={{ justifyContent: 'flex-end' }}><button className="btn white" type="button" onClick={() => window.print()}>Print</button></div>
       </div>
 
-      <section className="card pad stack sm"><h2 className="stepttl"><i>1</i>What we collected today</h2>
-        <div className="tstats">{collected.map(([k, v]) => <div key={k}><b>{v}</b><span>{k}</span></div>)}</div>
-        <p className="tiny muted">Not scored (NS) and not administered never count. {E ? `${E.today.length} observations came from today’s records.` : ''}</p></section>
-
-      {E ? <EnginePlan E={E} viewer={viewer} /> : null}
-
-      <section className="card pad stack sm"><div className="spread"><div><h3>Tomorrow’s board</h3><p className="tiny muted">From today’s records only. The research plan moves reader level to the median of 3 readings and the start word to the spaced-review schedule; until then, treat these as suggestions.</p></div>
+      <section className="card pad stack sm"><div className="spread"><div><h2 className="stepttl"><i>1</i>Before class: set up the board</h2><p className="tiny muted">From today’s records only. The research plan moves reader level to the median of 3 readings and the start word to the spaced-review schedule; until then, treat these as suggestions.</p></div>
         {viewer ? null : <button className="btn navy noprint" type="button" onClick={applyBoard}><Ico n="board" s={16} c="#fff" /> Set up tomorrow’s board</button>}</div>
         <div className="tstats four">{([['Reader', B.level ? `Level ${B.level}` : '–', P.boardWhy.level], ['Brain Break', bbName || 'Teacher picks', P.boardWhy.bb],
           ['Learn with Pep: words start on', c.words[B.word]?.en.toUpperCase(), P.boardWhy.word], ['Learn with Pep: letters start on', `${c.letters[B.letter]?.L} · ${c.letters[B.letter]?.word}`, P.boardWhy.letter]] as [string, string, string][])
           .map(([k, v, why]) => <div key={k}><b>{v}</b><span>{k}</span><small>{why}</small></div>)}</div></section>
+
+      {E ? <EnginePlan E={E} viewer={viewer} boardNote={boardNote} collected={collectedEl} /> : null}
+
 
     </div>);
 }

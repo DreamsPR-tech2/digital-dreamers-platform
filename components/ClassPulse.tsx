@@ -10,7 +10,8 @@ import { BOX_OBS, DOMAIN, domainOf } from '@/lib/big5';
 import { fillBox, sampleReady } from '@/lib/sample';
 import { Avatar, LevelPill, toast } from './ui';
 
-const OBS: [Obs, string, string][] = [['ok', '✓', 'Independent'], ['sup', '◐', 'With support'], ['no', '○', 'Missed'], ['nr', '–', 'No response (not counted as a miss)']];
+// one answer, in the words every page uses (Dec 8): ✓ On their own · ◐ With help · ○ Missed · – No response
+const OBS: [Obs, string, string][] = [['ok', '✓', 'On their own'], ['sup', '◐', 'With help'], ['no', '○', 'Missed'], ['nr', '–', 'No response (never counted as a miss)']];
 
 function QcMini({ s }: { s: Student }) {
   const r = result(s);
@@ -27,7 +28,7 @@ export default function ClassPulse({ box, title = 'Class · live' }: { box: stri
     <aside className="card pulse" id="class" aria-label="Class panel">
       <div className="ph stack sm">
         <div className="spread"><h3>{title}</h3>{item ? <span className="pill blue">{rec} of {here.length} recorded</span> : null}</div>
-        {item ? <p className="small"><b>This box:</b> {item.label}{item.b5 ? <> · <span className="sw" style={{ background: domainOf(item.b5).color }} /> {DOMAIN[domainOf(item.b5).id].name}</> : <span className="muted"> · regulation (outside the Big 5)</span>}</p>
+        {item ? <p className="small"><b>This part:</b> {item.label}{item.b5 ? <> · <span className="sw" style={{ background: domainOf(item.b5).color }} /> {DOMAIN[domainOf(item.b5).id].name}</> : <span className="muted"> · regulation (outside the Big 5)</span>}</p>
           : <p className="small muted">Move the board to a box to record it here.</p>}
       </div>
       <div>
@@ -44,7 +45,7 @@ export default function ClassPulse({ box, title = 'Class · live' }: { box: stri
               <div style={{ minWidth: 0 }}>
                 <Link href={`/child/?id=${s.id}`} className="nm" style={{ textDecoration: 'none' }}><span>{s.name}</span>{s.present === false ? <span className="pill wait">not here</span> : null}</Link>
                 <div className="row" style={{ gap: 8 }}>
-                  <div className="dots" aria-label="Boxes">{boxes.map(b => <i key={b.id} className={(s.obs?.[b.id] || '') + (b.id === box ? ' cur' : '')} title={`${b.n} ${b.title}: ${s.obs?.[b.id] || 'not recorded'}`} />)}</div>
+                  <div className="dots" aria-label="Lesson parts">{boxes.map(b => <i key={b.id} className={(s.obs?.[b.id] || '') + (b.id === box ? ' cur' : '')} title={`${b.n} ${b.title}: ${s.obs?.[b.id] || 'not recorded'}`} />)}</div>
                   <QcMini s={s} />
                   {st.length ? <span className="qcmini">✋ {st.filter(v => v === 'Y').length}/{st.length}</span> : null}
                 </div>

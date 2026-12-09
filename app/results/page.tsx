@@ -5,7 +5,7 @@ import Shell from '@/components/Shell';
 import { C, flagText, St, students, summary, useRuntime } from '@/lib/runtime';
 import { BIG5, todayDomainScore, todayEvidence, levelOf, LEVELS } from '@/lib/big5';
 import { Avatar, fmtTime, LevelPill, toast } from '@/components/ui';
-import { StageChanges } from '@/components/EnginePlan';
+import { EachChild, StageChanges } from '@/components/EnginePlan';
 import { useEngine } from '@/lib/engine/useEngine';
 
 const HELP: [string, string][] = [['help_asked', 'Asked for help'], ['help_offered', 'Offered help'], ['support', 'Used support']];
@@ -42,22 +42,23 @@ function Results() {
         <div className="stat"><small>Comprehension check · correct / scored</small><b>{b8.reduce((a, c) => a + c.correct, 0)}<em> of {b8.reduce((a, c) => a + c.scored, 0)} · {b8done.length} children complete</em></b></div>
       </div>
       {E ? <StageChanges E={E} /> : null}
+      {E ? <EachChild E={E} /> : null}
       <div className="g2">
         <div className="card pad stack sm"><h3>What to do tomorrow · initial screen flags</h3>
           {sm.recommendations.length ? <div className="reco">{sm.recommendations.map(r => <div key={r.flag}>{flagText(r.flag)}{r.students ? <small> ({r.students} of {sm.screened} children)</small> : null}</div>)}</div> : <p className="muted small">No flags yet.</p>}
           {re.length ? <p className="small muted">Recheck (same screen again, bottom {window.WeHelpScoring.RECHECK_N}): {re.map(r => { const k = sm.students.indexOf(r); return `${list[k].name} ${r.start_total ?? '–'} → ${r.re_total ?? r.re_partial_total}`; }).join(' · ')}.</p> : null}
-          <Link href="/tomorrow/" className="small">See the full plan for tomorrow, box by box →</Link></div>
+          <Link href="/tomorrow/" className="small">See tomorrow’s plan, part by part →</Link></div>
         <div className="card pad stack sm"><h3>Big 5 · evidence from today’s lesson</h3>
           {dom.map(({ b, n, a }) => <div key={b.id} className="bar" style={{ gridTemplateColumns: '1fr 120px 92px' }}>
             <span style={{ color: 'var(--navy)' }}><span className="sw" style={{ background: b.color }} /> {b.name}</span>
             <span className="tr"><i style={{ width: (a ?? 0) + '%', background: b.color }} /></span>
             <span>{a === null ? 'no evidence' : `${LEVELS[levelOf(a)!]} · ${n}`}</span></div>)}
-          <p className="tiny muted">From the box observations and initial screen items. Executive function and Brain Break are recorded outside the Big 5.</p></div>
+          <p className="tiny muted">From the lesson-part marks and initial screen items. Executive function and Brain Break are recorded outside the Big 5.</p></div>
       </div>
       <div className="card pad stack sm"><h3>Brain Break and game</h3>
         <p className="small"><b>Brain Break:</b> {act.brainBreaks.length ? act.brainBreaks.map(u => `${bbName(u.id)} (${fmtTime(u.at)}${u.by ? ', ' + u.by : ''})`).join(' · ') : 'none picked'}</p>
         <p className="small"><b>Game:</b> {ev.length ? ev.map((e, i) => <span key={i}>{i ? ' → ' : ''}{e.t} <span className="muted">{fmtTime(e.at)}</span></span>) : 'not played yet'}</p></div>
-      <div className="tablewrap"><table className="res"><thead><tr><th>#</th><th>Child</th><th>Here</th><th>Boxes ✓</th><th>Start</th><th>Target</th><th>Start level</th><th>Recheck</th><th>Comprehension check</th><th>Stop</th><th>Game notes</th></tr></thead>
+      <div className="tablewrap"><table className="res"><thead><tr><th>#</th><th>Child</th><th>Here</th><th>Parts ✓</th><th>Start</th><th>Target</th><th>Start level</th><th>Recheck</th><th>Comprehension check</th><th>Stop</th><th>Game notes</th></tr></thead>
         <tbody>{list.map((s, i) => { const r = sm.students[i], st = (s.stop || []).filter(Boolean), ob = Object.values(s.obs || {});
           return <tr key={s.id} className="click" onClick={() => router.push(`/child/?id=${s.id}`)}>
             <td>{s.no}</td><td><span className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><Avatar name={s.name} /><b>{s.name}</b></span></td>

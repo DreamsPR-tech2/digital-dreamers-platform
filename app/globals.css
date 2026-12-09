@@ -797,6 +797,23 @@ html.presenting .liveview { height: calc(100vh - 20px); border-radius: 14px; }
 .lp-next { text-align: right; }
 .lp-now { color: var(--navy); font-weight: 800; font-size: 1.05em; text-align: center; }
 .lp-now i { font-weight: 500; color: var(--ink-3); font-size: .85em; margin-left: 4px; }
+/* Lesson page (Dec 8): a tappable, labeled stop for each part, sitting on the bar */
+.lprog-tap { gap: 0; }
+.lprog-tap .lprog-dot { pointer-events: none; z-index: 2; }
+.lprog-stops { list-style: none; margin: -13px 0 0; padding: 0; display: grid; position: relative; z-index: 1; }
+.lprog-stops button { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0 2px 6px; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.lprog-stops button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.lps-dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--bc); box-sizing: border-box; transition: transform .15s; }
+.lp-done .lps-dot { background: #fff; border-color: #fff; box-shadow: 0 0 0 1px rgba(16,42,94,.18); }
+.lp-on .lps-dot { visibility: hidden; }
+.lprog-stops button:hover .lps-dot, .lprog-stops button:active .lps-dot { transform: scale(1.35); }
+.lps-l { font-size: .85em; font-weight: 600; color: var(--ink-3); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; padding-top: 6px; }
+.lps-l em { font-style: normal; font-weight: 800; margin-right: 4px; }
+.lp-done .lps-l { color: #5B6677; }
+.lp-on .lps-l { color: var(--navy); font-weight: 800; }
+.lp-on .lps-l em { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 6px; background: var(--bc); color: #fff; }
+.lprog-stops button:hover .lps-l { color: var(--navy); }
+.lgoing { background: #D9DDE3; border-radius: 16px; min-height: 360px; display: grid; place-items: center; padding: 24px; text-align: center; color: #4A5568; font-weight: 800; font-size: 1.35em; }
 
 /* ---------- executive Live view (observer overview; components/ExecDashboard.tsx) ----------
  * Semantic colour: navy = standards and structure · blue = live instruction · teal = evidence and progress ·
@@ -1067,6 +1084,19 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .dtab td { vertical-align: middle; }
 .dtab .dgroup th { text-align: left; background: var(--canvas); color: var(--navy); font-size: .85em; letter-spacing: .04em; text-transform: uppercase; padding: 6px 10px; }
 .dcode { color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A standard shown by its plain name, with the code small beside it (Dec 8) */
+.std b { color: var(--navy); } .std .dcode { font-size: .78em; color: var(--ink-3); font-weight: 600; margin-left: 2px; }
+.fdrop { border-top: 1px solid var(--no-soft); padding: 4px 0; }
+.fdrop > summary { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; cursor: pointer; list-style: none; font-size: .9em; color: var(--navy); font-weight: 600; }
+.fdrop > summary::-webkit-details-marker { display: none; }
+.fdrop > summary::before { content: '▸'; color: var(--ink-3); font-size: .85em; } .fdrop[open] > summary::before { content: '▾'; }
+.fdrop > summary > span:first-of-type { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fdrop > div { padding: 3px 0 2px 14px; }
+.fdrop .pill { flex: none; } .pill.thin { outline: 1.5px dashed currentColor; outline-offset: 1px; }
+@media print { .fdrop > div { display: block; } }
+table.res tr.grp td { background: var(--canvas); color: var(--navy); font-weight: 700; font-size: .82em; letter-spacing: .02em; padding-top: 6px; padding-bottom: 6px; }
+.skrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 2px 0; }
+.skrow .skname { flex: 1 1 auto; min-width: 0; font-size: .9em; }
 .dbar { width: 34%; min-width: 240px; }
 .dmeter { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--no-soft); margin-bottom: 4px; }
 .dmeter i { display: block; height: 100%; }
@@ -1156,3 +1186,47 @@ html.presenting .xd { height: calc(100vh - 20px); min-height: 0; }
 .xd-n.upcoming .ring { background: #E7ECF2; }
 .xd-n.done .ring > span { background: #5CCBFF; }
 .xd-n.active .ring { box-shadow: 0 0 0 4px #C9EEFF; }
+
+/* Tomorrow · Each child chart (Dec 8): skills down the left, a column per child */
+table.kidgrid th:not(:first-child), table.kidgrid td:not(:first-child) { text-align: center; }
+table.kidgrid td:first-child, table.kidgrid th:first-child { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 210px; }
+table.kidgrid th:first-child { background: var(--canvas); }
+table.kidgrid tr.grp td:first-child { background: inherit; }
+table.kidgrid td { padding: 6px 6px; }
+.kcell { border: 0; cursor: pointer; font: inherit; font-size: .78em; font-weight: 700; min-width: 34px; justify-content: center; position: relative; }
+.kcell small { font-weight: 600; opacity: .8; }
+.kcell.on { outline: 2px solid var(--navy); outline-offset: 1px; }
+.kflag { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--gold); color: #fff; font-size: .85em; margin-left: 2px; }
+.kdetail { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: var(--canvas); }
+
+/* Tomorrow as instructions (Dec 8): focus children with when, then the lesson part by part */
+.rfocus { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.rfocus li > b { color: var(--navy); margin-right: 10px; }
+.rfocus li > span { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
+.rpart { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--canvas); border: 1px solid var(--line); font-weight: 700; font-size: .875em; color: var(--navy); }
+.rpart em { font-style: normal; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--bc, var(--ink-3)); color: #fff; font-size: .85em; }
+.rpart small { font-weight: 500; color: var(--ink-3); }
+.rstep { border-left: 5px solid var(--bc); border-radius: 10px; background: #fff; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.rhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rhead h3 { margin: 0; color: var(--navy); }
+.rn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 7px; background: var(--bc); color: #fff; font-weight: 800; align-self: center; }
+.rdo ul { margin: 4px 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 3px; }
+.rchange { background: var(--gold-soft); border-radius: 8px; padding: 8px 10px; }
+.rgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.rgroup { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 8px; background: var(--canvas); }
+.rgroup .pill { align-self: flex-start; }
+.rdata > summary { cursor: pointer; list-style: revert; }
+.rdata[open] > summary { margin-bottom: 8px; }
+
+/* Results · Each child: the answers behind a cell, newest first */
+.kans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.kans li { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: .9em; }
+.kans li:last-child { border-bottom: 0; }
+.kans .kd { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.kans .tiny { grid-column: 2 / -1; }
+
+/* Class · By skill (Dec 8): the bar's bands in the stage colours the pills use */
+.cband { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; }
+.cband .cb { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.cb.ny { background: var(--red-d); } .cb.acq { background: var(--gold-b); } .cb.ind { background: var(--teal-d); } .cb.none { background: var(--no-soft); border: 1px solid var(--line); }
+.dmeter i.cb { border-radius: 0; }
