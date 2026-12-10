@@ -1400,3 +1400,48 @@ header{grid-template-columns:auto auto minmax(0,1fr);gap:36px}
 #lbStops li.active .lb-l{color:var(--navy)}
 #lbStops li.active .lb-l b{font-weight:800}
 #lbStops li.active .lb-l em{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:6px;background:var(--c);color:#fff}
+
+/* ---------- Dec 10: feelings emoji, Today we will in two columns, Closing "What we learned today" ---------- */
+/* Feelings: round emoji faces (SVG) instead of the kid figures; the existing heights still apply */
+.face svg.fig{width:auto;aspect-ratio:1/1;overflow:visible}
+/* Today we will: parts 1–5 and 6–9 side by side, a check box per part, the picture right beside its title */
+.td-plan.td-cols{flex-direction:row;gap:8px}
+.td-col{flex:1 1 0;min-width:0;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:4px}
+.td-cols .prow{gap:6px;min-height:0;overflow:hidden}
+.td-cols .prow .bi{white-space:normal;line-height:1.05}
+.td-cols .prow .p-art{margin-left:0;height:100%;max-height:none;max-width:34%;width:auto;flex:none;object-fit:contain}
+.pck{flex:none;width:16px;height:16px;border-radius:4px;border:2.5px solid var(--pc,var(--c2));background:#fff;display:grid;place-items:center}
+.prow.done{opacity:.8}
+.prow.done .pck{background:var(--c2);border-color:var(--c2)}
+.prow.done .pck::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.panel.big .td-plan.td-cols{padding:4px 3%;gap:16px;min-height:0}
+.panel.big .td-col{gap:8px}
+.panel.big .td-cols .prow{gap:12px;padding:3px 14px}
+.panel.big .td-cols .prow .bi{font-size:15px;min-width:0}
+.panel.big .td-cols .prow .bi i{font-size:.75em}
+.panel.big .td-cols .prow .p-art{height:100%;max-width:38%}
+.panel.big .pck{width:26px;height:26px;border-radius:6px;border-width:3px}
+.panel.big .prow.done .pck::after{width:8px;height:14px;border-width:0 4px 4px 0}
+/* Closing: the exit ticket beside "What we learned today" (feelings check-out and angel moment off for now) */
+.cls{grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"exit learn"}
+.cls-learn{grid-area:learn;justify-content:flex-start!important;gap:4px!important;padding-top:6px!important}
+.cls-learn .ititle{display:block;margin:0 0 0 18px;font-size:12px;color:var(--navy)}
+.cls-learn .ititle .bi{align-items:center}
+.cls-grp{width:100%;min-height:0;display:flex;flex-direction:column;gap:2px}
+.cls-gt{font-size:9px;color:var(--navy)}.cls-gt .bi{flex-direction:row;gap:4px;justify-content:center}
+.cls-words{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.cls-w{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid var(--c);border-radius:10px;padding:3px}
+.cls-w img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+.cls-w .bi{font-size:10px;align-items:center;line-height:1.05;text-align:center}
+.panel:not(.big) .cls-w img{display:none}
+.panel:not(.big) .cls-w{padding:1px 2px;border-width:1.5px}
+.panel:not(.big) .cls-w .bi{font-size:8px}
+.panel:not(.big) .cls-w .bi i{display:none}
+.panel.big .cls{gap:10px;grid-template-columns:minmax(0,.95fr) minmax(0,1.7fr)}
+.panel.big .cls-learn{gap:10px!important;padding:10px 14px!important}
+.panel.big .cls-learn .ititle{font-size:24px;margin-left:26px}
+.panel.big .cls-gt{font-size:15px}
+.panel.big .cls-words{gap:10px}
+.panel.big .cls-w{border-width:3px;border-radius:14px;padding:6px}
+.panel.big .cls-w .bi{font-size:18px}
+.panel.big .cls-n{width:26px;height:26px;font-size:14px}

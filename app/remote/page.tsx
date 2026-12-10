@@ -151,11 +151,10 @@ function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
     <div className="rm-chips">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (st.level === L ? ' on' : '')} onClick={() => send('setSentLevel', L)}>Level {L}</button>)}</div>
     <div className="rm-chips">{(c.sentences.bank as { id: string; en: string }[]).map(w => <button key={w.id} type="button" className={'btn' + (st.pick === w.id ? ' on' : '')} onClick={() => send('setSentPick', w.id)}>{w.en}</button>)}</div>
   </>; }
-  if (box === 'close') { const t = bs.feel?.close || {}; return <>
+  if (box === 'close') return <>
     <h2>Closing</h2>
-    <p className="small muted">Exit ticket first, then how do you feel now? Tap a face for each answer.</p>
-    <div className="rm-chips">{(c.feelings as { id: string; en: string }[]).map(f => <button key={f.id} type="button" className="btn" onClick={() => send('feel', 'close', f.id, 1)}>{f.en} · {t[f.id] || 0}</button>)}</div>
-  </>; }
+    <p className="small muted">Exit ticket first, then “What we learned today”: point to each word on the board and say it together.</p>
+  </>;
   if (box === 'read') return <>
     <h2>Read together</h2>
     <div className="rm-chips">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (bs.level === L ? ' on' : '')} onClick={() => send('setLevel', L, 'override')}>Level {L}</button>)}</div>

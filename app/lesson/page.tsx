@@ -214,12 +214,11 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       <p className="small muted">The class fills the blank together, then each focus child makes their own sentence (say it, point, build it with cards, write, dictate or AAC). Record each focus child in the class panel.</p>
     </>;
   }
-  if (box.id === 'close') return <>   {/* Closing (Dec 7): exit ticket, feelings check-out, angel moment */}
+  if (box.id === 'close') return <>   {/* Closing (Dec 10): exit ticket, then What we learned today (feelings check-out and angel moment off for now) */}
     <h3>1 · Exit ticket</h3>
     <p className="small muted">Ask every child the one last question on today’s main standard and record it in the class panel.</p>
-    <FeelTally bs={bs} set="close" />
-    <h3>3 · Angel moment</h3>
-    <p className="small muted">Thumbs crossed, fingers spread. Celebrate participation.</p>
+    <h3>2 · What we learned today</h3>
+    <p className="small muted">The board shows today’s Power Words ({(c.words as { en: string }[]).map(w => w.en).join(', ')}) and the community helpers. Point to each word and say it together. Celebrate participation.</p>
   </>;
   if (box.id === 'read') {
     const rec = sm.class_level, curL = bs.level || null;

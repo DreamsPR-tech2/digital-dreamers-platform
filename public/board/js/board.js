@@ -126,10 +126,26 @@
     return out + '<circle r="91.6" fill="none" stroke="#fff" stroke-width="2"/><circle r="96" fill="none" stroke="#1B2A4E" stroke-width="8"/></svg>';
   }
   // Feelings faces (Nov 10 board): tap a face once per answer; the small − takes one away. Counts only, never names.
+  // Feelings faces (Dec 10): round, cute emoji faces drawn here so they look the same on every computer
+  var EMO = (function(){
+    var ink = '#3A2A1E', cheeks = '<ellipse cx="25" cy="63" rx="8" ry="5" fill="#FF7F9A" opacity=".5"/><ellipse cx="75" cy="63" rx="8" ry="5" fill="#FF7F9A" opacity=".5"/>';
+    function head(fill, rim){ return '<circle cx="50" cy="52" r="44" fill="'+fill+'" stroke="'+rim+'" stroke-width="3"/><ellipse cx="33" cy="27" rx="13" ry="6" fill="#fff" opacity=".45" transform="rotate(-28 33 27)"/>'; }
+    function eyes(cy){ return '<ellipse cx="36" cy="'+cy+'" rx="5.5" ry="7.5" fill="'+ink+'"/><ellipse cx="64" cy="'+cy+'" rx="5.5" ry="7.5" fill="'+ink+'"/><circle cx="38" cy="'+(cy-3)+'" r="2.2" fill="#fff"/><circle cx="66" cy="'+(cy-3)+'" r="2.2" fill="#fff"/>'; }
+    function line(d, w){ return '<path d="'+d+'" fill="none" stroke="'+ink+'" stroke-width="'+(w||4)+'" stroke-linecap="round" stroke-linejoin="round"/>'; }
+    function svg(inner){ return '<svg class="fig emo" viewBox="0 0 100 100" aria-hidden="true">'+inner+'</svg>'; }
+    return {
+      happy: svg(head('#FFD84D', '#E8B400')+eyes(45)+cheeks+'<path d="M32 60 Q50 82 68 60 Z" fill="#8A2E2E" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/><path d="M42 70 Q50 66 58 70 Q50 77 42 70Z" fill="#FF8C8C"/>'),
+      calm: svg(head('#A6E3CC', '#4FB58F')+line('M28 47 Q36 53 44 47')+line('M56 47 Q64 53 72 47')+cheeks+line('M40 66 Q50 73 60 66')),
+      sad: svg(head('#A3CFF5', '#4F93D1')+eyes(49)+line('M27 37 Q34 33 43 34', 3.5)+line('M73 37 Q66 33 57 34', 3.5)+cheeks+line('M38 73 Q50 63 62 73')+'<path d="M70 56 Q67 63 70 66 Q73 63 70 56Z" fill="#4FA8F0"/>'),
+      mad: svg(head('#FF9483', '#E0503C')+line('M27 34 L43 41', 4.5)+line('M73 34 L57 41', 4.5)+'<ellipse cx="36" cy="49" rx="5" ry="6" fill="'+ink+'"/><ellipse cx="64" cy="49" rx="5" ry="6" fill="'+ink+'"/>'+cheeks+line('M37 71 Q50 63 63 71')),
+      excited: svg(head('#FFB75E', '#F08A1C')+line('M28 47 Q36 37 44 47')+line('M56 47 Q64 37 72 47')+cheeks+'<path d="M30 57 H70 Q69 83 50 83 Q31 83 30 57Z" fill="#8A2E2E" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/><path d="M40 75 Q50 69 60 75 Q50 82 40 75Z" fill="#FF8C8C"/>'
+        + '<path d="M86 14 L88 21 L95 23 L88 25 L86 32 L84 25 L77 23 L84 21Z" fill="#FFE04D" stroke="#F0B400" stroke-width="1.2"/><path d="M12 20 L13.5 24 L18 25.5 L13.5 27 L12 31 L10.5 27 L6 25.5 L10.5 24Z" fill="#FFE04D" stroke="#F0B400" stroke-width="1"/>')
+    };
+  })();
   function feelFaces(set){
     return '<div class="faces" data-set="'+set+'">'+C.feelings.map(function(f, i){
       return '<button type="button" class="face" data-act="feel" data-set="'+set+'" data-f="'+f.id+'"><span class="minus" data-act="feelminus" data-set="'+set+'" data-f="'+f.id+'" aria-label="One less">−</span><span class="cnt"></span>'
-        + '<img class="fig" src="'+esc(f.img)+'" alt="">'+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
+        + (EMO[f.id] || '<img class="fig" src="'+esc(f.img)+'" alt="">')+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
       + '<div class="ftotal"><b data-total="'+set+'">0</b>'+bi('answered', 'respondieron')+'</div></div>';
   }
   var BODY = {
@@ -144,10 +160,13 @@
         +   '<i><span class="f" data-s="1">'+esc(D.weekdayEs)+',</span> <span class="f" data-s="3">'+D.day+'</span> <span class="f" data-s="2">de '+esc(D.monthEs)+'</span> <span class="f" data-s="4">de '+D.year+'</span></i></div></div>' + monthGrid() + '</section>'
         + '</div>';
     },
+    // Today we will (Dec 10): parts 1–5 and 6–9 side by side; each row is a check box, the number, the title and its
+    // picture right beside the title. Parts 1 and 2 are always checked; the rest check off as the lesson moves on.
     today: function(){
-      return '<div class="today"><div class="td-plan">'
-        + C.plan.map(function(p){ var b = boxById(p.box); return '<div class="prow" data-box="'+p.box+'" style="--pc:var(--c2);--pcl:var(--c2l)"><span class="pn">'+b.n+'</span>'+bi(b.title, b.es)+(p.art ? '<img class="p-art" src="'+esc(p.art)+'" alt="">' : ICON[p.icon])+'</div>'; }).join('')
-        + '</div></div>';
+      function row(p){ var b = boxById(p.box); return '<div class="prow" data-box="'+p.box+'" style="--pc:var(--c2);--pcl:var(--c2l)"><span class="pck" aria-hidden="true"></span><span class="pn">'+b.n+'</span>'
+        + (p.art ? '<img class="p-art" src="'+esc(p.art)+'" alt="">' : ICON[p.icon])+bi(b.title, b.es)+'</div>'; }
+      var a = C.plan.filter(function(p){ return boxById(p.box).n <= 5; }), z = C.plan.filter(function(p){ return boxById(p.box).n > 5; });
+      return '<div class="today"><div class="td-plan td-cols"><div class="td-col">'+a.map(row).join('')+'</div><div class="td-col">'+z.map(row).join('')+'</div></div></div>';
     },
     ready: function(){
       return '<div class="bb" id="bb" data-chosen=""><div class="bb-grid">'
@@ -198,9 +217,13 @@
     // Closing (Dec 7, from the Nov 10 board's Angel moment): the exit ticket, the feelings check-out, the angel moment
     close: function(){
       var K = C.closing;
+      // Dec 10: the feelings check-out and the angel moment are off for now; "What we learned today" lists the words
+      function word(w){ return '<li class="cls-w">'+(w.img ? '<img src="'+esc(w.img)+'" alt="">' : '')+bi(w.en, w.es)+'</li>'; }
       return '<div class="cls" id="cls"><section class="cls-exit"><span class="cls-n">1</span>'+bi(K.exit, K.exitEs)+'<img class="cls-pep" src="img/illo-pep-turn.png" alt=""></section>'
-        + '<section class="cls-feel"><h4 class="ititle"><span class="cls-n">2</span>'+bi(C.feelAskClose.en, C.feelAskClose.es)+'</h4>'+feelFaces('close')+'</section>'
-        + '<section class="cls-angel"><span class="cls-n">3</span><img src="'+esc(K.img)+'" alt="">'+bi(K.title, K.titleEs)+'<span class="cls-how">'+bi(K.how, K.howEs)+'</span></section></div>';
+        + '<section class="cls-learn"><h4 class="ititle"><span class="cls-n">2</span>'+bi(K.learned, K.learnedEs)+'</h4>'
+        +   '<div class="cls-grp"><b class="cls-gt">'+bi('Power Words', 'Palabras clave')+'</b><ul class="cls-words">'+C.words.map(word).join('')+'</ul></div>'
+        +   '<div class="cls-grp"><b class="cls-gt">'+bi('Community helpers', 'Ayudantes de la comunidad')+'</b><ul class="cls-words">'+C.sentences.bank.map(word).join('')+'</ul></div>'
+        + '</section></div>';
     },
     read: function(){
       return '<div class="rd"><div class="cover-ph" id="rdCover"></div><div class="rd-side"><div class="start" id="rdStart"></div><div class="lvls">'
@@ -291,7 +314,7 @@
     lastAtt = key;
   }
   function renderToday(){
-    $$('.prow').forEach(function(r){ var n = boxById(r.dataset.box).n; r.classList.toggle('done', n<state.cur); r.classList.toggle('now', n===state.cur); });
+    $$('.prow').forEach(function(r){ var n = boxById(r.dataset.box).n; r.classList.toggle('done', n<=2 || n<state.cur); r.classList.toggle('now', n>2 && n===state.cur); });
   }
   var lastBB = null;
   function renderReady(){
@@ -794,8 +817,8 @@
   // ---------- keys (inside an open box; see README) ----------
   function boxKey(e){
     var id = boxAt(state.cur).id, k = e.key, kl = k.toLowerCase(), num = (k>='1' && k<='9') ? +k : 0;
-    if(id==='intro' || id==='close'){
-      if(num && num<=C.feelings.length){ feel(id==='intro' ? 'start' : 'close', C.feelings[num-1].id, 1); return true; } }
+    if(id==='intro'){   // Dec 10: the Closing has no feelings check-out for now
+      if(num && num<=C.feelings.length){ feel('start', C.feelings[num-1].id, 1); return true; } }
     if(id==='intro'){
       if(kl==='d'){ nextDatePiece(); return true; }
       if(k==='ArrowRight'){ stepIntroPart(1); return true; } if(k==='ArrowLeft'){ stepIntroPart(-1); return true; } }

@@ -44,9 +44,11 @@ window.WEHELP = {
     { en: 'Saturday', es: 'sábado' }
   ],
 
-  // Box 2. Today we will: one row for each of boxes 3–9.
+  // Box 2. Today we will: every part of the lesson, 1–5 and 6–9 side by side (Dec 10). Parts 1 and 2 show as done.
   // Dec 1: green rows with the Nov 10 demo's illustrated kids (Pep for Learn with Pep), as on the Nov 10 board
   plan: [
+    { box: 'intro', icon: 'breath', art: 'img/illo-ready-trio.png' },
+    { box: 'today', icon: 'breath', art: 'img/ov-pep-think.png' },
     { box: 'ready', icon: 'breath', art: 'img/illo-plan-ready.png' },
     { box: 'move',  icon: 'move',   art: 'img/illo-plan-move.png' },
     { box: 'pep',   icon: 'letters', art: 'img/illo-pep-wave.png' },
@@ -270,8 +272,10 @@ window.WEHELP = {
     modes: 'Say it · point · build it with cards · write · dictate · AAC'
   },
 
-  // Box 9. Closing (ported from the Nov 10 board's Angel moment), with the exit ticket and the feelings check-out.
+  // Box 9. Closing. Dec 10: the exit ticket and "What we learned today" (the Power Words and the helpers). The feelings
+  // check-out and the angel moment are off for now (kept here so they can come back).
   closing: {
+    learned: 'What we learned today', learnedEs: 'Lo que aprendimos hoy',
     title: 'Angel moment', titleEs: 'Momento de ángel', img: 'img/angel-moment.png',
     how: 'Make angel wings: thumbs crossed, fingers spread.', howEs: 'Haz alas de ángel: pulgares cruzados, dedos abiertos.',
     exit: 'One last question', exitEs: 'Una última pregunta'
@@ -328,7 +332,7 @@ window.WEHELP = {
     pep:   ['Learn with Pep', 'Part 1, the Power Words: go through the five words one at a time (↑/↓ or the iPad). Show the picture, press the speaker so everyone hears the English word, then the class says it. Part 2, the letters: keep going (↓ after the last word, or T) through H, D, S, G. Show the letter and picture, press S to hear the letter and its word, then the class says it. Whole-class responses; the scan is the picture-card answer.'],
     sent:  ['Make Sentences', 'Pick the level (1–3). Show the frame, then the class picks a helper from the word bank (←/→ or tap) to fill the blank. Each focus child makes their own sentence: say it, point, build it with cards, write, dictate or AAC. Record each focus child on the iPad.'],
     read:  ['Read together', '“The Lost Phone” at the class level from the quick check. Shared and echo reading, two pages at a time; the page numbers match the paper books (1-03, 2-03, 3-03…). Point to the blue words (go, see, help, do, stop) as you read. The Spanish is under each line.'],
-    close: ['Closing · 2 min', 'Exit ticket: ask every child the one last question on today’s main standard and record it on the iPad. Then the feelings check-out (tap a face for each answer, keys 1–5) and the angel moment: thumbs crossed, fingers spread. Celebrate participation.'],
+    close: ['Closing · 2 min', 'Exit ticket: ask every child the one last question on today’s main standard and record it on the iPad. Then “What we learned today”: point to each word and say it together. Celebrate participation.'],
     comp:  ['Comprehension', 'Ask “What happened first, next and last?” Students move the cards, point, use eye gaze, sign, speak or use AAC (5–8 minutes for the retell and follow-up). Then one follow-up for the level the group read: Level 1 who found the phone; Level 2 who and where (optional: order the three places); Level 3 explain how a detail shows who found it. Close by thanking a helper. Record each student’s first attempt on the iPad (Assess → Comprehension check) before peer answers or feedback; call students on the recheck list first.']
   }
 };
