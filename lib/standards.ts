@@ -6,7 +6,9 @@
  *
  * Skill standards are staged by the assessment engine. SEL and executive-function standards are Observations: the list
  * says to "record these observations separately from the English score", so they never get a stage.
- * K.FS.2.1f (three-phoneme words) is not used: "help" has four phonemes, so the Unit 3 screen does not establish it.
+ * K.FS.2.1f: the final list (Dec 9) says to align an activity to it only when the lesson explicitly asks children to
+ * isolate and produce the initial, medial and final sounds of an eligible three-phoneme word (CONDITIONAL_DEPR). No
+ * current activity does ("help" has four phonemes), so no record maps to it yet.
  * Replaces the Dec 1 pilot's Grade 8 codes (8.*) and K.LA.4.1a.
  *
  * SOURCE_DEPR ties every kind of record the platform keeps to the codes it gives evidence for (one record → its first
@@ -96,9 +98,24 @@ export function byArea(codes: string[]): [string, string[]][] {
 export const DEPR_CODES = Object.keys(DEPR).filter(c => DEPR[c].kind === 'Skill');
 /** SEL and executive-function codes: observed and shown on their own, never mixed with the skill results. */
 export const DEPR_OBSERVATIONS = Object.keys(DEPR).filter(c => DEPR[c].kind === 'Observation');
-/** Working memory has no DEPR code in the list (Head Start ELOF P-ATL 8 only); it is observed in item 5 under this id. */
-export const EF_OBS = [{ id: 'EF-WM', name: 'Working memory', elof: 'P-ATL 8', from: 'Initial screen item 5 (steps, order, repeats)' }];
-export const DEPR_SOURCE = 'DEPR kindergarten standards master list (DREAMS, Dec 2026): English Program; Bilingual Education Program (Español, Social Studies); SEL; School Health / Physical Education';
+/** Executive function (final list, Dec 9): five skills, observed across all four units, each with a related DEPR task.
+ * Recorded as the child's action, communication mode and any support, separately from English screening points. */
+export const EF_OBS = [
+  { id: 'EF-WM', name: 'Working memory', related: 'K.LS.1.1b', elof: 'P-ATL 8', from: 'Initial screen item 5 · Move together',
+    observe: 'Give both steps once: “Get a picture. Then give it to your partner.” Record the steps completed in order and any repeat needed.' },
+  { id: 'EF-ATTN', name: 'Sustained attention', related: 'K.R.3.1L', from: 'Read together',
+    observe: 'During a short read-aloud, the child follows a character across several pages. Note when they point, sign or comment about that character and any cue needed to rejoin.' },
+  { id: 'EF-REG', name: 'Self-regulation', related: 'K.P.1', from: 'Any part (waiting)',
+    observe: 'When waiting becomes difficult, the child chooses a familiar strategy, such as asking for help or taking a break. Note the strategy, any adult support and how the child returns to the activity.' },
+  { id: 'EF-STOP', name: 'Inhibitory control', related: 'K.CR1.1.E', elof: 'P-ATL 5', from: 'Move together (Go/Stop)',
+    observe: 'During Go/Stop, the child pauses their chosen movement on the stop cue and waits for the restart cue.' },
+  { id: 'EF-SWITCH', name: 'Cognitive flexibility', related: 'K.AF1.4.E', elof: 'P-ATL 9', from: 'Brain Break',
+    observe: 'Practice one stomp and two claps, then switch to two stomps and one clap. Record how the child adjusts and any model needed.' },
+];
+/** Codes that apply only when a lesson explicitly does the named activity (final list, Dec 9). */
+export const CONDITIONAL_DEPR = [{ code: 'K.FS.2.1f', program: 'English' as DeprProgram,
+  when: 'The lesson explicitly asks children to isolate and produce initial, medial and final sounds in an eligible three-phoneme word.' }];
+export const DEPR_SOURCE = 'DEPR kindergarten standards, final list (DREAMS, Dec 9 2026): English Program; Bilingual Education Program (Español, Social Studies); SEL; School Health / Physical Education';
 
 /** Each kind of record → the DEPR codes it gives evidence for.
  *  item:N = initial screen / recheck item N · obs:<part> = the class-panel mark for that part · comp:Cn = comprehension
@@ -106,7 +123,7 @@ export const DEPR_SOURCE = 'DEPR kindergarten standards master list (DREAMS, Dec
 export const SOURCE_DEPR: Record<string, string[]> = {
   'item:3': ['K.LS.4.1'],                  // select each named action picture (partial evidence of comprehension)
   'item:4': ['K.LS.3.1'],                  // communicate three of five English words from pictures
-  'item:5': ['K.LS.1.1b'],                 // touch HELP, then give STOP (working memory observed separately: EF-WM)
+  'item:5': ['K.LS.1.1b'],                 // touch HELP, then give STOP (working memory, EF-WM, recorded separately)
   'item:6': ['K.FS.2.1'],                  // initial /h/ in spoken "help", print out of view
   'item:7': ['K.LS.3.1'],                  // "We help." (when modeled, also K.LS.5.1a With support: fromRecords and deprStatus)
   'item:8': ['K.LS.5.1a'],                 // "I see a ___" (optional, not in the nine points)

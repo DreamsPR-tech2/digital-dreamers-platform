@@ -7,6 +7,7 @@ import Shell, { canControlBoard, leadOnly, NOT_LEAD } from '@/components/Shell';
 import ClassPulse from '@/components/ClassPulse';
 import EfGrid from '@/components/EfGrid';
 import { precheck } from '@/lib/exec';
+import { callPlan } from '@/lib/callplan';
 import { useSettings } from '@/lib/settings';
 import CompControls from '@/components/CompControls';
 import LessonProgress from '@/components/LessonProgress';
@@ -92,6 +93,23 @@ function FeelTally({ bs, set }: { bs: Partial<BoardState>; set: 'start' | 'close
       <button type="button" className="chip" onClick={() => send('feel', set, f.id, 1)}>{f.en} · {t[f.id] || 0}</button>
       <button type="button" className="chip" aria-label={'One less ' + f.en} disabled={!t[f.id]} onClick={() => send('feel', set, f.id, -1)}>−</button></span>)}</div>
   </div>;
+}
+
+/** Who to call (Dec 9): how today's data is used right now, for the part on the board (lib/callplan.ts). */
+function WhoToCall({ bs, part }: { bs: Partial<BoardState>; part: string | null }) {
+  const list = students(), sm = summary();
+  const plan = callPlan(part, list as never, sm.students, { word: bs.word, letter: bs.letter, pepPart: bs.pepPart, sentLevel: bs.sent?.level, letters: C().letters });
+  if (!plan) return null;
+  const groups = plan.groups.filter(g => g.kids.length);
+  return (
+    <section className="card pad stack sm usedata" aria-label="Who to call, from today's data">
+      <div className="spread"><h3>📊 Using the data now · who to call</h3><span className="pill blue">from the screen and today’s marks</span></div>
+      <p className="small">{plan.rule}</p>
+      {groups.length ? groups.map(g => <div key={g.title} className="stack sm">
+        <b className="small">{g.title}{g.how ? <span className="muted" style={{ fontWeight: 500 }}> · {g.how}</span> : null}</b>
+        <div className="chips">{g.kids.map(k => <span key={k.id} className="chip" title={k.why}>{k.name} <span className="muted small">· {k.why}</span></span>)}</div>
+      </div>) : <p className="small muted">No child matches yet: nothing recorded for this yet. Call on anyone, and record them in the class panel.</p>}
+    </section>);
 }
 
 function Controls({ bs }: { bs: Partial<BoardState> }) {
@@ -278,6 +296,7 @@ function LessonBody() {
             <div className="ctlhead"><span className="n">{cur}</span><div className="grow"><h2>{box?.title}</h2><span className="muted small">{box?.es}{bs.open ? ' · open full size' : ''}</span></div></div>
             <Controls bs={bs} />
           </div>
+          <WhoToCall bs={bs} part={box?.id || null} />
           {note ? <div className="card pad"><h3>{note[0]}</h3><p className="small" style={{ marginTop: 6 }}>{note[1]}</p></div> : null}
         </div>
         {byPart ? <ClassPulse box={box?.id || null} /> : null}

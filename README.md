@@ -219,3 +219,14 @@ A public demo for visitors, separate from the Dec 1 site and its data. Same code
 - Saved plans to sync across iPads (today they stay on the iPad that saved them).
 - Confirm with Kristen & Cari: the indicator → ELOF goal map in `lib/elof.ts`, and the ELOF self-regulation goal number for Brain Break / executive function check.
 - Observer access rules: run `tests/supabase-rls.mjs` against the local stack after `node supabase/dev-users.mjs` (adds a `visitor` observer).
+- **To do (Dec 9):** fix the scoring of the second question on the initial screen (probably item 4, say three of five English words: to confirm). Waiting on Maddie for what needs to change.
+- **To do (Dec 10):** adapt the Brain Break to the chat link Kristen shared.
+
+### Using the data in real time (Dec 9)
+The Lesson page shows a **Using the data now · who to call** card under the controls for Learn with Pep, Move together, Make Sentences, Read together, Comprehension and Closing (`lib/callplan.ts`). Each name carries its reason:
+- Learn with Pep: the children who missed the word on the board on item 3 (for H, the first sound on item 6).
+- Move together: a miss or a model on the two-step direction (item 5) gets the first direction; kept going on a STOP → stand near the adult.
+- Make Sentences: Levels 1–2 go to the lowest scorers who struggled with the frame's word (see; help and "We help."), Level 3 to the highest.
+- Read together: missed "help" → point to the blue word; least data today → follow Lily (sustained attention).
+- Comprehension: easiest question (what did Lily lose?) to the lowest scorers, hardest (how did someone help?) to the highest.
+- Closing: the fewest records today get the easy exit ticket question first.

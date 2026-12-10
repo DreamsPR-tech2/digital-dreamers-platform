@@ -1230,3 +1230,7 @@ table.kidgrid td { padding: 6px 6px; }
 .cband .cb { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .cb.ny { background: var(--red-d); } .cb.acq { background: var(--gold-b); } .cb.ind { background: var(--teal-d); } .cb.none { background: var(--no-soft); border: 1px solid var(--line); }
 .dmeter i.cb { border-radius: 0; }
+
+/* Lesson · who to call (Dec 9): how the data is used right now */
+.usedata { border-left: 5px solid var(--blue); }
+.usedata .chip { cursor: default; }

@@ -1,5 +1,6 @@
 /* The engine's default config: the expert template's defaults as of Dec 8, 2026 (DREAMS_Assessment_Engine_Template.xlsx),
- * with the kindergarten standards master list (28 codes: 21 skills, 7 SEL and executive-function observations) and the
+ * with the kindergarten standards master list (final list, Dec 9: 28 codes, 21 skills and 7 SEL and executive-function
+ * observations, plus five executive-function observations, each tied to a related DEPR task) and the
  * Measures tab (target language and response modes per measure).
  * NOT YET REVIEWED BY THE EXPERTS. Pages that show a plan built from it must say "default, not expert-reviewed".
  * When the experts return the filled template, run scripts/template_to_config.py on it and store the result as a new
@@ -8,7 +9,7 @@
 import type { Config } from './engine.ts';
 
 export const DEFAULT_CONFIG: Config = {
- "version": "defaults-2026-12-08-k-standards",
+ "version": "defaults-2026-12-09-k-standards-final",
  "settings": {
   "Bar": 0.8,
   "Conf": 0.9,
@@ -725,10 +726,36 @@ export const DEFAULT_CONFIG: Config = {
   {
    "id": "EF-WM",
    "part": "Initial screen / Move together",
-   "standard": "(no DEPR code; ELOF P-ATL 8)",
+   "standard": "(executive function; related DEPR task K.LS.1.1b)",
    "target": "n/a",
    "modes": [
     "Act"
+   ],
+   "kind": "Observation"
+  },
+  {
+   "id": "EF-ATTN",
+   "part": "Read together",
+   "standard": "(executive function; related DEPR task K.R.3.1L)",
+   "target": "n/a",
+   "modes": [
+    "Point",
+    "sign",
+    "comment",
+    "eye gaze"
+   ],
+   "kind": "Observation"
+  },
+  {
+   "id": "EF-REG",
+   "part": "Any",
+   "standard": "(executive function; related DEPR task K.P.1)",
+   "target": "n/a",
+   "modes": [
+    "Asks for help",
+    "takes a break",
+    "breathes",
+    "AAC"
    ],
    "kind": "Observation"
   },
