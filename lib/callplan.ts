@@ -71,7 +71,8 @@ export function todayData(s: CallStudent): number {
 type Row = { s: CallStudent; score: number | null };
 const lowFirst = (a: Row, b: Row) => (a.score ?? 99) - (b.score ?? 99) || a.s.name.localeCompare(b.s.name);
 const highFirst = (a: Row, b: Row) => (b.score ?? -1) - (a.score ?? -1) || a.s.name.localeCompare(b.s.name);
-const pts = (r: Row) => (r.score === null ? 'not screened yet' : `screen ${r.score}/9`);
+const max13 = 13;   // the initial screen's points (Dec 10); callplan stays free of window for tests
+const pts = (r: Row) => (r.score === null ? 'not screened yet' : `screen ${r.score}/${max13}`);
 const pick = (r: Row, why: string): CallPick => ({ id: r.s.id, name: r.s.name, why });
 
 export function callPlan(part: string | null, students: CallStudent[], results: CallResult[] = [],

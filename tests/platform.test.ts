@@ -10,6 +10,7 @@ import { ELOF, IND_ELOF } from '../lib/elof.ts';
 
 const require = createRequire(import.meta.url);
 const S = require('../lib/wehelp/scoring.js');
+(globalThis as any).WeHelpScoring = S;   // lib/sample.ts reads the scoring rules the browser loads as window.WeHelpScoring
 
 const CONTENT = {
   boxes: ['intro', 'today', 'ready', 'move', 'pep', 'sent', 'read', 'comp', 'close'].map((id, i) => ({ id, n: i + 1, title: id })),
@@ -63,17 +64,17 @@ test('readiness keeps the 70/30 group standard; no evidence and no profile means
   assert.equal(series(childByName('Elías'), {}, 'ol')[0], null); // joined in October
 });
 
-test('sample lesson scores follow the 9-point rules', () => {
+test('sample lesson scores follow the 13-point rules and the placement rule (Dec 10)', () => {
   const d = sampleLesson(), sm = S.classSummary(d.students.map(rec));
   assert.equal(sm.screened, 8);
   assert.equal(sm.class_level, 2);
-  assert.deepEqual(sm.level_counts, { 1: 1, 2: 5, 3: 2 });
+  assert.deepEqual(sm.level_counts, { 1: 2, 2: 5, 3: 1 });   // Aurora (understood 2) → 1; Zoe (no "We help." yet) → 2
   const joaquin = S.student(rec(d.students[1]));
-  assert.equal(joaquin.start_total, 5);
-  // recheck: the bottom three of 8 are Luna (2), Aurora (4) and Joaquín (5)
+  assert.equal(joaquin.start_total, 7);
+  // recheck: the bottom three of 8 are Luna (3), Aurora (6) and Joaquín (7)
   assert.deepEqual(sm.rescreen_list, [1, 4, 7]);
   const j = sm.students[1];
-  assert.equal(j.re_total, 8); assert.equal(j.re_change, 3); assert.equal(j.rescreen_done, true);   // same screen again: 5 → 8
+  assert.equal(j.re_total, 11); assert.equal(j.re_change, 4); assert.equal(j.rescreen_done, true);   // same screen again: 7 → 11
   assert.ok(sm.stop_percent! > 50);
 });
 

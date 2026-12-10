@@ -122,7 +122,7 @@ export const DEPR_SOURCE = 'DEPR kindergarten standards, final list (DREAMS, Dec
  *  check item · reader = the reader level (placement only, no kindergarten code) · stop = the STOP grid (an observation). */
 export const SOURCE_DEPR: Record<string, string[]> = {
   'item:3': ['K.LS.4.1'],                  // select each named action picture (partial evidence of comprehension)
-  'item:4': ['K.LS.3.1'],                  // communicate three of five English words from pictures
+  'item:4': ['K.LS.3.1'],                  // communicate English words from pictures (1 point each; evidence at 3 of 5)
   'item:5': ['K.LS.1.1b'],                 // touch HELP, then give STOP (working memory, EF-WM, recorded separately)
   'item:6': ['K.FS.2.1'],                  // initial /h/ in spoken "help", print out of view
   'item:7': ['K.LS.3.1'],                  // "We help." (when modeled, also K.LS.5.1a With support: fromRecords and deprStatus)
@@ -177,7 +177,7 @@ export const deprLabel = (source: string) => { const c = deprOf(source); return 
  * met = correct on their own · sup = correct with a prompt, model or assistance · not = not yet (incorrect).
  * Strengths-based: the best evidence for a standard counts (a later recheck or another record can raise it).
  * Not scored, not administered and missing never count. Item 3 (0–5 words): 5 met, 3–4 with support, else not yet.
- * Items 4–7: 1 point met (with support when the screener recorded a prompt or model), 0 not yet. Item 8 bonus:
+ * Items 4–7: 1 point met (item 4: 3 or more of 5 words; with support when the screener recorded a prompt or model), else not yet. Item 8 bonus:
  * Completed met, Attempted with support. Comprehension items: 1 met (with support unless Independent / not recorded),
  * 0 not yet. The reader level is placement only (no code). Class-panel marks only when By part is on; a no-response
  * mark ('nr') is never a result. */
@@ -195,7 +195,9 @@ export function deprStatus(s: { obs?: Record<string, string>; b8?: { level?: num
     for (const p of ['a', 'r']) {
       const k = p + (i + 1), v = x[k]; if (!given(v) || x[k + '_status'] === 'not_administered' || x[k + '_status'] === 'no_response') continue;
       const num = +(v as number), sup = x[k + '_support'] === 'prompt' || x[k + '_support'] === 'model';
-      const mark: DeprMark = n === 3 ? (num >= 5 ? 'met' : num >= 3 ? 'sup' : 'not') : num >= 1 ? (sup ? 'sup' : 'met') : 'not';
+      // item 4 is a word count since Dec 10 (0–5); it is still evidence for K.LS.3.1 at 3 or more words
+      const ok = n === 4 ? num >= 3 : num >= 1;
+      const mark: DeprMark = n === 3 ? (num >= 5 ? 'met' : num >= 3 ? 'sup' : 'not') : ok ? (sup ? 'sup' : 'met') : 'not';
       add('item:' + n, mark, `${p === 'r' ? 'Recheck' : 'Initial screen'} · item ${n}`);
       // The master list: "Item 7 when modeled at baseline (mark Supported)" is also evidence for K.LS.5.1a
       if (n === 7 && num >= 1 && sup && (!out['K.LS.5.1a'] || out['K.LS.5.1a'].mark === 'not')) out['K.LS.5.1a'] = { mark: 'sup', source: `${p === 'r' ? 'Recheck' : 'Initial screen'} · item 7 (modeled)` };

@@ -1,4 +1,4 @@
-/* Quick Check items 3–8 (the 9-point initial screen; scoring rules are in scoring.js).
+/* Quick Check items 3–8 (the 13-point initial screen; scoring rules are in scoring.js).
  * Show/say wording comes from Toolkit v2.0. Items 4–8 wording is still marked draft for the education leads to confirm:
  * edit the text here and the screener picks it up. `mat` = which picture cards the student card mat shows.
  * `input` = what the screener records:
@@ -17,7 +17,7 @@ window.WEHELP_ITEMS = [
     mat: ['help', 'do', 'see', 'go', 'stop'] },
   { n: 4, key: 'a2', area: 'Expressive vocabulary', draft: true, input: 'count',
     show: 'The Big 5 cards, one at a time', say: '“What is this word?”',
-    rule: '1 point if the student names, signs or otherwise communicates at least 3 of the 5 words.',
+    rule: '1 point per word the student names, signs or otherwise communicates (0–5).',
     mat: ['help', 'do', 'see', 'go', 'stop'] },
   { n: 5, key: 'a3', area: 'Two-step direction', draft: true, input: 'steps',
     show: 'Help and stop cards, with the First/Next cards', say: '“First touch HELP. Next, give me STOP.”',

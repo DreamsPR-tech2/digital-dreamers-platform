@@ -7,7 +7,7 @@ import type { Obs } from './runtime.tsx';
 
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/* per child: box observations; initial screen (9-point: item 3 words shown, item 4 how many words + support, item 5 steps,
+/* per child: box observations; initial screen (13-point: item 3 words shown, item 4 how many words + support, item 5 steps,
  * item 6 sound, item 7 words of "We help." + support), bonus, mode, engaged; recheck (the same screen again: r-fields); stop marks */
 type QC = { words: string[]; count: number; sup4?: string; steps: [number, boolean]; sup5?: string; sound: boolean; anchor: number; sup7?: string };
 const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
@@ -16,7 +16,7 @@ const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
     qc: { words: ['help', 'do', 'see', 'go', 'stop'], count: 5, steps: [2, true], sound: true, anchor: 2 }, bonus: 'Completed', mode: 'Spanish', engaged: true },
   joaquin: { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'sup', pep: 'no', sent: 'sup', read: 'sup', comp: 'ok', close: 'ok' },
     qc: { words: ['help', 'go', 'stop'], count: 2, sup4: 'model', steps: [2, true], sup5: 'prompt', sound: false, anchor: 2, sup7: 'prompt' }, mode: 'AAC', engaged: true,
-    re: { r1: 4, r1_status: 'correct', r1_words: ['help', 'do', 'go', 'stop'], r2: 1, r2_status: 'correct', r2_count: 4, r3: 1, r3_status: 'correct', r4: 1, r4_status: 'correct', r5: 1, r5_status: 'correct' }, stop: ['Y', 'Y', 'N', 'Y', 'Y'], help: ['help_asked'] },
+    re: { r1: 4, r1_status: 'correct', r1_words: ['help', 'do', 'go', 'stop'], r2: 4, r2_status: 'correct', r2_count: 4, r3: 1, r3_status: 'correct', r4: 1, r4_status: 'correct', r5: 1, r5_status: 'correct' }, stop: ['Y', 'Y', 'N', 'Y', 'Y'], help: ['help_asked'] },
   zoe:     { obs: { intro: 'ok', today: 'ok', ready: 'ok', move: 'ok', pep: 'ok', sent: 'ok', read: 'ok', comp: 'sup', close: 'ok' },
     qc: { words: ['help', 'do', 'see', 'go', 'stop'], count: 5, steps: [2, true], sound: true, anchor: 1 }, bonus: 'Attempted', mode: 'speech', engaged: true },
   mason:   { obs: { intro: 'ok', today: 'sup', ready: 'sup', move: 'ok', pep: 'sup', sent: 'ok', read: 'sup', comp: 'sup', close: 'ok' },
@@ -38,7 +38,7 @@ const SAMPLE: Record<string, { obs: Record<string, Obs>; qc: QC; bonus?: string;
 function writeQC(s: S, q: QC, mode: string) {
   const st = (v: number) => (v > 0 ? 'correct' : 'attempted');
   s.a1_words = q.words.slice(); s.a1_done = true; s.a1 = q.words.length; s.a1_status = st(s.a1);
-  s.a2_count = q.count; s.a2_mode = mode; s.a2_support = q.sup4 || 'independent'; s.a2 = q.count >= 3 ? 1 : 0; s.a2_status = st(s.a2);
+  s.a2_count = q.count; s.a2_mode = mode; s.a2_support = q.sup4 || 'independent'; s.a2 = q.count; s.a2_status = st(s.a2);
   s.a3_steps = q.steps[0]; s.a3_in_order = q.steps[0] === 2 ? q.steps[1] : null; s.a3_support = q.sup5 || 'independent';
   s.a3 = q.steps[0] === 2 && q.steps[1] ? 1 : 0; s.a3_status = st(s.a3);
   s.a4_sound = q.sound; s.a4 = q.sound ? 1 : 0; s.a4_status = st(s.a4);
@@ -94,7 +94,7 @@ export function fillComprehension(d: S, nowISO: string) {
   for (const s of d.students as S[]) {
     const p = SAMPLE[pid(s)]; if (!p || s.present === false || s.b8?.items) continue;
     const m = p.obs.comp, mode = p.mode === 'AAC' ? 'AAC' : p.mode === 'pointing' ? 'Pointing' : 'Speech';
-    const tot = ['a1', 'a2', 'a3', 'a4', 'a5'].reduce((a, k) => a + (+s[k] || 0), 0), level = tot <= 3 ? 1 : tot <= 6 ? 2 : 3;
+    const level = (globalThis as unknown as { WeHelpScoring: { student(r: unknown): { start_level: number | null } } }).WeHelpScoring.student(s).start_level || 2;   // the placement rule (Dec 10), as on the Assess screen
     const items = m === 'ok'
       ? { C0: ME('1', 'Independent', mode), C1: ME('1', 'Independent', mode), C2: ME('1', 'Independent', mode), C3: ME('1', 'Independent', mode), C4: ME('1', 'Independent', mode) }
       : m === 'sup'

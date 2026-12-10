@@ -1,5 +1,6 @@
 // Run: node --test tests/
-// Rules from the education lead's 9-point scoring note (replaces the 0–3 column of Toolkit v2.0).
+// Rules from the education lead's scoring note (replaces the 0–3 column of Toolkit v2.0); since Dec 10, 2026 item 4 is
+// 1 point per word (13 points) and the reader level comes from the placement rule, not the total.
 // Arrays are scores for items 3, 4, 5, 6, 7 in that order.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,9 +13,10 @@ test('item 3: 1 point per word shown correctly', () => {
   assert.deepEqual(S.scoreItem(3, { words: [] }), { score: 0, status: 'attempted' });
   assert.deepEqual(S.scoreItem(3, { words: ['help', 'banana'] }), { score: 1, status: 'correct' });   // only the Big 5 count
 });
-test('item 4: 1 point for at least 3 of the 5 words', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map(n => S.scoreItem(4, { count: n }).score), [0, 0, 0, 1, 1, 1]);
-  assert.equal(S.scoreItem(4, { count: 2 }).status, 'attempted');
+test('item 4: 1 point per word communicated (Dec 10)', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(n => S.scoreItem(4, { count: n }).score), [0, 1, 2, 3, 4, 5]);
+  assert.equal(S.scoreItem(4, { count: 2 }).status, 'correct');
+  assert.equal(S.scoreItem(4, { count: 0 }).status, 'attempted');
   assert.equal(S.scoreItem(4, {}), null);   // nothing recorded yet
 });
 test('item 5: 1 point only for both steps in order', () => {
@@ -41,27 +43,34 @@ test('No response and Not administered are blank, never 0 (9-point tool: NR is n
 
 // ---- totals and levels ----
 const START_CASES = [
-  // items 3–7,       total, level, flags
-  [[5, 1, 1, 1, 1],   9, 3, []],
-  [[3, 1, 1, 1, 1],   7, 3, ['preteach_words']],
-  [[5, 1, 0, 0, 0],   6, 2, ['sound_game']],
-  [[2, 1, 1, 0, 0],   4, 2, ['preteach_words', 'sound_game']],
-  [[3, 0, 0, 0, 0],   3, 1, ['preteach_words', 'sound_game']],
-  [[1, 0, 0, 1, 0],   2, 1, ['preteach_words']],
+  // items 3–7 (item 4 = words said), total, level, flags
+  [[5, 5, 1, 1, 1],  13, 3, []],
+  [[5, 3, 1, 0, 1],  10, 3, ['sound_game']],              // item 6 is not used for placement
+  [[5, 2, 1, 1, 1],  10, 2, []],                          // said 2: Level 3 needs 3
+  [[3, 4, 1, 1, 1],  10, 2, ['preteach_words']],          // understood 3: Level 3 needs all 5
+  [[5, 0, 0, 0, 0],   5, 2, ['sound_game']],              // understands every word: never Level 1
+  [[3, 0, 0, 0, 0],   3, 2, ['preteach_words', 'sound_game']],
+  [[2, 5, 1, 1, 1],   10, 1, ['preteach_words']],         // understood 2: Level 1, whatever else
   [[0, 0, 0, 0, 0],   0, 1, ['preteach_words', 'sound_game']],
 ];
 for (const [a, tot, lvl, fl] of START_CASES) {
   test(`start scores ${a.join(',')}`, () => {
     assert.equal(S.total(a), tot, 'total');
-    assert.equal(S.level(S.total(a)), lvl, 'level');
+    assert.equal(S.level(a), lvl, 'level');
     assert.equal(S.startLevel(a), lvl, 'start level');
     assert.deepEqual(S.flags(a), fl, 'flags');
   });
 }
-test('level bands: 0–3 → 1, 4–6 → 2, 7–9 → 3', () => {
-  assert.deepEqual([0, 1, 3, 4, 6, 7, 9].map(S.level), [1, 1, 1, 2, 2, 3, 3]);
-  assert.throws(() => S.level(10), RangeError);
+test('placement: every level comes with its reason; item 7 counts only without the Supported tick', () => {
+  assert.match(S.placement([2, 5, 1, 1, 1]).reason, /understood 2\/5/);
+  assert.match(S.placement([5, 2, 1, 1, 1]).reason, /said 2\/5 \(Level 3 needs 3\)/);
+  const helped = { a1: 5, a2: 5, a3: 1, a4: 1, a5: 1, a5_support: 'model' };
+  assert.equal(S.student(helped).start_level, 2);
+  assert.match(S.student(helped).level_reason, /only with support/);
+  assert.equal(S.student({ ...helped, a5_support: 'independent' }).start_level, 3);
+  assert.equal(S.placement({}), null);                    // nothing recorded yet
 });
+test('the total is out of 13', () => { assert.equal(S.MAX_TOTAL, 13); assert.equal(S.MAX[4], 5); });
 test('a total of 0 starts at Level 1 and is flagged for the teacher', () => {
   const r = S.student({ a1: 0, a2: 0, a3: 0, a4: 0, a5: 0 });
   assert.equal(r.start_total, 0);
@@ -70,21 +79,23 @@ test('a total of 0 starts at Level 1 and is flagged for the teacher', () => {
 });
 test('scores outside each item range are rejected', () => {
   assert.throws(() => S.total([6, 0, 0, 0, 0]), RangeError);
-  assert.throws(() => S.total([5, 2, 0, 0, 0]), RangeError);
+  assert.throws(() => S.total([5, 6, 0, 0, 0]), RangeError);
+  assert.throws(() => S.total([5, 1, 2, 0, 0]), RangeError);
   assert.throws(() => S.total({ a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, a3_status: 'maybe' }), RangeError);
 });
 
 // ---- not administered and missing ----
-const NA = { a1: 4, a1_status: 'correct', a2: 1, a2_status: 'correct', a3: null, a3_status: 'not_administered', a4: 1, a4_status: 'correct', a5: 1, a5_status: 'correct' };
-test('a not-administered item stays blank: no total, level from the points earned, teacher flag', () => {
+const NA = { a1: 5, a1_status: 'correct', a2: 3, a2_status: 'correct', a3: null, a3_status: 'not_administered', a4: 1, a4_status: 'correct', a5: 1, a5_status: 'correct' };
+test('a not-administered item stays blank: no total, Level 2 with the reason, teacher flag', () => {
   const r = S.student(NA);
   assert.equal(r.complete, true);
   assert.deepEqual(r.not_administered, [5]);
   assert.equal(r.items[2].score, null);
   assert.equal(r.start_total, null);
-  assert.equal(r.partial_total, 7);
-  assert.equal(r.auto_level, 3);                 // 7 points earned → Level 3, automatically
-  assert.equal(r.start_level, 3);
+  assert.equal(r.partial_total, 10);
+  assert.equal(r.auto_level, 2);                 // Level 3 needs the two-step direction, which was not given
+  assert.match(r.level_reason, /item 5 not scored/);
+  assert.equal(r.start_level, 2);
   assert.equal(r.needs_teacher_level, false);
   assert.deepEqual(r.teacher_flags, ['set_level']);
   assert.deepEqual(r.unscored, [5]);
@@ -102,21 +113,24 @@ test('teacher override also works on a full screen', () => {
   assert.equal(S.student({ a1: 5, a2: 1, a3: 0, a4: 0, a5: 0, level_override: 3 }).start_level, 3);
   assert.equal(S.student({ a1: 5, a2: 1, a3: 0, a4: 0, a5: 0, level_override: 3 }).auto_level, 2);
 });
-test('levels by points: 0–3 → 1, 4–6 → 2, 7–9 → 3', () => {
-  [[0, 1], [3, 1], [4, 2], [6, 2], [7, 3], [9, 3]].forEach(([t, L]) => assert.equal(S.level(t), L));
+test('screens saved under the old 0/1 rule rescore from the stored word count', () => {
+  const old = { a1: 5, a1_status: 'correct', a2: 1, a2_status: 'correct', a2_count: 4, a3: 1, a4: 1, a5: 1 };
+  assert.equal(S.student(old).items[1].score, 4);
+  assert.equal(S.student(old).start_total, 12);
+  assert.equal(S.student(old).start_level, 3);
 });
 test('items not recorded yet are never zero', () => {
   assert.equal(S.total([5, 1, null, 1, 1]), null);
   assert.deepEqual(S.missingItems({ a1: 2, a2: 0 }), [5, 6, 7]);
   assert.equal(S.student({ a1: 2, a2: 0 }).start_level, null);
 });
-test('No response is not scored: no total, the level comes from the points earned', () => {
-  const rec = { a1: 5, a2: 1, a3: 1, a4: 1, a5_status: 'no_response' };
+test('No response is not scored: no total, the level comes from the items that were scored', () => {
+  const rec = { a1: 5, a2: 4, a3: 1, a4: 1, a5_status: 'no_response' };
   assert.equal(S.total(rec), null);
-  assert.equal(S.partialTotal(rec), 8);
+  assert.equal(S.partialTotal(rec), 11);
   const r = S.student(rec);
   assert.equal(r.needs_teacher_level, false);
-  assert.equal(r.start_level, 3);
+  assert.equal(r.start_level, 2);                 // Level 3 needs "We help.", which was not scored
   assert.deepEqual(r.teacher_flags, ['set_level']);
 });
 test('bonus never changes the total', () => {
@@ -130,7 +144,7 @@ test('needs_model when items 4 or 7 needed a model', () => {
   assert.deepEqual(S.flags({ a1: 5, a2: 1, a3: 1, a4: 1, a5: 1, a2_support: 'prompt' }), []);
 });
 
-// ---- response rows (the 9-point tool) ----
+// ---- response rows (the screen tool) ----
 const rows = (o) => S.applyRows({ ...o }, true);
 test('rows: item 3 one point per Correct row; Supported still counts', () => {
   const r = rows({ q3: ['C', 'C', 'I', 'C', 'C'], q3_sup: [false, true, false, false, false] });
@@ -141,12 +155,14 @@ test('rows: an NR word leaves item 3 partly scored, not complete', () => {
   assert.equal(r.a1, 4); assert.equal(r.a1_status, 'no_response');
   assert.equal(S.total({ ...r, a2: 1, a3: 1, a4: 1, a5: 1 }), null);
 });
-test('rows: item 4 point at 3 or more of 5; decided early when it can no longer be reached', () => {
-  assert.equal(rows({ q4: ['C', 'C', 'C', null, null] }).a2, 1);
-  assert.equal(rows({ q4: ['I', 'I', 'I', null, null] }).a2, 0);
+test('rows: item 4 one point per Correct row, like item 3; open rows leave it partly scored', () => {
+  assert.equal(rows({ q4: ['C', 'C', 'C', 'I', 'C'] }).a2, 4);
+  assert.equal(rows({ q4: ['I', 'I', 'I', 'I', 'I'] }).a2, 0);
+  assert.equal(rows({ q4: ['C', 'C', 'C', 'I', 'C'] }).a2_count, 4);
   const open = S.applyRows({ q4: ['C', 'I', null, null, null] }, false);
-  assert.equal(open.a2, null); assert.equal(open.a2_status, null);   // still open while screening
-  assert.equal(rows({ q4: ['C', 'I', null, null, null] }).a2_status, 'no_response');   // saved: not scored
+  assert.equal(open.a2_status, null);                                 // still open while screening
+  const nr = rows({ q4: ['C', 'NR', 'C', 'I', 'I'] });
+  assert.equal(nr.a2_status, 'no_response'); assert.equal(S.itemOf(nr, 4).score, 2);   // keeps the words it has, like item 3
 });
 test('rows: single-row items; NR not scored; blank = not administered once saved', () => {
   const r = rows({ q5: ['C'], q6: ['I'], q7: ['NR'], q3: [null, null, null, null, null] });
@@ -157,7 +173,7 @@ test('rows: single-row items; NR not scored; blank = not administered once saved
 test('rows are derived from stored scores for older records', () => {
   const rs = S.rowSummary({ a1: 3, a1_status: 'correct', a1_words: ['help', 'go', 'stop'], a2: 1, a2_count: 4, a2_support: 'model', a3: 1, a3_support: 'prompt', a4: 0, a5: 1 });
   assert.equal(rs.receptive, 3);
-  assert.equal(rs.scored, 9);                         // 5 words + item 4 + items 5–7
+  assert.equal(rs.scored, 13);                        // 5 words + 5 words + items 5–7
   assert.equal(rs.independent, 3 + 0 + 0 + 0 + 1);    // item 4 and item 5 were supported
 });
 
@@ -188,11 +204,12 @@ test('recheck: the same screen again, recorded on its own (rq rows → r-fields)
   S.applyRows(rec, false, true);
   let r = S.classSummary([rec]).students[0];
   assert.equal(rec.a1, 2, 'first screen unchanged');
-  assert.deepEqual([rec.r1, rec.r2, rec.r3, rec.r4], [4, 1, 1, 0]); assert.equal(rec.r5 ?? null, null);   // item 7 not given yet
-  assert.equal(r.rescreened, true); assert.equal(r.re_complete, false); assert.equal(r.re_total, null); assert.equal(r.re_partial_total, 6);
+  assert.deepEqual([rec.r1, rec.r2, rec.r3, rec.r4], [4, 3, 1, 0]); assert.equal(rec.r5 ?? null, null);   // item 7 not given yet
+  assert.equal(r.rescreened, true); assert.equal(r.re_complete, false); assert.equal(r.re_total, null); assert.equal(r.re_partial_total, 8);
   rec.rq7 = ['C']; S.applyRows(rec, false, true);
   r = S.classSummary([rec]).students[0];
-  assert.equal(r.re_total, 7); assert.equal(r.re_level, 3); assert.equal(r.re_change, 5);
+  assert.equal(r.re_total, 9); assert.equal(r.re_level, 2); assert.equal(r.re_change, 7);   // understood 4 of 5: Level 2
+  assert.match(r.re_level_reason, /understood 4\/5/);
   assert.equal(r.rescreen_done, true);
   rec.rq7 = ['NR']; S.applyRows(rec, true, true);
   assert.equal(S.classSummary([rec]).students[0].re_total, null);   // NR is not scored: no recheck total
@@ -256,14 +273,14 @@ test('class summary', () => {
   assert.equal(c.screened, 4);
   assert.equal(c.not_screened, 1);
   assert.equal(c.with_total, 3);
-  assert.equal(c.target_met, 2);                 // 7 and 9 meet 5+; 0 does not
-  assert.deepEqual(c.level_counts, { 1: 1, 2: 0, 3: 3 });   // #5 has an item not scored: Level 3 from its 7 points
+  assert.equal(c.target_met, 2);                 // 10 and 9 meet 7+; 0 does not
+  assert.deepEqual(c.level_counts, { 1: 1, 2: 3, 3: 0 });   // #1 no direction, #3 said 1 word, #5 direction not given
   assert.equal(c.needs_teacher_level, 0);
-  assert.equal(c.class_level, 3);
+  assert.equal(c.class_level, 2);
   assert.equal(c.recheck_complete, 3); assert.equal(c.recheck_count, 3);
   assert.deepEqual(c.rescreen_list, [0, 1, 2]);  // the bottom three of the three with complete results
   assert.equal(c.stop_percent, 57.1);            // 4 of 7
-  assert.deepEqual(c.flag_counts, { preteach_words: 2, sound_game: 2, needs_model: 1 });   // #2 (0 words) and #5 (4 words)
+  assert.deepEqual(c.flag_counts, { preteach_words: 1, sound_game: 2, needs_model: 1 });   // #2 (0 words); #5 now shows all 5
   assert.deepEqual(c.teacher_flag_counts, { zero_total: 1, set_level: 1 });
   assert.equal(c.students[3].complete, false);
   assert.deepEqual(c.students[3].missing, [5, 6, 7]);
@@ -287,7 +304,7 @@ test('CSV: column order, no names, statuses, blanks for not scored, recheck and 
   assert.equal(r1.item3_score, '5'); assert.equal(r1.item3_words_correct, 'help;do;see;go;stop');
   assert.equal(r1.item4_words_count, '4');
   assert.equal(r1.item5_steps, '1'); assert.equal(r1.item5_status, 'Attempted-incorrect'); assert.equal(r1.item5_assistance, 'Prompt');
-  assert.equal(r1.total, '7'); assert.equal(r1.start_level, '3');
+  assert.equal(r1.total, '10'); assert.equal(r1.start_level, '2'); assert.equal(r1.level_reason, 'two-step direction not yet');   // 5 + 4 words + 0 + 0 + 1; no two-step direction
   assert.equal(r1.collected, 'Live demonstration'); assert.equal(r1.screener, 'Assistant');
   assert.equal(r1.recheck_selected, 'yes');
   const r2 = row(2);
@@ -302,8 +319,8 @@ test('CSV: column order, no names, statuses, blanks for not scored, recheck and 
   assert.equal(r3.b8_correct, '2'); assert.equal(r3.b8_scored, '3');
   const r5 = row(5);
   assert.equal(r5.item5_score, ''); assert.equal(r5.item5_status, 'Not administered');
-  assert.equal(r5.total, ''); assert.equal(r5.start_level, '3'); assert.equal(r5.teacher_flags, 'set_level');
-  assert.equal(S.csvFileName('2026-12-01'), 'DREAMS_WeHelpQuickCheck_Results_2026-12-01_v04.csv');
+  assert.equal(r5.total, ''); assert.equal(r5.start_level, '2'); assert.equal(r5.teacher_flags, 'set_level');   // item 5 not given: Level 2
+  assert.equal(S.csvFileName('2026-12-01'), 'DREAMS_WeHelpQuickCheck_Results_2026-12-01_v05.csv');
 });
 
 test('old 0–3 scores on a device do not break the class summary', () => {

@@ -56,12 +56,13 @@ test('school-day arithmetic and the Beta bound match Excel', () => {
 
 test('today\'s records become one observation per check, on its primary standard', async () => {
   const { recordsToObs } = await import('../lib/engine/fromRecords.ts');
-  const rec = { id: 's1', no: 1, name: 'Ana', a1: 4, a2: 1, a2_support: 'model', a3: 0, a4_status: 'no_response', a5_status: 'not_administered',
+  const rec = { id: 's1', no: 1, name: 'Ana', a1: 4, a2: 3, a2_support: 'model', a3: 0, a4_status: 'no_response', a5_status: 'not_administered',
     bonus: 'Attempted', obs: { wall: 'ok', move: 'no', read: '' }, b8: { level: 2, items: { C0: { score: '1', support: 'Independent' }, C4: { score: '0' } } } };
   const O = recordsToObs([rec], { date: '2026-12-11', startSeq: 100, childKey: s => 'child-' + s.no });
   const by = (m: string) => O.find(o => o.measure === m)!;
   assert.equal(by('item:3').outcome, 'With support');               // 4 of 5 words
-  assert.equal(by('item:4').outcome, 'With support');               // right after a model
+  assert.equal(by('item:4').outcome, 'With support');               // 3 of 5 words (evidence bar), right after a model
+  assert.equal(recordsToObs([{ ...rec, a2: 2 }], { date: '2026-12-11', startSeq: 1, childKey: s => 'c' + s.no }).find(o => o.measure === 'item:4')!.outcome, 'Miss');   // 2 words: a point each, not yet the evidence bar
   assert.equal(by('item:5').outcome, 'Miss');
   assert.equal(by('item:5').standard, 'K.LS.1.1b');                 // one observation, the primary standard only
   assert.equal(by('item:6').outcome, 'No response');

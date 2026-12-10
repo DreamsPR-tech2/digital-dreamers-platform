@@ -55,7 +55,7 @@ export function seedMidLesson(d: S, nowISO: string) {
     s.started_at = at(4 + n * 3); s.screened_by = 'Assistant'; s.recorded_by = 'Assistant'; s.response_mode = q.mode; s.engaged = true;
     s.a1_words = q.words.slice(); s.a1 = q.words.length; s.a1_status = st(s.a1);
     if (q.part) return;
-    s.a2_count = q.count; s.a2_mode = q.mode; s.a2_support = q.sup4 || 'independent'; s.a2 = q.count! >= 3 ? 1 : 0; s.a2_status = st(s.a2);
+    s.a2_count = q.count; s.a2_mode = q.mode; s.a2_support = q.sup4 || 'independent'; s.a2 = q.count!; s.a2_status = st(s.a2);
     s.a3_steps = q.steps![0]; s.a3_in_order = q.steps![0] === 2 ? q.steps![1] : null; s.a3_support = q.sup5 || 'independent';
     s.a3 = q.steps![0] === 2 && q.steps![1] ? 1 : 0; s.a3_status = st(s.a3);
     s.a4_sound = q.sound; s.a4 = q.sound ? 1 : 0; s.a4_status = st(s.a4);

@@ -1,5 +1,5 @@
 'use client';
-/* Initial screen (assistant): the Dec 1 Pilot Screen, 9-point scoring and targeted recheck
+/* Initial screen (assistant): the Dec 1 Pilot Screen, 13-point scoring (Dec 10), reader level from specific items, and targeted recheck
  * (LVBD_Dec1_Pilot_Screen_9pt.html, Nov 30 2026), one page per child, laid out as that tool:
  * info · legend · items 3–7 (one row per response: Correct / Incorrect / NR + Supported; mode and support type per item)
  * · item 8 bonus · scoring summary (total, starting reader level, responses scored; teacher-set level + reason)
@@ -11,7 +11,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import AssessNav from '@/components/AssessNav';
-import { given, meName, result, setField, St, students, summary, teacherFlagText, useRuntime, type RowMark, type ScreenItem, type Student } from '@/lib/runtime';
+import { given, meName, result, setField, St, students, summary, teacherFlagText, useRuntime, type RowMark, type ScreenItem, type Student, TOT, profile } from '@/lib/runtime';
 import { flagText } from '@/lib/runtime';
 import { INDICATOR, QC_B5, STATUS_ICON, todayEvidence, domainOf } from '@/lib/big5';
 import { fillQuickCheck, sampleReady } from '@/lib/sample';
@@ -26,11 +26,11 @@ const MARK_COLS: [Exclude<RowMark, null>, string][] = [['C', 'Correct (1)'], ['I
 const ColHead = ({ label, n, tally }: { label: string; n: number; tally: boolean }) =>
   <th>{label}{tally ? <span className={'tally' + (n ? ' on' : '')} aria-label={`${n} marked`}>{n}</span> : null}</th>;
 
-/* The 9-point tool's wording for each item (how to give it, the rows, the point range). */
+/* The screen tool's wording for each item (how to give it, the rows, the point range). */
 const TOOL: Record<number, { title: string; pts: string; how: string; rows: () => string[]; extra?: { key: string; label: string; options: string[] } }> = {
   3: { title: 'Receptive vocabulary', pts: '0–5', how: 'Lay out all 5 picture-word cards. Ask “Show me…” for each word. 1 point per word correctly shown.',
     rows: () => WORDS().map(w => `Shows “${w}”`) },
-  4: { title: 'Expressive vocabulary', pts: '0–1', how: 'Invite the student to name, sign or otherwise communicate the 5 words. Mark each word; the point is earned at 3 or more of 5.',
+  4: { title: 'Expressive vocabulary', pts: '0–5', how: 'Invite the student to name, sign or otherwise communicate the 5 words. 1 point per word communicated, in any mode.',
     rows: () => WORDS().map(w => `Communicates “${w}”`) },
   5: { title: 'Two-step direction', pts: '0–1', how: 'Give one fixed First/Next command. Correct when both steps are completed in order.',
     rows: () => ['Completes both steps in order'], extra: { key: 'a3_steps', label: 'Steps completed', options: ['0', '1', '2'] } },
@@ -65,12 +65,12 @@ function Screen() {
 function status(s: Student) {
   const r = result(s), core = CORE(), started = core.some(it => given(s[it.key + '_status']) || given(s[it.key])) || Sc().ITEMS.some(n => Array.isArray(s['q' + n]) && (s['q' + n] as RowMark[]).some(Boolean));
   if (r.invalid) return { cls: 'flag', pill: <span className="pill re" title={r.invalid}>Old 0–3 scores · screen again</span> };
-  if (!r.complete) return { cls: started ? 'part' : '', pill: <span className="pill wait">{started ? `In progress · ${r.scored} of 9 scored` : 'Not screened'}</span> };
+  if (!r.complete) return { cls: started ? 'part' : '', pill: <span className="pill wait">{started ? `In progress · ${r.scored} of ${TOT()} scored` : 'Not screened'}</span> };
   return { cls: r.rescreen_needed && !r.rescreen_done ? 'flag' : r.needs_teacher_level ? 'flag' : 'done', pill: <>
-    {r.start_total !== null ? <span className="pill">{r.start_total}/9</span> : <span className="pill">Incomplete · {r.scored}/9 scored</span>}
-    {r.needs_teacher_level ? <span className="pill re">Teacher sets level</span> : <><LevelPill L={r.start_level} />{r.level_override ? <span className="pill">set by teacher</span> : null}</>}
+    {r.start_total !== null ? <span className="pill">{r.start_total}/{TOT()}</span> : <span className="pill">Incomplete · {r.scored}/{TOT()} scored</span>}
+    {r.needs_teacher_level ? <span className="pill re">Teacher sets level</span> : <><span title={r.level_reason || ''}><LevelPill L={r.start_level} /></span>{r.level_override ? <span className="pill">set by teacher</span> : null}</>}
     {r.teacher_flags.includes('zero_total') ? <span className="pill re">Total 0 · review</span> : null}
-    {r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">Recheck {r.re_total ?? r.re_partial_total}/9</span> : <span className="pill re">Recheck at the end</span>) : null}</> };
+    {r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">Recheck {r.re_total ?? r.re_partial_total}/{TOT()}</span> : <span className="pill re">Recheck at the end</span>) : null}</> };
 }
 
 function Roster() {
@@ -78,8 +78,8 @@ function Roster() {
   return (
     <div className="stack">
       <AssessNav current="primary" />
-      <div className="spread"><p className="muted small">One-to-one, 90 to 120 seconds per child, flexible for access needs. Items 3–7 = 0 to 9 points (item 8 bonus is never added).
-        Levels by thirds: 1–3 → Level 1 · 4–6 → Level 2 · 7–9 → Level 3. The bottom {Sc().RECHECK_N} then take the same screen again at the end (Recheck).</p>
+      <div className="spread"><p className="muted small">One-to-one, 90 to 120 seconds per child, flexible for access needs. Items 3–7 = 0 to {TOT()} points (item 8 bonus is never added).
+        Reader level: understood fewer than {Sc().PLACEMENT.l1UnderstoodBelow} of 5 words → Level 1 · understood all 5, said {Sc().PLACEMENT.l3Said} or more, “We help.” on their own and the two-step direction → Level 3 · everyone else → Level 2. The bottom {Sc().RECHECK_N} then take the same screen again at the end (Recheck).</p>
         <div className="row"><span className="pill">{sm.screened} of {list.length} screened</span>{sm.class_level ? <><span className="pill">Class level so far</span><LevelPill L={sm.class_level} /></> : null}
           {d.demo && sampleReady(d) && !sm.screened ? <button type="button" className="btn ghost sm" onClick={() => { St().update(x => fillQuickCheck(x, St().now(), false)); toast('Sample screens for the 8 demo children'); }}>Fill sample screens</button> : null}</div></div>
       <div className="roster">{list.map(s => { const st = status(s); return (
@@ -111,7 +111,7 @@ function OneStudent({ id, re }: { id: string; re: boolean }) {
       <div className="p9-head card pad">
         <h1>Little Voices, Big DREAMS</h1>
         <div className="sub">Unit 3: Community Helpers · Dec 1 Pilot Screen</div>
-        <div className="sub2">9-point scoring key · levels by thirds · targeted recheck</div>
+        <div className="sub2">{TOT()}-point scoring key · reader level from specific items · targeted recheck</div>
         <div className="p9-info">
           <label><span>Student</span><input type="text" value={s.name} readOnly /></label>
           <label><span>Screener</span><input type="text" defaultValue={s.screened_by || meName()} onChange={e => { const v = e.target.value; setField(id, x => { x.screened_by = v; }); }} /></label>
@@ -153,13 +153,13 @@ function RecheckScreen({ s }: { s: Student }) {
       <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push('/assess/second/')}>← Recheck list</button><Avatar name={s.name} /><span className="who">{s.name}</span>
         <span className="pill re">Recheck</span>{saved ? <span className="pill ok">Saved</span> : <span className="pill wait">Not saved yet</span>}</div>
       <div className="note"><b>Recheck: the same screen again.</b> Give items 3–7 exactly as in the first screen: same cards, same prompts, same accommodations.
-        Mark each response as it happens; this does not change the first screen. First screen: <b>{r.start_total ?? r.partial_total}/9</b>{r.start_level ? <> · Level {r.start_level}</> : null}.</div>
+        Mark each response as it happens; this does not change the first screen. First screen: <b>{r.start_total ?? r.partial_total}/{TOT()}</b>{r.start_level ? <> · Level {r.start_level}</> : null}.</div>
       {CORE().map(it => <ItemCard key={it.n} s={s} it={it} re />)}
       <section className="card pad stack sm p9-sec">
         <h2>Recheck result</h2>
         <div className="p9-tiles">
-          <div className="tile"><div className="n">{r.start_total ?? '–'}</div><div className="t">first screen, of 9</div></div>
-          <div className="tile"><div className="n">{r.re_total ?? r.re_partial_total}</div><div className="t">recheck, of 9{r.re_total === null ? ' (so far)' : ''}</div></div>
+          <div className="tile"><div className="n">{r.start_total ?? '–'}</div><div className="t">first screen, of {TOT()}</div></div>
+          <div className="tile"><div className="n">{r.re_total ?? r.re_partial_total}</div><div className="t">recheck, of {TOT()}{r.re_total === null ? ' (so far)' : ''}</div></div>
           <div className="tile"><div className="n">{r.re_change === null ? '–' : (r.re_change >= 0 ? '+' : '') + r.re_change}</div><div className="t">change{r.re_level ? ` · recheck Level ${r.re_level}` : ''}</div></div>
         </div>
         <p className="p9-note">Same rules as the first screen: NR and blank rows are not scored; any item not fully scored means no recheck total.</p>
@@ -261,16 +261,17 @@ function ScoringSummary({ s }: { s: Student }) {
     <section className="card pad stack sm p9-sec">
       <h2>Scoring Summary</h2>
       <div className="p9-tiles">
-        <div className="tile"><div className="n">{total}</div><div className="t">points of 9</div></div>
+        <div className="tile"><div className="n">{total}</div><div className="t">points of {TOT()}</div></div>
         <div className="tile"><div className="n">{r.auto_level ? 'Level ' + r.auto_level : '–'}</div><div className="t">Starting reader level</div></div>
-        <div className="tile"><div className="n">{rs.scored} / 9</div><div className="t">Responses scored</div></div>
+        <div className="tile"><div className="n">{rs.scored} / {TOT()}</div><div className="t">Responses scored</div></div>
       </div>
+      {anyMark ? <p className="small"><b>{profile(r.items)}</b>{r.level_reason ? <><br /><span className="muted">Level {r.auto_level}: {r.level_reason}</span></> : null}</p> : null}
       {flag ? <div className="p9-flag">{flag}</div> : null}
       <table className="p9-tab ctr"><thead><tr><th>Item</th><th>Points</th><th>Max</th><th>Status</th></tr></thead><tbody>
         {Sc().ITEMS.map(n => { const it = rs.items[n], rowsN = Sc().rowsOf(rec, n), marked = rowsN.marks.some(Boolean);
           return <tr key={n}><td>{n}. {TOOL[n].title}</td><td>{it.done || it.score ? it.score : '–'}</td><td>{Sc().MAX[n]}</td>
             <td>{it.done ? 'Scored' : marked ? 'Incomplete or not scored' : 'Not administered'}</td></tr>; })}</tbody></table>
-      <p className="p9-note">Levels: 1 to 3 points = Level 1 · 4 to 6 = Level 2 · 7 to 9 = Level 3. A total of 0 starts at Level 1 and is flagged for the teacher. The level is set automatically once every item is marked; if an item is not scored, it comes from the points earned (never counting it as 0). The teacher can change it below.</p>
+      <p className="p9-note">Reader level (Dec 10): understood fewer than {Sc().PLACEMENT.l1UnderstoodBelow} of the 5 words (item 3) → Level 1. Understood all {Sc().PLACEMENT.l3Understood}, said {Sc().PLACEMENT.l3Said} or more (item 4), “We help.” without the Supported tick (item 7) and the two-step direction (item 5) → Level 3. Everyone else → Level 2. The total does not set the level. The level is set automatically once every item is marked; an item that is not scored never counts as 0. A total of 0 is flagged for the teacher. The teacher can change the level below.</p>
       {notes.length ? <div className="reco">{notes.map(t => <div key={t}>{t}</div>)}</div> : null}
       <div className="p9-two">
         <Sel label="Teacher-set level" first="No change" value={r.level_override ? String(r.level_override) : ''} options={[['1', 'Level 1'], ['2', 'Level 2'], ['3', 'Level 3']]}
@@ -288,7 +289,7 @@ function Recheck({ s }: { s: Student }) {
   const N = Sc().RECHECK_N;
   const anyMark = Sc().ITEMS.some(n => Sc().rowsOf(St().toRec(s), n).marks.some(Boolean));
   const rank = !anyMark ? 'not scored yet'
-    : (r.start_total === null ? 'incomplete record · ' : '') + `total ${r.start_total ?? r.partial_total} of 9 · independently correct ${r.independent} of 9 · receptive vocabulary ${r.receptive} of 5`;
+    : (r.start_total === null ? 'incomplete record · ' : '') + `total ${r.start_total ?? r.partial_total} of ${TOT()} · independently correct ${r.independent} of ${TOT()} · receptive vocabulary ${r.receptive} of 5`;
   return (
     <section className="card pad stack sm p9-sec" id="recheck">
       <h2>Recheck</h2>
@@ -302,7 +303,7 @@ function Recheck({ s }: { s: Student }) {
         {s.recheck_pick === true || s.recheck_pick === false ? <span className="pill">{s.recheck_pick ? 'added' : 'removed'} by the teacher</span> : null}</label>
       <label className="p9-sel"><span>Reason, if added or removed by the teacher</span><input type="text" defaultValue={s.recheck_reason || ''} onChange={e => { const v = e.target.value; setField(s.id, x => { x.recheck_reason = v; }); }} /></label>
       {r.recheck_selected ? <div className="row">
-        {r.rescreened ? <span className="pill">{r.start_total ?? '–'} → {r.re_total ?? r.re_partial_total}/9{r.re_change !== null ? ` (${r.re_change >= 0 ? '+' : ''}${r.re_change})` : ''}</span> : null}
+        {r.rescreened ? <span className="pill">{r.start_total ?? '–'} → {r.re_total ?? r.re_partial_total}/{TOT()}{r.re_change !== null ? ` (${r.re_change >= 0 ? '+' : ''}${r.re_change})` : ''}</span> : null}
         <button type="button" className="btn warn" onClick={() => router.push(`/assess/primary/?id=${s.id}&re=1`)}>{r.rescreen_done ? 'Open the recheck' : r.rescreened ? 'Continue the recheck' : 'Start the recheck'}</button></div> : null}
     </section>);
 }

@@ -46,7 +46,8 @@ export function recordsToObs(students: Rec[], o: FromRecordsOpts): Obs[] {
       if (status === 'no_response') return push(s, 'item:' + n, PART_OF.item, 'No response');
       if (!given(v)) return;
       const num = +(v as number), sup = x[k + '_support'] === 'prompt' || x[k + '_support'] === 'model';
-      const outcome: Outcome = n === 3 ? (num >= 5 ? 'Independent' : num >= 3 ? 'With support' : 'Miss') : num >= 1 ? (sup ? 'With support' : 'Independent') : 'Miss';
+      const ok = n === 4 ? num >= 3 : num >= 1;   // item 4 is a word count since Dec 10: evidence at 3 or more of 5 words
+      const outcome: Outcome = n === 3 ? (num >= 5 ? 'Independent' : num >= 3 ? 'With support' : 'Miss') : ok ? (sup ? 'With support' : 'Independent') : 'Miss';
       push(s, 'item:' + n, PART_OF.item, outcome, 1, sup ? String(x[k + '_support']) : null);
       if (n === 7 && outcome === 'With support') push(s, 'item:7', PART_OF.item, 'With support', 1, String(x[k + '_support']), 'K.LS.5.1a');
     });

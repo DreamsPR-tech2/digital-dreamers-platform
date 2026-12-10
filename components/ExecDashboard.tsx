@@ -9,7 +9,7 @@
  */
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { BASE, C, comp, isDemo, St, students, summary, useRuntime, withRoom, type BoardState } from '@/lib/runtime';
+import { BASE, C, comp, TOT, isDemo, St, students, summary, useRuntime, withRoom, type BoardState } from '@/lib/runtime';
 import { anonymize, assessed, checkpoints, precheck, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type StdCard } from '@/lib/exec';
 import { DEPR, DEPR_CODES, deprStatus } from '@/lib/standards';
 import { useSettings } from '@/lib/settings';
@@ -156,11 +156,11 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
           <div className="xd-pre-row">
             <div className="xd-pre-fig"><b><Num v={pre.done} /><small>/{pre.of}</small></b><span>children prechecked</span></div>
             <div className="xd-pre-lv">{([1, 2, 3] as const).map(L => <span key={L} className={'lv' + L}><em>L{L}</em>{pre.levels[L]}</span>)}
-              <small>{pre.avg !== null ? `average ${pre.avg}/9` : 'levels appear as screens are saved'}</small></div>
+              <small>{pre.avg !== null ? `average ${pre.avg}/${TOT()}` : 'levels appear as screens are saved'}</small></div>
           </div>
           <div className={'xd-pre-now' + (pre.now ? ' on' : '')}>
             {pre.now ? <><i className="xd-pre-dot" aria-hidden="true" /><span><b>Now: {names ? pre.now.name : `Student #${pre.now.no}`}</b>
-              {` · ${pre.now.items} of ${pre.now.of} items done`}{pre.now.partial ? ` · ${pre.now.partial}/9 so far` : ''}</span>
+              {` · ${pre.now.items} of ${pre.now.of} items done`}{pre.now.partial ? ` · ${pre.now.partial}/${TOT()} so far` : ''}</span>
               <em>{pre.now.by ? `${pre.now.by} · ` : ''}since {fmtTime(pre.now.since)}</em></>
               : <span>{pre.done >= pre.of && pre.of ? 'Every child here is prechecked' : 'Between children: the next one starts when the screener opens them'}</span>}
           </div>

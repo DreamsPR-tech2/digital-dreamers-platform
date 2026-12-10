@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Shell from '@/components/Shell';
-import { C, flagText, St, students, summary, useRuntime } from '@/lib/runtime';
+import { C, flagText, St, students, summary, useRuntime, TOT } from '@/lib/runtime';
 import { BIG5, todayDomainScore, todayEvidence, levelOf, LEVELS } from '@/lib/big5';
 import { Avatar, fmtTime, LevelPill, toast } from '@/components/ui';
 import { EachChild, StageChanges } from '@/components/EnginePlan';
@@ -34,7 +34,7 @@ function Results() {
       <div className="sumbox">
         <div className="stat"><small>Here today</small><b>{here}<em> of {list.length}</em></b></div>
         <div className="stat"><small>Screened</small><b>{sm.screened}<em> of {list.length}</em></b></div>
-        <div className="stat"><small>Met target ({window.WeHelpScoring.TARGET}+ of 9)</small><b>{sm.target_met}<em> of {sm.with_total}</em></b></div>
+        <div className="stat"><small>Met target ({window.WeHelpScoring.TARGET}+ of {TOT()})</small><b>{sm.target_met}<em> of {sm.with_total}</em></b></div>
         {sm.needs_teacher_level ? <div className="stat"><small>Teacher sets level</small><b>{sm.needs_teacher_level}</b></div> : null}
         <div className="stat"><small>Class level</small><b>{sm.class_level || '–'}</b></div>
         <div className="stat"><small>Executive function</small><b>{sm.stop_percent === null ? '–' : sm.stop_percent + '%'}<em> {sm.stop_yes + sm.stop_no ? `${sm.stop_yes} of ${sm.stop_yes + sm.stop_no}` : ''}</em></b></div>
@@ -67,7 +67,7 @@ function Results() {
             <td className="n">{r.complete && r.start_total !== null ? r.start_total : '–'}</td>
             <td>{r.complete ? (r.start_total === null ? <span className="pill wait">Item {r.unscored.join(',')} not scored</span> : r.target_met ? <span className="pill ok">Yes</span> : <span className="pill no">No</span>) : <span className="pill wait">{r.invalid ? 'Old scores' : r.missing.length < 5 ? 'Missing ' + r.missing.join(',') : 'Not screened'}</span>}</td>
             <td>{r.needs_teacher_level ? <Link className="pill re" href={`/assess/primary/?id=${s.id}`}>Teacher sets level</Link> : <><LevelPill L={r.start_level} />{r.level_override ? <small> teacher</small> : null}</>}{r.teacher_flags.includes('zero_total') ? <span className="pill re">Total 0</span> : null}</td>
-            <td>{r.rescreen_needed ? (r.rescreened ? <span className={'pill ' + (r.rescreen_done ? 'ok' : 're')}>{r.re_total ?? r.re_partial_total}/9{r.re_change !== null ? ` (${r.re_change >= 0 ? '+' : ''}${r.re_change})` : ''}</span> : <span className="pill re">to do</span>) : null}</td>
+            <td>{r.rescreen_needed ? (r.rescreened ? <span className={'pill ' + (r.rescreen_done ? 'ok' : 're')}>{r.re_total ?? r.re_partial_total}/{TOT()}{r.re_change !== null ? ` (${r.re_change >= 0 ? '+' : ''}${r.re_change})` : ''}</span> : <span className="pill re">to do</span>) : null}</td>
             <td className="n">{b8[i].recorded ? `${b8[i].correct}/${b8[i].scored}` : ''}{b8[i].level ? <small> R{b8[i].level}</small> : null}</td>
             <td className="n">{st.length ? `${st.filter(v => v === 'Y').length}/${st.length}` : ''}</td>
             <td className="small">{[...HELP.filter(([k]) => s[k]).map(([, l]) => l), ...(s.game_engaged ? ['Engaged'] : []), ...(s.game_note ? [`“${s.game_note}”`] : [])].join(' · ')}</td></tr>; })}</tbody></table></div>

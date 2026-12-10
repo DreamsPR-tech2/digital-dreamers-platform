@@ -219,7 +219,6 @@ A public demo for visitors, separate from the Dec 1 site and its data. Same code
 - Saved plans to sync across iPads (today they stay on the iPad that saved them).
 - Confirm with Kristen & Cari: the indicator → ELOF goal map in `lib/elof.ts`, and the ELOF self-regulation goal number for Brain Break / executive function check.
 - Observer access rules: run `tests/supabase-rls.mjs` against the local stack after `node supabase/dev-users.mjs` (adds a `visitor` observer).
-- **To do (Dec 9):** fix the scoring of the second question on the initial screen (probably item 4, say three of five English words: to confirm). Waiting on Maddie for what needs to change.
 - **To do (Dec 10):** adapt the Brain Break to the chat link Kristen shared.
 
 ### Using the data in real time (Dec 9)
@@ -230,3 +229,9 @@ The Lesson page shows a **Using the data now · who to call** card under the con
 - Read together: missed "help" → point to the blue word; least data today → follow Lily (sustained attention).
 - Comprehension: easiest question (what did Lily lose?) to the lowest scorers, hardest (how did someone help?) to the highest.
 - Closing: the fewest records today get the easy exit ticket question first.
+
+### Initial screen: 13 points and reader placement (Dec 10, approved)
+- Item 4 (expressive vocabulary) earns 1 point per word, like item 3. The screen totals 13 and reads as a skill profile ("Understood 5/5 · Said 2/5 · Direction ✓ · Sound ✗ · Sentence ✓"). The total still ranks the recheck.
+- The reader level comes from `placement()` in `lib/wehelp/scoring.js`, not the total: understood fewer than 3 of 5 → Level 1; understood 5, said 3+, "We help." without the Supported tick and the two-step direction → Level 3; everyone else → Level 2. Each level carries its reason (Assess screen, CSV `level_reason`). The cutoffs are also on the expert template's Settings tab (PlaceL1Below, PlaceL3Understood, PlaceL3Said).
+- Item 4 still counts as K.LS.3.1 evidence (standards, engine, Big 5) at 3 of 5 words.
+- Database: run `supabase/migrations/20261210000000_item4_per_word.sql` on the team and demo projects **before** deploying, or a synced save of 2+ words on item 4 is refused.

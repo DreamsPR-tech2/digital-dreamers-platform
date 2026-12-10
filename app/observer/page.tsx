@@ -12,7 +12,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Shell from '@/components/Shell';
-import { BASE, C, demoRoom, isDemo, result, St, students, summary, useRuntime, withRoom, type BoardState, type Student } from '@/lib/runtime';
+import { BASE, C, demoRoom, isDemo, result, St, students, summary, useRuntime, withRoom, type BoardState, type Student, TOT } from '@/lib/runtime';
 import { BIG5, BOX_OBS, DOMAIN, INDICATOR, STATUS_LABEL, domainOf, todayEvidence } from '@/lib/big5';
 import { DEPR, DEPR_CODES, PART_DEPR } from '@/lib/standards';
 import { goalEvidence, type ExecStudent } from '@/lib/exec';
@@ -224,7 +224,7 @@ function KidRow({ s, boxes, open, onOpen }: { s: Student; boxes: { id: string; n
       <button type="button" className="krh" onClick={onOpen} aria-expanded={open}>
         <Avatar name={s.name} /><b>{s.name}</b>
         <div className="dots" aria-label="Lesson parts">{boxes.map(b => <i key={b.id} className={s.obs?.[b.id] || ''} title={`${b.n} ${b.title}: ${s.obs?.[b.id] || 'not recorded'}`} />)}</div>
-        <span className="qcmini">{s.present === false ? 'not here' : r.complete ? <>{r.start_total}/9 <LevelPill L={r.start_level} pre="L" /></> : done ? `screen ${done}/5` : ''}{st.length ? ` · stopped ${st.filter(v => v === 'Y').length}/${st.length}` : ''}</span>
+        <span className="qcmini">{s.present === false ? 'not here' : r.complete ? <>{r.start_total}/{TOT()} <LevelPill L={r.start_level} pre="L" /></> : done ? `screen ${done}/5` : ''}{st.length ? ` · stopped ${st.filter(v => v === 'Y').length}/${st.length}` : ''}</span>
         <span className="okdoms" aria-label="Big 5 domains with evidence">{doms.map(({ dm, on }) => <i key={dm.id} title={dm.name + (on ? ': evidence today' : ': none yet')} style={on ? { background: dm.color, borderColor: dm.color } : undefined} />)}</span>
       </button>
       {open ? <ul className="okev">{Object.values(ev).length ? Object.values(ev).map(e => <li key={e.ind}>

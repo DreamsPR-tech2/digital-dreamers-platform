@@ -122,10 +122,10 @@ test('By part off: lesson-part marks do not count toward DEPR evidence; the scre
 
 test('DEPR results per child: best evidence counts; NS and not administered never count; recheck can raise it', async () => {
   const { deprStatus } = await import('../lib/standards.ts');
-  const r = deprStatus({ a1: 4, a1_status: 'correct', a2: 1, a2_status: 'correct', a2_support: 'model', a3: 0, a3_status: 'attempted', r3: 1, r3_status: 'correct',
+  const r = deprStatus({ a1: 4, a1_status: 'correct', a2: 3, a2_status: 'correct', a2_support: 'model', a3: 0, a3_status: 'attempted', r3: 1, r3_status: 'correct',
     a4: null, a4_status: 'not_administered', b8: { level: 2, items: { C0: { score: '1', support: 'Independent' }, C4: { score: 'NS' }, C3: { score: '0' } } } });
   assert.equal(r['K.LS.4.1'].mark, 'sup');             // 4 of 5 words
-  assert.equal(r['K.LS.3.1'].mark, 'sup');             // with a model
+  assert.equal(r['K.LS.3.1'].mark, 'sup');             // 3 of 5 words, with a model
   assert.equal(r['K.LS.1.1b'].mark, 'met');            // 0 on the first screen, 1 on the recheck
   assert.match(r['K.LS.1.1b'].source, /Recheck/);
   assert.equal(r['K.FS.2.1'], undefined);              // not administered

@@ -2,7 +2,7 @@
 /* Bridge between React and the We Help! runtime that the pilot already runs in class.
  *
  * public/runtime/*.js are the pilot's own files (store.js: local / Supabase sync with offline queue + board link;
- * scoring.js: the 9-point initial screen rules; screen-items.js: item wording). They load as plain scripts before React
+ * scoring.js: the initial screen rules; screen-items.js: item wording). They load as plain scripts before React
  * starts (see app/layout.tsx), so the platform reads and writes exactly the same data the pilot portal does.
  * This file only adds types and a provider that re-renders the app when the data or the board changes.
  */
@@ -24,10 +24,10 @@ export interface Student {
   id: string; no: number; name: string;
   a1?: number | null; a2?: number | null; a3?: number | null; a4?: number | null; a5?: number | null;
   r1?: number | null; r2?: number | null; r3?: number | null; r4?: number | null; r5?: number | null;
-  /* 9-point screen: a1–a5 = items 3–7. Each has a status (a1_status…) and what the screener recorded (a1_words,
+  /* 13-point screen (9-point until Dec 10): a1–a5 = items 3–7. Each has a status (a1_status…) and what the screener recorded (a1_words,
    * a2_count/_mode/_support, a3_steps/_in_order/_support, a4_sound, a5_anchor/_mode/_support); r-prefixed for the recheck (the same screen again: rq3…rq7 → r1…r5). */
   a1_words?: string[]; a1_missed?: string[]; bonus?: string | null; zero_notes?: Record<string, string>;
-  /* 9-point tool (Nov 30): one mark per response row (q3…q7: 'C' | 'I' | 'NR' | null) and a Supported tick per row
+  /* Screen tool (Nov 30): one mark per response row (q3…q7: 'C' | 'I' | 'NR' | null) and a Supported tick per row
    * (q3_sup…). scoring.applyRows() writes a1…a5 and their statuses from them. Recheck: the same rows again as rq3…rq7
    * (→ r1…r5), re_finished_at; recheck_pick (teacher adds true / removes false), recheck_reason. Comprehension check: b8. */
   rc?: Record<string, RecheckFinal>; recheck_pick?: boolean | null; recheck_reason?: string; collected?: string | null; screen_notes?: string;
@@ -94,12 +94,12 @@ export interface StudentResult {
   complete: boolean; invalid?: string; missing: number[]; not_administered: number[];
   items: { n: number; score: number | null; status: ItemStatus | null; done: boolean }[];
   start_total: number | null; partial_total: number | null; target_met: boolean | null;
-  auto_level: 1 | 2 | 3 | null; level_override: 1 | 2 | 3 | null; start_level: 1 | 2 | 3 | null; needs_teacher_level: boolean;
+  auto_level: 1 | 2 | 3 | null; level_reason: string | null; level_override: 1 | 2 | 3 | null; start_level: 1 | 2 | 3 | null; needs_teacher_level: boolean;
   flags: string[]; teacher_flags: string[]; unscored: number[]; scored: number; independent: number; receptive: number;
   /* recheck: the bottom three take the same screen again (classSummary fills selection; r-fields hold the recheck) */
   recheck_selected: boolean; recheck_auto: boolean; recheck_rank: number | null; recheck_tie: boolean;
   re_items: { n: number; score: number | null; status: ItemStatus | null; done: boolean }[]; re_complete: boolean;
-  re_total: number | null; re_partial_total: number | null; re_level: number | null; re_change: number | null; re_scored: number; re_independent: number;
+  re_total: number | null; re_partial_total: number | null; re_level: number | null; re_level_reason: string | null; re_change: number | null; re_scored: number; re_independent: number;
   flagged_items: number[]; rescreen_needed: boolean; rescreen_done: boolean; rescreened: boolean;
 }
 export interface ClassSummary {
@@ -120,7 +120,7 @@ export interface StoreApi {
   board: { send(cmd: string, ...args: unknown[]): void; state(): BoardState | null; connected(): boolean; subscribe(fn: (s: BoardState) => void): void; ping(): void };
 }
 export interface ScoringApi {
-  ITEMS: number[]; KEY: Record<number, string>; MAX: Record<number, number>; TARGET: number; MAX_TOTAL: number; BIG5: string[]; RESPONSE_MODES: string[];
+  ITEMS: number[]; KEY: Record<number, string>; MAX: Record<number, number>; TARGET: number; MAX_TOTAL: number; PLACEMENT: { l1UnderstoodBelow: number; l3Understood: number; l3Said: number }; BIG5: string[]; RESPONSE_MODES: string[];
   FLAGS: Record<string, string>; TEACHER_FLAGS: Record<string, string>; STATUS: Record<ItemStatus, string>; SUPPORT: Record<string, string>; BONUS: string[];
   ITEM_INFO: Record<number, { area: string; max: number }>;
   scoreItem(n: number, x: Record<string, unknown>): { score: number | null; status: ItemStatus } | null;
@@ -153,6 +153,14 @@ declare global {
 export const St = () => window.WeHelpStore;
 export const Sc = () => window.WeHelpScoring;
 export const C = () => window.WEHELP;
+/** Points on the initial screen (13 since Dec 10: item 4 is 1 point per word). */
+export const TOT = () => window.WeHelpScoring.MAX_TOTAL;
+/** The screen as a skill profile (Dec 10): "Understood 5/5 · Said 2/5 · Direction ✓ · Sound ✗ · Sentence ✓". */
+export function profile(items: { n: number; score: number | null; done: boolean }[]): string {
+  const at = (n: number) => items.find(i => i.n === n), num = (n: number) => { const i = at(n); return i?.done && i.score !== null ? `${i.score}/5` : '–'; };
+  const yes = (n: number) => { const i = at(n); return !i?.done || i.score === null ? '–' : i.score ? '✓' : '✗'; };
+  return `Understood ${num(3)} · Said ${num(4)} · Direction ${yes(5)} · Sound ${yes(6)} · Sentence ${yes(7)}`;
+}
 
 export function students(): Student[] { return St().get().students.slice().sort((a, b) => a.no - b.no); }
 /** One child's result. Recheck selection depends on the whole class, so it is read from the class summary. */

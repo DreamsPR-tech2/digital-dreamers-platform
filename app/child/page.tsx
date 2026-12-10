@@ -6,7 +6,7 @@ import { Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import B5Chart from '@/components/B5Chart';
-import { C, result, setField, St, students, summary, useRuntime, type Student } from '@/lib/runtime';
+import { C, result, setField, St, students, summary, useRuntime, type Student, TOT } from '@/lib/runtime';
 import { flagText } from '@/lib/runtime';
 import { childByName, PAST_LESSONS } from '@/lib/children';
 import { BIG5, BOX_OBS, currentStatus, domainScore, groupOf, lastFour, levelOf, LEVELS, readiness, series, STATUS_ICON, STATUS_LABEL, todayEvidence, type B5Status, type DomainId } from '@/lib/big5';
@@ -65,11 +65,11 @@ function Record({ s, focus }: { s: Student; focus: KidLine[] }) {
             <i>{b.n}</i><b>{b.title}</b><span className="tiny muted">{v ? OBS_L[v] : 'Not recorded'}</span></div>; })}</div>
         <div className="row" style={{ gap: 8 }}>
           <span className="small"><b>Initial screen:</b></span>
-          {r.complete ? <>{r.start_total !== null ? <span className="pill">{r.start_total}/9</span> : <span className="pill">Item {r.unscored.join(', ')} not scored</span>}
+          {r.complete ? <>{r.start_total !== null ? <span className="pill">{r.start_total}/{TOT()}</span> : <span className="pill">Item {r.unscored.join(', ')} not scored</span>}
             {r.needs_teacher_level ? <span className="pill re">Teacher sets level</span> : <LevelPill L={r.start_level} />}
             {r.start_total === null ? null : r.target_met ? <span className="pill ok">Target met</span> : <span className="pill no">Target not yet</span>}
             {r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">Recheck done</span> : <span className="pill re">Recheck at the end</span>) : null}</>
-            : <span className="pill wait">{r.scored ? `In progress · ${r.scored} of 9 scored` : 'Not screened'}</span>}
+            : <span className="pill wait">{r.scored ? `In progress · ${r.scored} of ${TOT()} scored` : 'Not screened'}</span>}
           <Link href={`/assess/primary/?id=${s.id}`} className="small">Open the screen →</Link>
           {st.length ? <span className="small" style={{ marginLeft: 'auto' }}><b>Executive function:</b> Yes on {st.filter(v => v === 'Y').length} of {st.length}</span> : null}
         </div>

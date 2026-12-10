@@ -65,8 +65,8 @@ export const BOX_OBS: Record<string, { label: string; question: string; b5: stri
   comp:  { label: 'Puts the story pictures in order', question: 'Did they put the story pictures in order?', b5: 'cp4', short: 'Order' },
   close: { label: 'Answers the exit ticket', question: 'Did they answer the exit ticket?', b5: null, short: 'Exit' },
 };
-/** Initial screen (9-point screen) items → Big 5 indicators. Keys are the stored fields:
- * a1 = item 3 receptive vocabulary (0–5), a2 = item 4 expressive (0–1), a3 = item 5 two-step direction (0–1),
+/** Initial screen (13-point screen) items → Big 5 indicators. Keys are the stored fields:
+ * a1 = item 3 receptive vocabulary (0–5), a2 = item 4 expressive (0–5 since Dec 10; full marks at 3), a3 = item 5 two-step direction (0–1),
  * a4 = item 6 target sound (0–1), a5 = item 7 anchor sentence (0–1), bonus = item 8 (not scored). */
 export const QC_B5: Record<string, string> = { a1: 'ol3', a2: 'ol2', a3: 'ol1', a4: 'pa3', a5: 'ol2', bonus: 'ol2' };
 export const QC_ITEM: Record<string, number> = { a1: 3, a2: 4, a3: 5, a4: 6, a5: 7, bonus: 8 };
@@ -83,7 +83,7 @@ export function scoreToB5(k: string, v: number, support?: unknown): B5Status {
 }
 export const BONUS_B5: Record<string, B5Status> = { Completed: 'obs', Attempted: 'emg' };
 /** Full marks on one item (item 3: all 5 words; items 4–7: 1 point). */
-export const fullMarks = (k: string, v: number) => v >= (k === 'a1' ? 5 : 1);
+export const fullMarks = (k: string, v: number) => v >= (k === 'a1' ? 5 : k === 'a2' ? 3 : 1);   // a2: 3 of 5 words (Dec 10)
 const RANK: Record<B5Status, number> = { nop: 0, not: 1, emg: 2, obs: 3 };
 
 export interface LiveStudent { a1?: number | null; a2?: number | null; a3?: number | null; a4?: number | null; a5?: number | null; bonus?: string | null;
