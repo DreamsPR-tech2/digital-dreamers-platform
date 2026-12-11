@@ -63,6 +63,10 @@ export interface BoardState {
   /* platform board: how much of the date is filled in (0–4: weekday, month, day, year) and the pieces */
   dateStep?: number; dateParts?: { weekday: string; month: string; day: number; year: number };
   here: number; total: number; names?: string[]; bb: string | null;
+  /* Dec 11: the content set the board is showing: 'k' kindergarten or '8' 8th grade (board/js/content-k.js) */
+  grade?: string;
+  /* Dec 11: Read together finished: the board shows the closed book */
+  readDone?: boolean;
   /* Dec 11: the Brain Break loop on the board (grid → pick → act → check → ready) */
   bbf?: { phase: 'grid' | 'pick' | 'chosen' | 'act' | 'check' | 'ready'; mood: string | null; rounds: number; auto: boolean; feel: Record<string, number> }; phase: string; place: number | null; signal: string | null; spinning: boolean;
   round: number[]; level: number | null; page: number; seq: { placed: number[]; checked: boolean };

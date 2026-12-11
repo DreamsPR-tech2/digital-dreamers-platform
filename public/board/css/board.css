@@ -278,7 +278,7 @@ footer b{color:var(--yellow)}
 .pg .pg-txt b{font-family:var(--display);font-weight:700;color:var(--navy);line-height:1.18}
 .pg .pg-txt i{font-family:var(--body);font-style:italic;font-weight:600;color:var(--muted)}
 .pg .pg-txt .b5{color:#2E86D1;font-weight:800;text-decoration:none}
-@keyframes pgIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}   /* Dec 11: a fade only, so a page never changes size */
 .rd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:12px;color:var(--navy)}
 .rd-bar .pill{background:var(--c5l)}
 
@@ -1576,3 +1576,66 @@ header{grid-template-columns:auto auto minmax(0,1fr);gap:36px}
 .panel.big .intro[data-part="feel"] .face{column-gap:8px;padding-left:0;padding-right:0}
 .panel.big .intro[data-part="feel"] .face .bi>i{font-size:.78em}
 .panel.big .intro[data-part="feel"] .face .cnt{min-width:40px;height:40px;line-height:40px;font-size:22px}
+
+/* Kindergarten content (Dec 11): four places in comprehension; Level 3 reader pages end with "Talk about it" */
+.cp-picks.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pg-q{margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--c7l, #E3F5F2);border:2px dashed var(--c7, #1FA594);display:flex;flex-direction:column;gap:2px;color:var(--navy)}
+.pg-q small{font-family:var(--display);font-weight:800;color:var(--c7, #1FA594)}.pg-q small .bi{flex-direction:row;gap:6px;align-items:baseline}
+.pg-q b{font-size:.8em}.pg-q i{font-size:.68em;color:var(--muted)}
+
+/* Reader (Dec 11): the title page, and the closed book after Finish */
+.pg-cover{gap:10px}
+.pg-cover .pg-sub{font-size:clamp(14px,1.4vw,24px);color:var(--navy)}.pg-cover .pg-sub .bi{align-items:center;text-align:center}
+.pg-cover .pg-names{font-family:var(--display);font-weight:800;font-size:clamp(16px,1.6vw,28px);color:var(--c5)}
+.pg-cover .pg-lvl{margin-top:6px}
+.closed-book{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:4%;padding:4% 6%;min-height:0;animation:pgIn .45s ease both}
+.closed-book img{height:100%;max-height:100%;max-width:55%;object-fit:contain;border-radius:6px 14px 14px 6px;box-shadow:-6px 0 0 #E7DCC6,0 18px 30px -14px rgba(42,61,102,.55)}
+.closed-book .cb-t{display:flex;flex-direction:column;gap:14px}
+.closed-book .cb-t>.bi:first-child>b{font-family:var(--display);font-weight:800;font-size:clamp(30px,3.4vw,60px);color:var(--navy);line-height:1}
+.closed-book .cb-t>.bi:first-child>i{font-size:clamp(20px,2vw,34px)}
+.closed-book .cb-done{font-size:clamp(16px,1.5vw,26px);color:var(--c5)}
+#spread:has(.closed-book)::after{display:none}
+/* Make Sentences (Dec 11): the cards sit in a centred row at the five-card width, so four helper cards (kindergarten) are
+   centred rather than leaving an empty slot; the pictures keep the helper's face in view (top of the picture) */
+.snt-bank{display:flex;justify-content:center}
+.snt-bank>.snt-w{flex:0 0 calc((100% - 24px) / 5)}
+.snt-w .media{object-position:center 18%}
+
+/* the title page's subtitle and level are body text, not "The End" headline size, and wrap */
+.pg-cover .pg-sub b,.pg-cover .pg-lvl b{white-space:normal;font-size:1em;line-height:1.2;font-family:var(--display);font-weight:700}
+.pg-cover .pg-sub i,.pg-cover .pg-lvl i{font-size:.75em}
+.pg-cover .pg-lvl .bi{font-size:clamp(14px,1.3vw,22px);align-items:center}
+
+/* Comprehension (Dec 11): a story card's sentence wraps inside its card instead of running past it (long kindergarten
+   sentences such as "We ask the police officer for help.") */
+.scard b,.scard .bi b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.scard{container-type:inline-size}
+.panel.big .scard .bi b{font-size:clamp(11px,6.5cqi,17px)}.panel.big .scard .bi i{font-size:clamp(9px,5cqi,13px)}
+/* Make Sentences (Dec 11): the choices are equal squares: four in a 2 × 2 grid; five as a row of 2 over a row of 3.
+   The bank is the measured box (a size container); the grid inside sizes each square from it, as big as fits.
+   Pictures are shown whole (contain), so every face is visible. */
+.snt-bank{display:block;container-type:size;min-height:0}
+.snt-grid{width:100%;height:100%;display:grid;gap:8px;justify-content:center;align-content:center}
+.snt-grid>.snt-w{flex:none;width:100%;height:100%}
+.snt-grid[data-n="4"]{--sz:min(calc((100cqw - 8px) / 2), calc((100cqh - 8px) / 2));grid-template-columns:repeat(2,var(--sz));grid-template-rows:repeat(2,var(--sz))}
+.snt-grid[data-n="5"]{--sz:min(calc((100cqw - 16px) / 3), calc((100cqh - 8px) / 2));grid-template-columns:repeat(6,calc((var(--sz) - 8px) / 2));grid-template-rows:repeat(2,var(--sz))}
+.snt-grid[data-n="5"]>.snt-w:nth-child(1){grid-column:2 / 4;grid-row:1}
+.snt-grid[data-n="5"]>.snt-w:nth-child(2){grid-column:4 / 6;grid-row:1}
+.snt-grid[data-n="5"]>.snt-w:nth-child(3){grid-column:1 / 3;grid-row:2}
+.snt-grid[data-n="5"]>.snt-w:nth-child(4){grid-column:3 / 5;grid-row:2}
+.snt-grid[data-n="5"]>.snt-w:nth-child(5){grid-column:5 / 7;grid-row:2}
+.snt-w .media{object-fit:contain;object-position:center;background:#F6F3EC}   /* the whole picture: every face visible */
+.snt[data-bank="words"] .snt-bank[data-bank="bank"],.snt[data-bank="bank"] .snt-bank[data-bank="words"]{display:none}
+/* Make Sentences (Dec 11, later): five choices in one line of five squares (was 2 over 3); four stay 2 × 2 */
+.snt-grid[data-n="5"]{--sz:min(calc((100cqw - 32px) / 5), 100cqh);grid-template-columns:repeat(5,var(--sz));grid-template-rows:var(--sz)}
+.snt-grid[data-n="5"]>.snt-w:nth-child(n){grid-column:auto;grid-row:auto}
+/* Make Sentences (Dec 11, final): every level is one line of squares, all the same size (sized for five), so cards keep
+   their size when the level changes: five Power Words, four kindergarten helpers or five 8th grade helpers */
+.snt-grid[data-n="4"]{--sz:min(calc((100cqw - 32px) / 5), 100cqh);grid-template-columns:repeat(4,var(--sz));grid-template-rows:var(--sz)}
+/* NOW badge (Dec 11): always in front, in every box. It hangs from the bottom edge of the box's header (where nothing
+   clips it) instead of the top of the body (which clips anything above it, so half the badge was always cut off and the
+   header art could cover the rest), and sits above every other layer in the box. Same place and look as before. */
+.panel.active .body::before{content:none;display:none}
+.panel .head{position:relative}
+.panel.active .head::after{content:"NOW";position:absolute;right:12px;bottom:-12px;z-index:100;background:var(--yellow);color:var(--charcoal);font-weight:800;font-size:15px;padding:4px 13px;border-radius:999px;letter-spacing:.06em;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap;pointer-events:none;animation:badgeIn .45s ease .3s both,pulse 1.6s ease-in-out .75s infinite}
+@media (prefers-reduced-motion: reduce){.panel.active .head::after{animation:none}}

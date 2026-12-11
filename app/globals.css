@@ -1234,3 +1234,8 @@ table.kidgrid td { padding: 6px 6px; }
 /* Lesson · who to call (Dec 9): how the data is used right now */
 .usedata { border-left: 5px solid var(--blue); }
 .usedata .chip { cursor: default; }
+
+/* grade toggle (Dec 11) */
+.gradetoggle { display: flex; flex-direction: column; gap: 6px; }
+.gradetoggle.compact { margin-top: 6px; }
+.gradetoggle.compact .seg .btn { padding: 4px 12px; font-size: .85em; }

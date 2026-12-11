@@ -65,8 +65,8 @@
   var MIRROR = /[?&]mirror=1/.test(location.search);
   if(MIRROR) document.documentElement.classList.add('mirror');
   function snapshot(){ var g = state.game;
-    return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, pepPart:state.pepPart, sent:{level:state.sent.level, pick:state.sent.pick, pick2:state.sent.pick2}, feel:state.feel, open:typeof pres!=='undefined' && pres.mode!=='overview', going:typeof goingTo!=='undefined' ? goingTo : null, date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
-      here:state.here, total:state.total, bb:state.bb, bbf:state.bbf, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
+    return {grade:C.grade, cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, pepPart:state.pepPart, sent:{level:state.sent.level, pick:state.sent.pick, pick2:state.sent.pick2}, feel:state.feel, open:typeof pres!=='undefined' && pres.mode!=='overview', going:typeof goingTo!=='undefined' ? goingTo : null, date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
+      here:state.here, total:state.total, readDone:!!state.readDone, bb:state.bb, bbf:state.bbf, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
       level:state.level, page:state.page, seq:{placed:state.seq.placed, checked:state.seq.checked},
       comp:{part:state.comp.part, who:state.comp.who, where:state.comp.where, ext:state.comp.ext, places:state.comp.places, checked:state.comp.checked}}; }
   function announce(){ if(MIRROR) return; var snap = snapshot(); snap.full = fullState(); if(chan) chan.postMessage({type:'state', state:snap}); try{ window.dispatchEvent(new CustomEvent('wehelp-board-state', {detail:snap})); }catch(e){} }
@@ -230,9 +230,10 @@
         + [1,2,3].map(function(n){ var L = C.sentences.levels[n]; return '<button type="button" class="snt-lvl" data-act="sentlevel" data-l="'+n+'">'+bi(L.tag, L.tagEs)+'</button>'; }).join('')
         + '</div><div class="snt-frame" id="sntFrame"></div>'
         // one word bank per list (Dec 11: Power Words for Level 1, helpers for Levels 2–3); only the level's bank shows
-        + ['words', 'bank'].map(function(k){ return '<div class="snt-bank" data-bank="'+k+'">'
+        // the bank is the measured box; the grid inside it holds the squares (Dec 11: 2 × 2 for four, 2 over 3 for five)
+        + ['words', 'bank'].map(function(k){ return '<div class="snt-bank" data-bank="'+k+'"><div class="snt-grid" data-n="'+C.sentences[k].length+'">'
             + C.sentences[k].map(function(w){ return '<button type="button" class="snt-w" data-act="sentpick" data-id="'+w.id+'">'+media(w.img, w.en)+bi(w.en, w.es)+'</button>'; }).join('')
-            + '</div>'; }).join('')
+            + '</div></div>'; }).join('')
         + '<div class="snt-modes">'+esc(C.sentences.modes)+'</div></div>';
     },
     // Closing (Dec 11): a review of the day's content. The title under the board's yellow rays; the Power Words on the left
@@ -468,7 +469,7 @@
     $$('.snt-lvl').forEach(function(b){ b.classList.toggle('on', +b.dataset.l===L); });
     $$('.snt-w').forEach(function(b){ b.classList.toggle('on', b.dataset.id===st.pick); });
     function cap(s, on){ return on && s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-    function gap(x, es, first){ return x ? '<u class="fill">'+esc(cap(es ? x.es : x.en, first))+'</u>' : '<u class="gap"></u>'; }
+    function gap(x, es, first){ return x ? '<u class="fill">'+esc(cap(es ? (x[lv.esKey] || x.es) : x.en, first))+'</u>' : '<u class="gap"></u>'; }
     // the frame: the pieces with the chosen word in the blank; a frame that starts with the blank capitalizes the word
     // ("La maestra nos ayuda."). A three-piece frame ends with an open blank the class finishes aloud.
     function line(parts, es){ var out = esc(parts[0]); if(out) out += ' '; out += gap(w, es, !parts[0]);
@@ -490,27 +491,37 @@
     st.dataset.l = L||'';
     $$('.lvl').forEach(function(b){ b.classList.toggle('on', +b.dataset.l===L); });
     var pages = r.pages, i = Math.max(0, Math.min(state.page, pages.length-1)); state.page = i;
-    showSpread(pages, i, L);
+    if(state.readDone) closedBook(); else showSpread(pages, i, L);
     $('#rdLvl').innerHTML = L ? bi(r.label+' · '+r.kind, r.labelEs+' · '+r.kindEs) : bi('Level 1 (preview) · '+r.kind, 'Nivel 1 (vista previa) · '+r.kindEs);
-    $('#rdPage').innerHTML = pages[i].end ? bi('The End · '+(i+1)+' of '+pages.length, 'Fin · '+(i+1)+' de '+pages.length)
+    $('#rdPage').innerHTML = state.readDone ? bi('Book closed · we finished', 'Libro cerrado · terminamos')
+      : pages[i].cover ? bi('Title page', 'Portada')
+      : pages[i].end ? bi('The End · '+(i+1)+' of '+pages.length, 'Fin · '+(i+1)+' de '+pages.length)
       : bi('Page '+pages[i].no+' · '+(i+1)+' of '+pages.length, 'Página '+pages[i].no+' · '+(i+1)+' de '+pages.length);
   }
   // One story page per spread: the picture on the left page, the words on the right page.
-  function picPage(p){ return '<div class="pg pg-pic">'+media(p.img, p.end ? C.book.title : 'Page '+p.no)+(p.time ? '<span class="pg-t">'+bi(p.time, p.time===p.timeEs?'':p.timeEs)+'</span>' : '')+'</div>'; }
+  function picPage(p){ return '<div class="pg pg-pic">'+media(p.img, p.end || p.cover ? C.book.title : 'Page '+p.no)+(p.time ? '<span class="pg-t">'+bi(p.time, p.time===p.timeEs?'':p.timeEs)+'</span>' : '')+'</div>'; }
   // The last page of every level: "The End" in English, "Fin" in Spanish underneath
   function txtPage(p){ if(p.end) return '<div class="pg pg-text pg-end"><b>'+esc(p.en)+'</b><i>'+esc(p.es)+'</i></div>';
-    return '<div class="pg pg-text"><div class="pg-txt"><b>'+bigWords(p.en)+'</b><i>'+esc(p.es)+'</i></div><em>'+esc(p.no)+'</em></div>'; }
+    if(p.cover) return '<div class="pg pg-text pg-end pg-cover"><b>'+esc(p.en)+'</b><i>'+esc(p.es)+'</i>'   // the title page (Dec 11)
+      + '<span class="pg-sub">'+bi(p.sub, p.subEs)+'</span><span class="pg-names">'+esc(p.names)+'</span><span class="pill pg-lvl">'+bi(p.lvl, p.lvlEs)+'</span></div>';
+    return '<div class="pg pg-text"><div class="pg-txt"><b>'+bigWords(p.en)+'</b><i>'+esc(p.es)+'</i></div>'
+      + (p.q ? '<div class="pg-q"><small>'+bi('Talk about it', 'Hablemos')+'</small><b>'+esc(p.q)+'</b><i>'+esc(p.qEs)+'</i></div>' : '')   // kindergarten Level 3 (Dec 11)
+      + '<em>'+esc(p.no)+'</em></div>'; }
   // Page turn: going forward, the right page lifts and turns over to the left (its back is the next picture);
   // going back, the left page turns over to the right. The pages underneath are already the new ones.
   var shown = null, flipT = null;
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Finish (Dec 11): the book closes: its cover, alone and centred, with the level, until the teacher opens it again
+  function closedBook(){ var sp = $('#spread'); shown = null; clearTimeout(flipT);
+    sp.innerHTML = '<div class="closed-book"><img src="'+esc(C.book.cover)+'" alt=""><div class="cb-t">'+bi(C.book.title, C.book.titleEs)+bi('We finished the story!', '¡Terminamos el cuento!', 'cb-done')+'</div></div>'; }
+  function readFinish(on){ state.readDone = on !== false; renderRead(); save(); }
   function showSpread(pages, i, L){
     var sp = $('#spread'), key = (L||1)+':'+i, prev = shown; shown = {key:key, L:L||1, i:i};
     if(prev && prev.key===key && sp.children.length) return;
     clearTimeout(flipT); var old = sp.querySelector('.leaf'); if(old) old.remove();
     var p = pages[i], q = prev && prev.L===(L||1) ? pages[prev.i] : null, d = q ? i - prev.i : 0;
     var open = sp.closest('.panel.big');
-    if(!q || Math.abs(d)!==1 || REDUCED || !open){
+    if(true){   // Dec 11: always the fade; the 3D page turn below shrank the left page mid-turn, then it popped back
       sp.innerHTML = '<div class="half l in">'+picPage(p)+'</div><div class="half r in">'+txtPage(p)+'</div>';
       fitPages(); return;
     }
@@ -542,7 +553,7 @@
   // ---------- Box 8: comprehension (Dec 1 class packet) ----------
   // Primary activity at every level: put the three story cards in order (First B, Next C, Last A).
   // The cards sit in the pool as A, B, C (the packet's letters; keys 1–3).
-  var CP = C.comp;
+  var CP = C.comp, NCLS = {2:'two', 3:'three', 4:'four', 5:'five'};
   function seqCards(){ return CP.cards.map(function(c, k){ return {k:k, id:c.id, en:c.en, es:c.es, img:c.img, help:c.help}; }); }
   function ensureShuffle(){
     var want = CP.pool.map(function(id){ for(var k=0;k<CP.cards.length;k++) if(CP.cards[k].id===id) return k; return 0; });
@@ -603,15 +614,16 @@
       // they fill, then (only when switched on) the optional extension as a separate step 3, then the thank-you.
       if(!kind) out += '<div class="cp-steps">'
         + step(1, 'Who?', '¿Quién?', '<div class="cp-picks two">'+whoCards+'</div>', 'who')
-        + step(2, 'Where?', '¿Dónde?', '<div class="cp-picks three">'+whereCards+'</div>', 'where') + '</div>';
-      out += '<div class="cp-frame'+(kind ? ' done' : '')+'"><span class="bi"><b>The '+blank(who)+' found it by the '+blank(where)+'.</b></span></div>';
+        + step(2, 'Where?', '¿Dónde?', '<div class="cp-picks '+NCLS[CP.places.length]+'">'+whereCards+'</div>', 'where') + '</div>';
+      var fr = (CP.frame && CP.frame.en) || ['The', 'found it by the', '.'];
+      out += '<div class="cp-frame'+(kind ? ' done' : '')+'"><span class="bi"><b>'+esc(fr[0])+' '+blank(who)+' '+esc(fr[1])+' '+blank(where)+esc(fr[2])+'</b></span></div>';
       if(!kind){}
       else if(kind==='order'){
         var slots = CP.placeSlots.map(function(sl, i){ var id = c.places[i], p = id ? byId(CP.places, id) : null, cls = '';
           if(c.checked && id) cls = id===CP.placeOrder[i] ? ' ok' : ' no';
           return '<div class="slot'+cls+'">'+bi(sl.en, sl.es)+'<div class="well" data-act="unplace2" data-s="'+i+'">'+(p ? bi(p.en, p.es) : '')+'</div></div>'; }).join('<span class="cp-arrow">→</span>');
-        out += step(3, lv2.ext, lv2.extEs, '<div class="cp-picks three">'+CP.places.map(function(p){ return '<button type="button" class="pk row'+(c.places.indexOf(p.id)>=0?' used':'')+'" data-act="place" data-id="'+p.id+'">'+placeImg(p)+bi(p.en, p.es)+'</button>'; }).join('')+'</div>'
-          + '<div class="slots" style="--n:3">'+slots+'</div>', 'ext', 'Optional extension');
+        out += step(3, lv2.ext, lv2.extEs, '<div class="cp-picks '+NCLS[CP.places.length]+'">'+CP.places.map(function(p){ return '<button type="button" class="pk row'+(c.places.indexOf(p.id)>=0?' used':'')+'" data-act="place" data-id="'+p.id+'">'+placeImg(p)+bi(p.en, p.es)+'</button>'; }).join('')+'</div>'
+          + '<div class="slots" style="--n:'+CP.placeSlots.length+'">'+slots+'</div>', 'ext', 'Optional extension');
       } else {
         out += step(3, lv.ext, lv.extEs, '<div class="cp-picks two">'+CP.helpers.map(function(h){ return '<div class="pk static">'+(h.key?'<span class="k">'+h.key+'</span>':'')+media(h.img, h.en)+bi(h.en, h.es)
               +'<div class="cp-did"><b>The '+esc(h.en)+' helped by '+(c.checked ? '<u class="fill">'+esc(h.did)+'</u>' : '<u class="gap"></u>')+'.</b></div></div>'; }).join('')+'</div>'
@@ -748,7 +760,7 @@
   function setLevel(L, source){ L = L ? Math.max(1, Math.min(3, +L)) : null; if(L===state.level) return;
     state.levelLog.push({at:new Date().toISOString(), from:state.level, to:L, source:source||'board'});
     state.level = L; state.page = 0; state.seq = {placed:[], checked:false, shuffle:[]}; state.comp = freshComp(); render(); }
-  function turn(d){ var n = reader().pages.length, p = state.page + (d>0 ? 1 : -1); if(p<0 || p>=n) return; state.page = p; renderRead(); save(); }
+  function turn(d){ if(state.readDone){ state.readDone = false; renderRead(); save(); return; } var n = reader().pages.length, p = state.page + (d>0 ? 1 : -1); if(p<0 || p>=n) return; state.page = p; renderRead(); save(); }
   function seqPlace(k){ var pl = state.seq.placed; if(pl.indexOf(k)>=0) return; var s = 0; while(pl[s]!=null) s++;
     if(s>=seqCards().length) return; pl[s] = k; state.seq.checked = false; renderComp(); save(); }
   function seqUnplace(s){ if(state.seq.placed[s]==null) return; state.seq.placed[s] = null; state.seq.checked = false; renderComp(); save(); }
@@ -760,7 +772,7 @@
   function compPick(field, id){ if(field!=='who' && field!=='where') return; state.comp[field] = state.comp[field]===id ? null : id; state.comp.checked = false; renderComp(); save(); }
   // compExt(true|false) turns the extension on or off; compExt('order'|'helpers') picks the Level 3 one
   function compExt(on){ state.comp.ext = on===undefined ? !state.comp.ext : (on==='order' || on==='helpers') ? on : !!on; state.comp.checked = false; renderComp(); save(); }
-  function compPlace(id){ var pl = state.comp.places; if(pl.indexOf(id)>=0 || !byId(CP.places, id)) return; var s = 0; while(pl[s]) s++; if(s>=3) return; pl[s] = id; state.comp.checked = false; renderComp(); save(); }
+  function compPlace(id){ var pl = state.comp.places; if(pl.indexOf(id)>=0 || !byId(CP.places, id)) return; var s = 0; while(pl[s]) s++; if(s>=CP.placeSlots.length) return; pl[s] = id; state.comp.checked = false; renderComp(); save(); }
   function compUnplace(i){ if(!state.comp.places[i]) return; state.comp.places[i] = null; state.comp.checked = false; renderComp(); save(); }
   // Drag from the iPad: put an item into one slot. If it already sits in another slot it moves there (swapping with what
   // was in the target slot); slot null takes it off the board. Story cards by index k (story order), places by id.
@@ -776,7 +788,7 @@
   function seqSet(slot, k){ k = +k; if(!(k>=0 && k<seqCards().length)) return; ensureShuffle();
     if(putAt(state.seq.placed, seqCards().length, slot, k)){ state.seq.checked = false; renderComp(); save(); } }
   function compPlaceAt(slot, id){ if(!byId(CP.places, id)) return;
-    if(putAt(state.comp.places, 3, slot, id)){ state.comp.checked = false; renderComp(); save(); } }
+    if(putAt(state.comp.places, CP.placeSlots.length, slot, id)){ state.comp.checked = false; renderComp(); save(); } }
   function compClear(){ var p = state.comp.part; state.comp = freshComp(); state.comp.part = p; renderComp(); save(); }
 
   // ---------- clicks ----------
@@ -957,11 +969,15 @@
   fit(); setTimeout(fit, 300);
 
   // ---------- control surface for the teacher portal ----------
-  var API = { goto:jump, goPart:goPart, next:next, back:back, open:expand, close:function(){ collapse(false); },
+  // Grade (Dec 11): kindergarten or 8th grade content (content-k.js). The reader page, comprehension and sentence word
+  // belong to one set, so they start fresh; then the board reloads with the other set.
+  function setGrade(g){ if(!C.grades || !C.grades[g] || g===C.grade) return;
+    state.page = 0; state.comp = freshComp(); state.seq = {placed:[], checked:false, shuffle:[]}; state.sent.pick = null; save(); C.setGrade(g); }
+  var API = { setGrade:setGrade, goto:jump, goPart:goPart, next:next, back:back, open:expand, close:function(){ collapse(false); },
     setAttendance:setAttendance, showDate:showDate, setDateStep:setDateStep, nextDatePiece:nextDatePiece, setIntroPart:setIntroPart, setBrainBreak:setBrainBreak, bbAuto:bbAuto, bbChoose:bbChoose, bbGo:bbGo, bbDone:bbDone, bbFeel:bbFeel, bbAgain:bbAgain, bbFinish:bbFinish, bbReset:bbReset,
     gamePhase:gamePhase, spin:spin, setPlace:setPlace, signal:signal,
     setWord:setWord, setLetter:setLetter, setPepPart:setPepPart, feel:feel, setFeel:setFeel, clearFeel:clearFeel, setSentLevel:setSentLevel, setSentPick:setSentPick, say:say, sayCurrent:sayCurrent, setFlow:setFlow,
-    setLevel:setLevel, turn:turn, reset:reset, seqCheck:seqCheck, seqUndo:seqUndo, seqNew:seqNew,
+    setLevel:setLevel, turn:turn, readFinish:readFinish, reset:reset, seqCheck:seqCheck, seqUndo:seqUndo, seqNew:seqNew,
     compPart:compPart, compPick:compPick, compExt:compExt, compPlace:compPlace, compUnplace:compUnplace, compClear:compClear, seqSet:seqSet, compPlaceAt:compPlaceAt,
     announce:function(){ announce(); }, mirror:function(s){ if(MIRROR) mirror(s); }, getState:function(){ return JSON.parse(JSON.stringify(state)); } };
   window.board = API;

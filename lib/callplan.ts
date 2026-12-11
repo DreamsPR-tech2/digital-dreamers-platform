@@ -11,7 +11,7 @@
  *    Level 1 "We ___." uses the Power Word the class picked (help by default; for help, also item 7 "We help."),
  *    Level 2 "I see a ___." the word see. Level 3 "The ___ helps us." goes to the highest scorers.
  *  - Read together: children who missed "help" point to the blue word help; children with the least data today follow
- *    Lily across the pages (sustained attention).
+ *    a character across the pages (sustained attention).
  *  - Comprehension: questions from easiest to hardest, highest scorers get the hardest ones.
  *  - Closing: children with the least data recorded today get the easy exit ticket question first.
  * Children marked not here are left out. Pure: takes the stored student records and their screen results. */
@@ -19,7 +19,7 @@
 export const POWER_WORDS = ['help', 'do', 'see', 'go', 'stop'] as const;
 /** Comprehension check items, easiest first (C1 lost object … C4 how someone helped). */
 export const COMP_BY_DIFFICULTY: { id: string; label: string }[] = [
-  { id: 'C1', label: 'What did Lily lose?' },
+  { id: 'C1', label: 'What was lost?' },   // each story names it: comp.asks in the content (Dec 11)
   { id: 'C0', label: 'Who is in the story?' },
   { id: 'C2', label: 'What happened?' },
   { id: 'C3', label: 'What happened first, next, last?' },
@@ -78,7 +78,7 @@ const pts = (r: Row) => (r.score === null ? 'not screened yet' : `screen ${r.sco
 const pick = (r: Row, why: string): CallPick => ({ id: r.s.id, name: r.s.name, why });
 
 export function callPlan(part: string | null, students: CallStudent[], results: CallResult[] = [],
-  board: { word?: number; letter?: number; pepPart?: string; sentLevel?: number; sentPick?: string | null; letters?: { L: string }[] } = {}, max = 4): CallPlan | null {
+  board: { word?: number; letter?: number; pepPart?: string; sentLevel?: number; sentPick?: string | null; letters?: { L: string }[]; compAsks?: Record<string, string> } = {}, max = 4): CallPlan | null {
   const rows: Row[] = students.map((s, i) => ({ s, score: screenScore(results[i]) })).filter(r => r.s.present !== false);
   if (!part || !rows.length) return null;
   const screened = rows.filter(r => r.score !== null);
@@ -126,16 +126,17 @@ export function callPlan(part: string | null, students: CallStudent[], results: 
     const miss = rows.filter(r => missedWord(r.s, 'help')).sort(lowFirst), quiet = [...rows].sort((a, b) => todayData(a.s) - todayData(b.s) || lowFirst(a, b));
     return { part, rule: 'Read-aloud jobs come from the screen and from who has had few turns today.', groups: [
       { title: 'Point to the blue word “help”', how: 'Missed “help” on item 3.', kids: miss.slice(0, max).map(r => pick(r, 'missed “help” on item 3 · ' + pts(r))) },
-      { title: 'Follow Lily across the pages', how: 'Least data today (sustained attention).', kids: quiet.slice(0, max).map(r => pick(r, `${todayData(r.s)} records today`)) }] };
+      { title: 'Follow a character across the pages', how: 'Least data today (sustained attention).', kids: quiet.slice(0, max).map(r => pick(r, `${todayData(r.s)} records today`)) }] };
   }
 
   if (part === 'comp') {
     const ranked = [...screened].sort(highFirst), qs = [...COMP_BY_DIFFICULTY].reverse();   // hardest first
-    const groups: CallGroup[] = qs.map((q, i) => ({ title: `${q.id} · ${q.label}`, how: i === 0 ? 'Hardest question: highest scorers.' : i === qs.length - 1 ? 'Easiest question: lowest scorers.' : '', kids: [] }));
+    const ask = (id: string) => board.compAsks?.[id] || COMP_BY_DIFFICULTY.find(q => q.id === id)!.label;   // the active story's wording
+    const groups: CallGroup[] = qs.map((q, i) => ({ title: `${q.id} · ${ask(q.id)}`, how: i === 0 ? 'Hardest question: highest scorers.' : i === qs.length - 1 ? 'Easiest question: lowest scorers.' : '', kids: [] }));
     // Split the class in order of score across the questions, hardest question to the highest scorers.
     // The highest scorer always lands on the hardest question and the lowest on the easiest.
     ranked.forEach((r, k) => { const g = groups[ranked.length < 2 ? 0 : Math.round(k * (qs.length - 1) / (ranked.length - 1))]; if (g.kids.length < max) g.kids.push(pick(r, pts(r))); });
-    return { part, rule: 'Questions go from easiest (what did Lily lose?) to hardest (how did someone help?). The highest scorers get the hardest ones.', groups };
+    return { part, rule: `Questions go from easiest (${(ask('C1')).toLowerCase().replace(/\?$/, '')}?) to hardest (${ask('C4').toLowerCase().replace(/\?$/, '')}?). The highest scorers get the hardest ones.`, groups };
   }
 
   if (part === 'close') {

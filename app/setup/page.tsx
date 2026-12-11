@@ -6,6 +6,7 @@ import Shell, { isObserver } from '@/components/Shell';
 import { St, students, useRuntime } from '@/lib/runtime';
 import { toast } from '@/components/ui';
 import { setSetting, useSettings } from '@/lib/settings';
+import GradeToggle from '@/components/GradeToggle';
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="setup">{rt.ready ? <Setup /> : null}</Shell>; }
 
@@ -63,10 +64,14 @@ function TeamSetup() {
 }
 
 function AssessSettings() {
-  const set = useSettings();
-  return (
+  const set = useSettings(), rt = useRuntime();
+  return (<>
+    <div className="card pad stack sm"><h3>Lesson content</h3>
+      <p className="small muted">Kindergarten: the Dec 14 “We Help!” readers (Levels 1–3), their comprehension and pictures. 8th grade: “The Lost Phone” reader, packet and photos. Switching also switches the board.</p>
+      <GradeToggle bs={rt.board} />
+    </div>
     <div className="card pad stack sm"><h3>Assess</h3>
       <label className="switchrow"><input type="checkbox" checked={set.byPart} onChange={e => { setSetting('byPart', e.target.checked); toast(e.target.checked ? 'By part is on' : 'By part is off'); }} />
         <span><b>By part</b><br /><span className="small muted">A tab in Assess to record every child for every part of the lesson (✓ ◐ ○). On by default. This iPad only.</span></span></label>
-    </div>);
+    </div></>);
 }

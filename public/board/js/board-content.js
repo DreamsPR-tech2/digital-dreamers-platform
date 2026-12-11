@@ -280,7 +280,7 @@ window.WEHELP = {
     ask: 'Make a sentence.', askEs: 'Haz una oración.',
     levels: {
       1: { tag: 'Level 1', tagEs: 'Nivel 1', en: ['We', '.'], es: ['Nosotros', '.'], bank: 'words' },
-      2: { tag: 'Level 2', tagEs: 'Nivel 2', en: ['I see a', '.'], es: ['Veo a', '.'], bank: 'bank' },
+      2: { tag: 'Level 2', tagEs: 'Nivel 2', en: ['I see a', '.'], es: ['Veo', '.'], bank: 'bank', esKey: 'esSee' },   // "Veo a la maestra", "Veo al barrendero"
       3: { tag: 'Level 3', tagEs: 'Nivel 3', en: ['The', 'helps us.'], es: ['', 'nos ayuda.'], bank: 'bank' }
     },
     // Level 1: the Power Words, with the Spanish "we" form (Nosotros ayudamos)
@@ -293,11 +293,11 @@ window.WEHELP = {
     ],
     // Levels 2 and 3: the community helpers
     bank: [
-      { id: 'teacher',     en: 'teacher',        es: 'la maestra',    img: 'img/place-school.jpg' },
-      { id: 'doctor',      en: 'doctor',         es: 'la doctora',    img: 'img/comp/helper-doctor.jpg' },
-      { id: 'sweeper',     en: 'street sweeper', es: 'el barrendero', img: 'img/comp/helper-sweeper.jpg' },
-      { id: 'cashier',     en: 'cashier',        es: 'el cajero',     img: 'img/place-mall.jpg' },
-      { id: 'firefighter', en: 'firefighter',    es: 'el bombero',    img: 'img/place-firehouse.jpg' }
+      { id: 'teacher',     en: 'teacher',        es: 'la maestra',    esSee: 'a la maestra',  img: 'img/place-school.jpg' },
+      { id: 'doctor',      en: 'doctor',         es: 'la doctora',    esSee: 'a la doctora',  img: 'img/comp/helper-doctor.jpg' },
+      { id: 'sweeper',     en: 'street sweeper', es: 'el barrendero', esSee: 'al barrendero', img: 'img/comp/helper-sweeper.jpg' },
+      { id: 'cashier',     en: 'cashier',        es: 'el cajero',     esSee: 'al cajero',     img: 'img/place-mall.jpg' },
+      { id: 'firefighter', en: 'firefighter',    es: 'el bombero',    esSee: 'al bombero',    img: 'img/place-firehouse.jpg' }
     ],
     modes: 'Say it · point · build it with cards · write · dictate · AAC'
   },

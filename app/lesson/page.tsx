@@ -11,6 +11,7 @@ import { callPlan } from '@/lib/callplan';
 import { useSettings } from '@/lib/settings';
 import CompControls from '@/components/CompControls';
 import BrainBreakControls from '@/components/BrainBreakControls';
+import GradeToggle from '@/components/GradeToggle';
 import { BB_OBS } from '@/lib/brainbreak';
 import LessonProgress from '@/components/LessonProgress';
 import { boardUrl, C, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
@@ -99,7 +100,7 @@ function FeelTally({ bs, set }: { bs: Partial<BoardState>; set: 'start' | 'close
 /** Who to call (Dec 9): how today's data is used right now, for the part on the board (lib/callplan.ts). */
 function WhoToCall({ bs, part }: { bs: Partial<BoardState>; part: string | null }) {
   const list = students(), sm = summary();
-  const plan = callPlan(part, list as never, sm.students, { word: bs.word, letter: bs.letter, pepPart: bs.pepPart, sentLevel: bs.sent?.level, sentPick: bs.sent?.pick, letters: C().letters });
+  const plan = callPlan(part, list as never, sm.students, { word: bs.word, letter: bs.letter, pepPart: bs.pepPart, sentLevel: bs.sent?.level, sentPick: bs.sent?.pick, letters: C().letters, compAsks: C().comp?.asks });
   if (!plan) return null;
   const groups = plan.groups.filter(g => g.kids.length);
   return (
@@ -220,6 +221,9 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       <div className="levelpick">{rec ? <button type="button" className="btn pri" onClick={() => choose(rec, 'quick check')}>Use Level {rec} from the initial screen</button> : null}
         {[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (curL === L ? ' on' : '') + (rec === L ? ' rec' : '')} onClick={() => choose(L, 'override')}>Level {L}</button>)}</div>
       <div className="row"><button type="button" className="btn" onClick={() => send('turn', -1)}>← Page</button><button type="button" className="btn" onClick={() => send('turn', 1)}>Page →</button></div>
+      <div className="row">{bs.readDone ? <button type="button" className="btn" onClick={() => send('readFinish', false)}>Open the book again</button>
+        : <button type="button" className="btn warn" onClick={() => send('readFinish', true)}>Finish: close the book</button>}
+        <span className="small muted">{bs.readDone ? 'The book is closed. Close the box when you’re ready, then go on to Comprehension.' : 'At the end of the story, close the book on the board.'}</span></div>
     </>;
   }
   if (box.id === 'comp') {
@@ -255,7 +259,8 @@ function LessonBody() {
     <div className="stack">
       <div className="spread">
         <div><div className="tiny muted" style={{ fontWeight: 700, letterSpacing: '.08em' }}>{c.unit.eyebrow.toUpperCase()} · {d.session.date}</div>
-          <h1 style={{ fontSize: '1.6em' }}>{c.unit.title} <span className="muted" style={{ fontSize: '.6em', fontWeight: 600 }}>· {c.unit.titleEs}</span></h1></div>
+          <h1 style={{ fontSize: '1.6em' }}>{c.unit.title} <span className="muted" style={{ fontSize: '.6em', fontWeight: 600 }}>· {c.unit.titleEs}</span></h1>
+          <GradeToggle bs={bs} compact /></div>
         <div className="row"><span className={'conn' + (conn ? ' on' : '')}><i />{conn ? 'Board connected' : 'Board not open'}</span>
           <a className="btn navy" href={boardUrl()} target="dreams-platform-board"><Ico n="board" s={17} c="#fff" /> Open board</a></div>
       </div>

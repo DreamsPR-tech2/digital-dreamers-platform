@@ -224,7 +224,7 @@ export function generatePlan(inp: PlanInput): Plan {
     l3.forEach(s => kid(s, 'Reads the Level 3 story to the group', `Initial screen: Level 3 (class Level ${L})`)); }
 
   /* 8 · Comprehension */
-  add('comp', `Story retell with the 3 cards, then the Level ${L || 2} follow-up (${L === 1 ? 'who found the phone' : L === 3 ? 'explain how a detail shows who found it' : 'who and where'})`, 'same',
+  add('comp', `Story retell with the 3 cards, then the Level ${L || 2} follow-up (${L === 1 ? 'who helped' : L === 3 ? 'explain how a detail shows who helped' : 'who and where'})`, 'same',
     L ? `Every level orders the same 3 cards; the follow-up is the Level ${L} page of the class packet` : keepWhy('comp', 'The follow-up follows the reader level'), keepTrail('comp', 'cp4', 'Puts pictures in order'));
   const ordK = students.filter(s => notOk(s, 'comp'));
   if (ordK.length) { add('comp', `Call first: ${names(ordK)} · First · Next cards on the table`, 'chg', `${ordK.length} needed support to order the pictures`,

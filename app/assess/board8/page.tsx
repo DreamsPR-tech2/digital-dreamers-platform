@@ -10,7 +10,7 @@ import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import AssessNav from '@/components/AssessNav';
-import { comp, meName, setField, St, students, summary, useRuntime, type Board8, type CompMark, type Student } from '@/lib/runtime';
+import { C, comp, meName, setField, St, students, summary, useRuntime, type Board8, type CompMark, type Student } from '@/lib/runtime';
 import { Avatar, toast } from '@/components/ui';
 
 const Sc = () => window.WeHelpScoring;
@@ -50,7 +50,7 @@ function Roster() {
   return (
     <div className="stack">
       <AssessNav current="board8" />
-      <div className="spread"><p className="muted small">After the group retell (box 8), one child at a time: The Lost Phone, with the existing retell and sequencing materials.
+      <div className="spread"><p className="muted small">After the group retell (box 8), one child at a time: {C().book?.title} ({C().gradeLabel || 'Kindergarten'}), with the retell and sequencing materials.
         1 = correct · 0 = incorrect · NS = not scored (no attempt or not administered), never counted as 0. Children on the recheck list come first.</p>
         <span className="pill">{here.filter(s => comp(s).complete).length} of {here.length} done</span></div>
       <div className="roster">{order.map(s => { const c = comp(s), i = list.indexOf(s); return (
@@ -79,7 +79,7 @@ function Sheet({ id }: { id: string }) {
         <span className="pill">Student code #{s.no}</span>{c.complete ? <span className="pill ok">Complete</span> : <span className="pill wait">{c.marked} of 5 marked</span>}</div>
 
       <section className="p9-item card">
-        <h2><span>Comprehension check · The Lost Phone</span><span className="pts">5 items</span></h2>
+        <h2><span>Comprehension check · {C().book?.title}</span><span className="pts">5 items</span></h2>
         <div className="body">
           <div className="how">Use the existing retell and sequencing materials. Check one box per row; tap again to clear. NS = no attempt or not administered, never counted as 0.
             Speech, pointing, eye gaze, gesture, sign and AAC all count. Mode and support are recorded, not scored.</div>

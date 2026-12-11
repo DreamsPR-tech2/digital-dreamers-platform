@@ -154,6 +154,7 @@ function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
     <h2>Read together</h2>
     <div className="rm-chips">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (bs.level === L ? ' on' : '')} onClick={() => send('setLevel', L, 'override')}>Level {L}</button>)}</div>
     <div className="rm-nav two"><button type="button" className="btn big" onClick={() => send('turn', -1)}>← Page</button><button type="button" className="btn big" onClick={() => send('turn', 1)}>Page →</button></div>
+    <button type="button" className={'btn' + (bs.readDone ? '' : ' warn')} onClick={() => send('readFinish', !bs.readDone)}>{bs.readDone ? 'Open the book again' : 'Finish: close the book'}</button>
   </>;
   if (box === 'comp') return <>
     <h2>Comprehension</h2>

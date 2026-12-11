@@ -11,7 +11,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 /* The We Help! runtime (the pilot's own files, unchanged except the demo roster) loads before React,
  * in this order, exactly as the pilot portal loads it. Nothing comes from a CDN, so class runs offline. */
-const RUNTIME = ['runtime/vendor/supabase-2.119.1.js', 'runtime/config.js', 'runtime/scoring.js', 'runtime/screen-items.js', 'board/js/board-content.js', 'runtime/store.js'];
+const RUNTIME = ['runtime/vendor/supabase-2.119.1.js', 'runtime/config.js', 'runtime/scoring.js', 'runtime/screen-items.js', 'board/js/board-content.js', 'board/js/content-k.js', 'runtime/store.js'];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
