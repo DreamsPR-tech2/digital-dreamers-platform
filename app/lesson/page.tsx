@@ -10,8 +10,10 @@ import { precheck } from '@/lib/exec';
 import { callPlan } from '@/lib/callplan';
 import { useSettings } from '@/lib/settings';
 import CompControls from '@/components/CompControls';
+import BrainBreakControls from '@/components/BrainBreakControls';
+import { BB_OBS } from '@/lib/brainbreak';
 import LessonProgress from '@/components/LessonProgress';
-import { boardImg, boardUrl, C, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
+import { boardUrl, C, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
 import { fillAll, sampleReady } from '@/lib/sample';
 import { Avatar, fmtTime, Ico, toast } from '@/components/ui';
 
@@ -27,7 +29,6 @@ function guardBoard(e: React.MouseEvent) {
 }
 const bi = (en: string, es: string) => <span className="bi"><b>{en}</b><i>{es}</i></span>;
 const placeById = (id: string) => C().places.find((p: { id: string }) => p.id === id);
-const bbName = (id: string) => C().brainBreaks.find((b: { id: string }) => b.id === id)?.en || id;
 
 function GameTimeline({ act }: { act: LessonData['activity'] }) {
   const ev = [...act.draws.map(x => ({ at: x.at, t: '📍 ' + (placeById(x.place)?.landmark || x.place) })), ...act.stops.map(x => ({ at: x.at, t: '✋ Stop ' + x.n }))]
@@ -98,7 +99,7 @@ function FeelTally({ bs, set }: { bs: Partial<BoardState>; set: 'start' | 'close
 /** Who to call (Dec 9): how today's data is used right now, for the part on the board (lib/callplan.ts). */
 function WhoToCall({ bs, part }: { bs: Partial<BoardState>; part: string | null }) {
   const list = students(), sm = summary();
-  const plan = callPlan(part, list as never, sm.students, { word: bs.word, letter: bs.letter, pepPart: bs.pepPart, sentLevel: bs.sent?.level, letters: C().letters });
+  const plan = callPlan(part, list as never, sm.students, { word: bs.word, letter: bs.letter, pepPart: bs.pepPart, sentLevel: bs.sent?.level, sentPick: bs.sent?.pick, letters: C().letters });
   if (!plan) return null;
   const groups = plan.groups.filter(g => g.kids.length);
   return (
@@ -140,20 +141,7 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
       {show('date') ? <DateSteps bs={bs} /> : null}
     </>;
   }
-  if (box.id === 'ready') {
-    const used = d.activity.brainBreaks, pick = (id: string) => {
-      if (bs.bb !== id) St().update(x => { x.activity.brainBreaks.push({ id, at: St().now(), by: meName() }); });
-      send('setBrainBreak', id);
-    };
-    return <>
-      <h3>Pick a Brain Break for how the class is doing</h3>
-      <div className="bbpick">{c.brainBreaks.map((b: { id: string; en: string; es: string; img: string; when: string; time: string }) =>
-        <button type="button" key={b.id} className={'bbopt' + (bs.bb === b.id ? ' on' : '')} aria-pressed={bs.bb === b.id} onClick={() => pick(b.id)}>
-          <img src={boardImg(b.img)} alt="" /><span>{bi(b.en, b.es)}<small>{b.when} · {b.time}</small></span></button>)}</div>
-      {bs.bb ? <div className="row"><button type="button" className="btn ghost" onClick={() => send('setBrainBreak', '')}>Show all three again</button></div> : null}
-      {used.length ? <p className="small muted">Used today: {used.map(u => `${bbName(u.id)} at ${fmtTime(u.at)}`).join(' · ')}</p> : null}
-    </>;
-  }
+  if (box.id === 'ready') return <BrainBreakControls bs={bs} send={send} />;   // Dec 11: the check-in picks the first one
   if (box.id === 'move') {
     const act = d.activity, phase = bs.phase || 'intro', spinning = !!bs.spinning, pl = bs.place != null ? c.places[bs.place] : null;
     const spin = () => {
@@ -204,21 +192,19 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
     </>;
   }
   if (box.id === 'sent') {   // Make Sentences (Dec 7, from the Nov 10 board)
-    const st = bs.sent || { level: 1, pick: null }, S = c.sentences;
+    const st = bs.sent || { level: 1, pick: null }, S = c.sentences, bank = S[(S.levels[st.level] || S.levels[1]).bank || 'bank'];   // Dec 11: Level 1 Power Words, Levels 2–3 helpers
     return <>
       <h3>Sentence frame</h3>
       <div className="seg" role="group" aria-label="Level">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (st.level === L ? ' on' : '')} aria-pressed={st.level === L} onClick={() => send('setSentLevel', L)}>Level {L}</button>)}</div>
       <p className="small">{(S.levels[st.level] || S.levels[1]).en.join(' ___ ').replace(' ___ .', ' ___.')}</p>
       <h3>Word bank</h3>
-      <div className="chips">{(S.bank as { id: string; en: string }[]).map(w => <button key={w.id} type="button" className={'chip' + (st.pick === w.id ? ' on' : '')} onClick={() => send('setSentPick', w.id)}>{w.en}</button>)}</div>
+      <div className="chips">{(bank as { id: string; en: string }[]).map(w => <button key={w.id} type="button" className={'chip' + (st.pick === w.id ? ' on' : '')} onClick={() => send('setSentPick', w.id)}>{w.en}</button>)}</div>
       <p className="small muted">The class fills the blank together, then each focus child makes their own sentence (say it, point, build it with cards, write, dictate or AAC). Record each focus child in the class panel.</p>
     </>;
   }
-  if (box.id === 'close') return <>   {/* Closing (Dec 10): exit ticket, then What we learned today (feelings check-out and angel moment off for now) */}
-    <h3>1 · Exit ticket</h3>
-    <p className="small muted">Ask every child the one last question on today’s main standard and record it in the class panel.</p>
-    <h3>2 · What we learned today</h3>
-    <p className="small muted">The board shows today’s Power Words ({(c.words as { en: string }[]).map(w => w.en).join(', ')}) and the community helpers. Point to each word and say it together. Celebrate participation.</p>
+  if (box.id === 'close') return <>   {/* Closing (Dec 11): a review of the day's Power Words and letter sounds */}
+    <h3>What we learned today</h3>
+    <p className="small muted">The board shows today’s Power Words ({(c.words as { en: string }[]).map(w => w.en).join(', ')}) on the left and the letter sounds ({(c.letters as { L: string }[]).map(l => '/' + l.L.toLowerCase() + '/').join(', ')}) on the right. Point to each one and say it together. Record any child you call on in the class panel. Celebrate participation.</p>
   </>;
   if (box.id === 'read') {
     const rec = sm.class_level, curL = bs.level || null;
@@ -298,7 +284,7 @@ function LessonBody() {
           <WhoToCall bs={bs} part={box?.id || null} />
           {note ? <div className="card pad"><h3>{note[0]}</h3><p className="small" style={{ marginTop: 6 }}>{note[1]}</p></div> : null}
         </div>
-        {byPart ? <ClassPulse box={box?.id || null} /> : null}
+        {byPart ? <ClassPulse box={box?.id || null} sub={box?.id === 'ready' && bs.bb && BB_OBS[bs.bb] ? { key: BB_OBS[bs.bb].key, label: BB_OBS[bs.bb].label, code: BB_OBS[bs.bb].code } : null} /> : null}
       </div>
       {/* phone: moving the board stays under the thumb (the same commands as the row above, which hides them on a phone) */}
       <nav className="phonebar" aria-label="Move the board" onClickCapture={guardBoard}>

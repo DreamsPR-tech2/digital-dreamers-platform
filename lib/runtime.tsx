@@ -50,7 +50,7 @@ export interface LessonData {
   stop: { watched: string[]; turn: number; turns: number };
   levelLog: { at: string; by: string; level: number; recommended: number | null; source: string; reason: string }[];
   activity: {
-    brainBreaks: { id: string; at: string; by: string }[];
+    brainBreaks: { id: string; at: string; by: string; mood?: string; auto?: boolean; feel?: Record<string, number> }[];   // Dec 11: mood, picked by the check-in, feelings after
     draws: { place: string; at: string; by: string; how: string }[];
     stops: { n: number; place: string; at: string; by: string }[];
   };
@@ -62,7 +62,9 @@ export interface BoardState {
   dateShown: boolean; introPart: string;
   /* platform board: how much of the date is filled in (0–4: weekday, month, day, year) and the pieces */
   dateStep?: number; dateParts?: { weekday: string; month: string; day: number; year: number };
-  here: number; total: number; names?: string[]; bb: string | null; phase: string; place: number | null; signal: string | null; spinning: boolean;
+  here: number; total: number; names?: string[]; bb: string | null;
+  /* Dec 11: the Brain Break loop on the board (grid → pick → act → check → ready) */
+  bbf?: { phase: 'grid' | 'pick' | 'chosen' | 'act' | 'check' | 'ready'; mood: string | null; rounds: number; auto: boolean; feel: Record<string, number> }; phase: string; place: number | null; signal: string | null; spinning: boolean;
   round: number[]; level: number | null; page: number; seq: { placed: number[]; checked: boolean };
   /* Box 8 follow-up (class packet): part shown, the class's picks, optional extension, Level 2 place order */
   comp?: { part: 'order' | 'follow'; who: string | null; where: string | null; ext: boolean | 'order' | 'helpers'; places: (string | null)[]; checked: boolean };

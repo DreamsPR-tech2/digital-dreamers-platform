@@ -13,7 +13,8 @@
   --c6:#2A3D66; --c6l:#E6EAF2;   /* sentences – blue/navy */
   --c7:#1FA594; --c7l:#E3F5F2;   /* together we fly – teal */
   --c8:#F28C28; --c8l:#FEF0E2;   /* exercise – orange */
-  --c9:#E0A800; --c9l:#FFF6D6;   /* closing – yellow/gold */
+  --c9:#E0A800; --c9l:#FFF6D6;   /* gold: Today's attendance and calendar accents (the Closing box was gold until Dec 11) */
+  --c10:#0047AB; --c10l:#E6EEFA; /* closing – cobalt blue (Dec 11) */
   --display:'Poppins',"Segoe UI",Arial,sans-serif;   /* Poppins everywhere (Nov 30) */
   --body:'Poppins',"Segoe UI",Arial,sans-serif;
 }
@@ -443,7 +444,7 @@ footer b{color:var(--yellow)}
 .bbt img{flex:1;min-height:0;width:100%;object-fit:contain}
 .bbt .bi{font-size:8.5px;text-align:center}
 .bbt .k{position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--c3);color:#fff;font-weight:800;font-size:10px;display:grid;place-items:center}
-.bb[data-chosen=""] .bb-one,.bb:not([data-chosen=""]) .bb-grid{display:none}
+/* Dec 11: which Brain Break view shows is set by data-phase (see the Dec 11 block at the end) */
 .bb-one{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
 .bb-card{height:100%;max-height:100%;min-height:0;width:auto;border-radius:10px;box-shadow:0 10px 24px -12px rgba(42,61,102,.5)}
 .bb-side{display:flex;flex-direction:column;gap:8px;align-items:flex-start;color:var(--navy);min-width:0}
@@ -1404,44 +1405,174 @@ header{grid-template-columns:auto auto minmax(0,1fr);gap:36px}
 /* ---------- Dec 10: feelings emoji, Today we will in two columns, Closing "What we learned today" ---------- */
 /* Feelings: round emoji faces (SVG) instead of the kid figures; the existing heights still apply */
 .face svg.fig{width:auto;aspect-ratio:1/1;overflow:visible}
-/* Today we will: parts 1–5 and 6–9 side by side, a check box per part, the picture right beside its title */
+/* Today we will: parts 1–5 and 6–9 side by side; the title on the left, its picture on the right. Number circles:
+   filled = reached (1 and 2 always), empty = still to come, yellow ring = the part on the board now */
 .td-plan.td-cols{flex-direction:row;gap:8px}
 .td-col{flex:1 1 0;min-width:0;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:4px}
 .td-cols .prow{gap:6px;min-height:0;overflow:hidden}
-.td-cols .prow .bi{white-space:normal;line-height:1.05}
-.td-cols .prow .p-art{margin-left:0;height:100%;max-height:none;max-width:34%;width:auto;flex:none;object-fit:contain}
-.pck{flex:none;width:16px;height:16px;border-radius:4px;border:2.5px solid var(--pc,var(--c2));background:#fff;display:grid;place-items:center}
-.prow.done{opacity:.8}
-.prow.done .pck{background:var(--c2);border-color:var(--c2)}
-.prow.done .pck::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.td-cols .prow .bi{white-space:normal;line-height:1.05;min-width:0}
+.td-cols .prow .p-art{margin-left:auto;height:100%;max-height:none;max-width:40%;width:auto;flex:none;object-fit:contain}
+.td-cols .prow .pn,.td-cols .prow.done .pn{box-sizing:border-box;background:var(--c2);color:#fff;border:2px solid var(--c2)}
+.td-cols .prow:not(.done) .pn{background:#fff;color:var(--c2)}
+.td-cols .prow.done{opacity:1}
+.td-cols .prow.now,.panel.big .td-cols .prow.now{outline:none;box-shadow:none;background:linear-gradient(90deg,var(--pcl,#E9F6EC),#fff 75%)}
+.td-cols .prow.now .pn{border-color:var(--yellow);box-shadow:none}
 .panel.big .td-plan.td-cols{padding:4px 3%;gap:16px;min-height:0}
 .panel.big .td-col{gap:8px}
-.panel.big .td-cols .prow{gap:12px;padding:3px 14px}
-.panel.big .td-cols .prow .bi{font-size:15px;min-width:0}
+.panel.big .td-cols .prow{gap:14px;padding:3px 16px}
+.panel.big .td-cols .prow .bi{font-size:17px}
 .panel.big .td-cols .prow .bi i{font-size:.75em}
-.panel.big .td-cols .prow .p-art{height:100%;max-width:38%}
-.panel.big .pck{width:26px;height:26px;border-radius:6px;border-width:3px}
-.panel.big .prow.done .pck::after{width:8px;height:14px;border-width:0 4px 4px 0}
-/* Closing: the exit ticket beside "What we learned today" (feelings check-out and angel moment off for now) */
-.cls{grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"exit learn"}
-.cls-learn{grid-area:learn;justify-content:flex-start!important;gap:4px!important;padding-top:6px!important}
-.cls-learn .ititle{display:block;margin:0 0 0 18px;font-size:12px;color:var(--navy)}
-.cls-learn .ititle .bi{align-items:center}
-.cls-grp{width:100%;min-height:0;display:flex;flex-direction:column;gap:2px}
-.cls-gt{font-size:9px;color:var(--navy)}.cls-gt .bi{flex-direction:row;gap:4px;justify-content:center}
-.cls-words{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.cls-w{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid var(--c);border-radius:10px;padding:3px}
-.cls-w img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
-.cls-w .bi{font-size:10px;align-items:center;line-height:1.05;text-align:center}
-.panel:not(.big) .cls-w img{display:none}
-.panel:not(.big) .cls-w{padding:1px 2px;border-width:1.5px}
-.panel:not(.big) .cls-w .bi{font-size:8px}
-.panel:not(.big) .cls-w .bi i{display:none}
-.panel.big .cls{gap:10px;grid-template-columns:minmax(0,.95fr) minmax(0,1.7fr)}
-.panel.big .cls-learn{gap:10px!important;padding:10px 14px!important}
-.panel.big .cls-learn .ititle{font-size:24px;margin-left:26px}
-.panel.big .cls-gt{font-size:15px}
-.panel.big .cls-words{gap:10px}
-.panel.big .cls-w{border-width:3px;border-radius:14px;padding:6px}
-.panel.big .cls-w .bi{font-size:18px}
-.panel.big .cls-n{width:26px;height:26px;font-size:14px}
+.panel.big .td-cols .prow .pn{width:36px;height:36px;font-size:18px;border-width:3px}
+.panel.big .td-cols .prow .p-art{height:100%;max-height:none;max-width:42%}
+.panel.big .td-cols .prow{padding:2px 12px 2px 16px}
+.panel.big .td-cols .prow.now .pn{border-width:4px}
+/* Make Sentences (Dec 11): one word bank per level; only the current level's bank shows */
+.snt[data-bank="words"] .snt-bank[data-bank="bank"],.snt[data-bank="bank"] .snt-bank[data-bank="words"]{display:none}
+/* Make Sentences (Dec 11): the underline sits just under the word (a text underline, not a border below the line box) */
+.snt-line u.fill{border-bottom:0;padding:0 2px;text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:3px}
+.snt-line i u.fill{text-decoration-thickness:1.5px;text-underline-offset:2px}
+/* Closing (Dec 11): a review in the box's cobalt blue. Title under the board's yellow rays; Power Words (English | Spanish
+   rows) on the left half; a tile per letter in its fixed colour with the sound on the right half; a "Lesson complete!" banner */
+.rv{flex:1 1 auto;align-self:stretch;width:100%;min-height:0;display:flex;flex-direction:column;gap:6px}
+.panel.presenting .body>.rv,.panel.big .body>.rv{flex:1 1 0;height:0;min-height:0}
+.rv-top,.rv-done{flex:none;display:flex;align-items:center;justify-content:center;gap:6px}
+.rv-ray{height:22px;width:auto;flex:none}
+.rv-h{margin:0;padding:3px 18px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,#fff);font-family:var(--display);color:var(--navy);font-size:12px;text-align:center}
+.rv-h .bi{align-items:center}.rv-h .bi>b{font-weight:800}
+.rv-cols{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+.rv-col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:5px;border:2px solid var(--line);border-radius:14px;padding:0 6px 6px;background:#fff;overflow:hidden}
+.rv-band{flex:none;margin:0 -6px;display:flex;align-items:center;gap:6px;padding:3px 10px;font-family:var(--display);color:var(--navy)}
+.rv-band svg{width:16px;height:16px;flex:none}
+.rv-band .bi{flex-direction:row;align-items:baseline;gap:6px;font-size:11px;white-space:nowrap}.rv-band .bi>b{font-weight:800}
+.rv-words .rv-band{background:color-mix(in srgb,var(--c) 13%,#fff)}.rv-words .rv-band svg{color:var(--c)}
+.rv-snd .rv-band{background:var(--c3l)}.rv-snd .rv-band svg{color:var(--c3)}
+.rv-list{flex:1 1 0;min-height:0;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rv-list li{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 8%,#fff)}
+.rv-en{font-family:var(--display);font-weight:800;color:var(--navy);font-size:12px;line-height:1}
+.rv-bar{width:2px;height:60%;background:color-mix(in srgb,var(--navy) 25%,transparent);border-radius:2px}
+.rv-es{font-size:11px;color:var(--navy);line-height:1}
+.rv-tiles{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px}
+.rv-tile{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:color-mix(in srgb,var(--lc) 13%,#fff)}
+.rv-tile .L{font-family:var(--display);font-weight:800;font-size:20px;line-height:1;color:var(--lc)}
+.rv-s{font-family:var(--display);font-weight:700;font-size:10px;color:var(--navy);padding:1px 12px;border-radius:999px;background:color-mix(in srgb,var(--lc) 24%,#fff)}
+.rv-pill{display:flex;align-items:center;gap:8px;padding:3px 18px 3px 4px;border-radius:999px;background:var(--c);color:#fff;font-family:var(--display)}
+.rv-pill .bi{align-items:flex-start;font-size:11px}.rv-pill .bi>b{font-weight:800}.rv-pill .bi>i{color:#fff;opacity:.9}
+.rv-check{width:22px;height:22px;flex:none;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.rv-check svg{width:70%;height:70%}
+/* the whole board: no banner, smaller title */
+.panel:not(.big) .rv-done{display:none}
+.panel:not(.big) .rv-ray{height:14px}
+.panel:not(.big) .rv-es{display:none}
+.panel:not(.big) .rv-bar{display:none}
+.panel:not(.big) .rv-list li{grid-template-columns:1fr;justify-items:center;padding:0 4px}
+.panel:not(.big) .rv-en{font-size:9px}
+.panel:not(.big) .rv-tile .L{font-size:13px}
+.panel:not(.big) .rv-s{font-size:8px;padding:0 6px}
+.panel:not(.big) .rv-band .bi>i{display:none}
+/* open full size: every size is a share of the box (container units), so the review fits a tall 4:3 board and a wide,
+   short screen alike (Dec 11: fixed pixel sizes piled up on a wide screen) */
+.panel.big .rv{container-type:size;gap:2.2cqh;padding:.5cqh 3% 1cqh}
+.panel.big .rv-ray{height:min(9cqh,5cqw)}
+.panel.big .rv-h{font-size:min(5.6cqh,3cqw);padding:1.4cqh 5cqh}
+.panel.big .rv-cols{gap:min(4cqh,2cqw)}
+.panel.big .rv-col{border-width:3px;border-radius:min(4.5cqh,22px);padding:0 min(2.4cqh,12px) min(2.4cqh,12px);gap:1.8cqh}
+.panel.big .rv-band{margin:0 calc(-1 * min(2.4cqh,12px));padding:1.4cqh min(3.6cqh,18px);gap:2.2cqh}
+.panel.big .rv-band svg{width:min(6.5cqh,3.2cqw);height:min(6.5cqh,3.2cqw)}
+.panel.big .rv-band .bi{font-size:min(4.3cqh,2.2cqw);gap:min(2cqh,10px)}
+.panel.big .rv-list{gap:1.4cqh}
+.panel.big .rv-list li{gap:min(4cqh,22px);padding:0 min(5.5cqh,28px)}
+.panel.big .rv-en{font-size:min(6.2cqh,3cqw)}
+.panel.big .rv-es{font-size:min(5.2cqh,2.6cqw)}
+.panel.big .rv-tiles{gap:1.8cqh}
+.panel.big .rv-tile{border-radius:min(4cqh,20px);gap:1.2cqh}
+.panel.big .rv-tile .L{font-size:min(11cqh,5.5cqw)}
+.panel.big .rv-s{font-size:min(4.2cqh,2.2cqw);padding:.3cqh min(6cqh,30px)}
+.panel.big .rv-pill{gap:min(2.8cqh,14px);padding:1cqh min(8cqh,40px) 1cqh 1.4cqh}
+.panel.big .rv-pill .bi{font-size:min(4.4cqh,2.2cqw)}
+.panel.big .rv-check{width:min(9cqh,4.5cqw);height:min(9cqh,4.5cqw);box-shadow:0 0 0 4px rgba(255,255,255,.5)}
+
+/* ---------- Brain Break loop (Dec 11): grid of three moods → activity → "How do you feel now?" → ready ---------- */
+.bb{flex-direction:column}
+.bb>.bb-grid,.bb>.bb-one,.bb>.bb-check,.bb>.bb-ready{display:none}
+.bb[data-phase="grid"]>.bb-grid,.bb[data-phase="pick"]>.bb-grid,.bb[data-phase="chosen"]>.bb-grid{display:grid}
+.bb[data-phase="act"]>.bb-one,.bb[data-phase="check"]>.bb-check,.bb[data-phase="ready"]>.bb-ready{display:flex}
+.bbm{justify-content:center;gap:2px;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
+.bbm-face{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+.bbm-face svg{height:100%;max-height:44px;width:auto;aspect-ratio:1/1}
+.bbm-face img{height:100%;width:100%;object-fit:contain}   /* Dec 11: the kids' mood art */
+.bbm .bbm-mood{font-family:var(--display);font-size:10px;align-items:center}.bbm .bbm-mood>b{font-weight:800}
+.bbm-arrow{font-size:9px;line-height:1;color:var(--c3)}
+.bbm .bbm-act{font-size:8px;align-items:center;color:var(--c3)}
+.bbm.hot{border-color:var(--yellow);background:#FFF8DC;box-shadow:0 0 0 3px var(--yellow);transform:scale(1.04)}
+.bbm.on{border-color:var(--c3);background:var(--c3l)}
+/* chosen (Dec 11): the picked card frozen in the highlight until Start; the other two fade back */
+.bb[data-phase="chosen"] .bbm.on{border-color:var(--yellow);background:#FFF8DC;box-shadow:0 0 0 3px var(--yellow);transform:scale(1.04)}
+.bbm.off{opacity:.35;filter:grayscale(.6)}
+.panel.big .bb[data-phase="chosen"] .bbm.on{box-shadow:0 0 0 7px var(--yellow);transform:scale(1.05)}
+.bb-ph{height:100%;aspect-ratio:.8;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:3px dashed var(--c3);border-radius:16px;background:var(--c3l);color:var(--c3);font-family:var(--display);text-align:center;padding:8px}
+.bb-ph .bi{font-size:16px;align-items:center}.bb-ph .bi>b{font-weight:800}
+.bb-ph small{font-size:10px;color:var(--muted)}
+.bb-scene:has(.bb-art+.bb-art) .bb-art{width:50%;min-width:0}   /* two pictures side by side (finger breathing) */
+.bb-check{flex:1 1 auto;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.bb-check .ititle{margin:0;font-size:12px;text-align:center}.bb-check .ititle .bi{align-items:center}
+.bb-check .faces{width:100%}
+.bb-ready{flex:1 1 auto;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.bb-ready img{flex:1 1 0;min-height:0;max-width:100%;object-fit:contain;animation:feelBump .7s cubic-bezier(.3,1.6,.4,1)}
+.bb-ready .bb-ready-t{font-family:var(--display);color:var(--c3);font-size:13px;align-items:center}.bb-ready .bb-ready-t>b{font-weight:800}
+.panel.big .bbm{gap:8px;padding:14px 10px}
+.panel.big .bbm-face svg{max-height:170px}
+.panel.big .bbm-face img{max-height:none}
+.panel.big .bbm .bbm-mood{font-size:28px}
+.panel.big .bbm-arrow{font-size:22px}
+.panel.big .bbm .bbm-act{font-size:20px}
+.panel.big .bbm.hot{box-shadow:0 0 0 7px var(--yellow);transform:scale(1.05)}
+.panel.big .bb-ph .bi{font-size:34px}.panel.big .bb-ph small{font-size:16px}
+.panel.big .bb-check{gap:24px}
+.panel.big .bb-check .ititle{font-size:30px}
+.panel.big .bb{container-type:size}
+.panel.big .bb-check .face .fig{height:min(150px,30cqh)}
+.panel.big .bb-check .face .bi{font-size:20px}
+.panel.big .bb-check .ftotal b{font-size:44px}.panel.big .bb-check .ftotal .bi{font-size:14px}
+.panel.big .bb-ready{gap:18px}
+.panel.big .bb-ready .bb-ready-t{font-size:36px}
+@media (prefers-reduced-motion: reduce){.bbm{transition:none}.bb-ready img{animation:none}}
+
+/* a wide Brain Break picture (Simon Says, Dec 11): the kids on the left, raised so their feet sit at 70% of the height
+   (the bottom 30% stays clear); the instructions on the right as for the other breaks */
+.bb-scene.wide{flex:0 1 62%;align-self:stretch;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.bb-scene.wide .bb-art{flex:none;height:70%;width:100%;object-fit:contain;object-position:center bottom}
+/* Today's feelings (Dec 11): the friends' pictures, bigger when the check-in fills the open box */
+.panel.big .intro[data-part="feel"] .face img.fig.art{height:200px}
+.panel.big .intro[data-part="feel"] .face .bi{font-size:16px}
+/* Closing (Dec 11): the Power Words box in Learn with Pep's red (--c4), so the words look the same as where they were taught.
+   No red outline: the box keeps the same light border as Sounds */
+.rv-words .rv-band{background:var(--c4l)}
+.rv-words .rv-band svg{color:var(--c4)}
+.rv-words .rv-band .bi>b{color:var(--c4)}
+.rv-words .rv-list li{background:color-mix(in srgb,var(--c4) 8%,#fff)}
+
+/* Today's feelings, open on their own (Dec 11): the question big, in a bubble between the yellow rays (like the Closing
+   title); no answered total; the rays only show here */
+.feel-q{display:flex;align-items:center;justify-content:center;gap:10px}
+.feel-ray{display:none;height:40px;width:auto;flex:none}
+.panel.big .intro[data-part="feel"] .feel-ray{display:block}
+.panel.big .intro[data-part="feel"] .ifeel{gap:28px}
+.panel.big .intro[data-part="feel"] .ifeel .ititle{font-size:34px;margin:0;padding:10px 40px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--navy)}
+.panel.big .intro[data-part="feel"] .ifeel .ititle .bi{align-items:center}.panel.big .intro[data-part="feel"] .ifeel .ititle .bi>b{font-weight:800}
+.panel.big .intro[data-part="feel"] .ftotal{display:none}
+.panel.big .intro[data-part="feel"] .face img.fig.art{height:230px}
+.panel.big .intro[data-part="feel"] .face .bi{font-size:20px}
+/* Today's feelings, open on their own (Dec 11): each face is picture on top, then a row of three columns: the key number,
+   the name (English over Spanish, centred under the picture) and the answer counter. The two name lines get the same
+   height, so the counter, centred in the row, lines up with the gap between the English and the Spanish word. */
+.panel.big .intro[data-part="feel"] .face{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:8px}
+.panel.big .intro[data-part="feel"] .face .fig{grid-column:1 / -1;grid-row:1;justify-self:center}
+.panel.big .intro[data-part="feel"] .face .bi{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center}
+.panel.big .intro[data-part="feel"] .face .bi>b,.panel.big .intro[data-part="feel"] .face .bi>i{display:block;height:26px;line-height:26px}
+.panel.big .intro[data-part="feel"] .face .k{position:static;grid-column:1;grid-row:2;justify-self:end;align-self:center}
+.panel.big .intro[data-part="feel"] .face .cnt{position:static;grid-column:3;grid-row:2;justify-self:start;align-self:center;min-width:44px;height:44px;padding:0 10px;font-size:24px;line-height:44px;border-radius:999px}
+/* room for the longest name (Emocionado) beside its counter */
+.panel.big .intro[data-part="feel"] .faces{gap:10px}
+.panel.big .intro[data-part="feel"] .face{column-gap:8px;padding-left:0;padding-right:0}
+.panel.big .intro[data-part="feel"] .face .bi>i{font-size:.78em}
+.panel.big .intro[data-part="feel"] .face .cnt{min-width:40px;height:40px;line-height:40px;font-size:22px}

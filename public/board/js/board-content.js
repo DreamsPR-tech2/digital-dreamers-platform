@@ -23,7 +23,7 @@ window.WEHELP = {
     { id: 'sent',  n: 6, title: 'Make Sentences', es: 'Hacemos oraciones',  span: 1, color: 'c6' },
     { id: 'read',  n: 7, title: 'Read together',  es: 'Leemos juntos',      span: 1, color: 'c5', openW: 1.5 },
     { id: 'comp',  n: 8, title: 'Comprehension',  es: 'Comprensión',        span: 1, color: 'c7', openW: 1.5 },
-    { id: 'close', n: 9, title: 'Closing',        es: 'Cierre',             span: 1, color: 'c9' }
+    { id: 'close', n: 9, title: 'Closing',        es: 'Cierre',             span: 1, color: 'c10' }   // cobalt blue (Dec 11; was c9 gold)
   ],
 
   // Box 1. Today: attendance, the feelings check-in (from the Nov 10 board), then the calendar. Weekdays are written out in full.
@@ -32,11 +32,13 @@ window.WEHELP = {
   feelAsk: { en: 'How do you feel?', es: '¿Cómo te sientes?' },
   feelAskClose: { en: 'How do you feel now?', es: '¿Cómo te sientes ahora?' },
   feelings: [
-    { id: 'happy',   en: 'Happy',   es: 'Feliz',      img: 'img/feel-happy.png' },
-    { id: 'calm',    en: 'Calm',    es: 'Tranquilo',  img: 'img/feel-calm.png' },
-    { id: 'sad',     en: 'Sad',     es: 'Triste',     img: 'img/feel-sad.png' },
-    { id: 'mad',     en: 'Mad',     es: 'Enojado',    img: 'img/feel-mad.png' },
-    { id: 'excited', en: 'Excited', es: 'Emocionado', img: 'img/feel-excited.png' }
+    // Dec 11: the friends' feelings pictures (art) for the Today check-in; img is the older full-body picture
+    // order (Dec 11): happy, sad, calm, excited, mad, so the feelings are mixed up rather than grouped (keys 1–5 follow it)
+    { id: 'happy',   en: 'Happy',   es: 'Feliz',      img: 'img/feel-happy.png', art: 'img/emo-happy.png' },
+    { id: 'sad',     en: 'Sad',     es: 'Triste',     img: 'img/feel-sad.png', art: 'img/emo-sad.png' },
+    { id: 'calm',    en: 'Calm',    es: 'Tranquilo',  img: 'img/feel-calm.png', art: 'img/emo-calm.png' },
+    { id: 'excited', en: 'Excited', es: 'Emocionado', img: 'img/feel-excited.png', art: 'img/emo-excited.png' },
+    { id: 'mad',     en: 'Mad',     es: 'Enojado',    img: 'img/feel-mad.png', art: 'img/emo-mad.png' }
   ],
   weekdays: [
     { en: 'Sunday', es: 'domingo' }, { en: 'Monday', es: 'lunes' }, { en: 'Tuesday', es: 'martes' },
@@ -48,28 +50,45 @@ window.WEHELP = {
   // Dec 1: green rows with the Nov 10 demo's illustrated kids (Pep for Learn with Pep), as on the Nov 10 board
   plan: [
     { box: 'intro', icon: 'breath', art: 'img/illo-ready-trio.png' },
-    { box: 'today', icon: 'breath', art: 'img/ov-pep-think.png' },
+    { box: 'today', icon: 'breath', art: 'img/ov-pep-curious.png' },
     { box: 'ready', icon: 'breath', art: 'img/illo-plan-ready.png' },
     { box: 'move',  icon: 'move',   art: 'img/illo-plan-move.png' },
-    { box: 'pep',   icon: 'letters', art: 'img/illo-pep-wave.png' },
+    { box: 'pep',   icon: 'letters', art: 'img/ov-pep-turn.png' },   // the Learn with Pep box's own graphic (Dec 10)
     { box: 'sent',  icon: 'words',  art: 'img/plan-sentences.png' },
     { box: 'read',  icon: 'book',   art: 'img/illo-plan-read.png' },
-    { box: 'comp',  icon: 'order',  art: 'img/illo-plan-comp.png' },
+    { box: 'comp',  icon: 'order',  art: 'img/ov-pep-think.png' },   // the Comprehension box's own graphic (Dec 10)
     { box: 'close', icon: 'breath', art: 'img/plan-close.png' }
   ],
 
   // Box 3. Brain Break. The teacher picks one from the iPad, based on how the class is doing.
   // `when` is a hint shown on the iPad only.
-  // Brain Breaks (Dec 1): the two with the Nov 10 illustrated kids. Keys 1–2 on the board. `frames` animate the open
-  // card (standing and seated, one frame after another); `how` is the instruction shown beside it.
+  // Brain Break (Dec 11): a loop. The class's feelings from Today's check-in pick the first activity: the board's
+  // highlight hops around the grid of three as if at random and lands on the pick (bbFirst in board.js; the same rule
+  // is lib/brainbreak.ts). Then the activity, then "How do you feel now?" (bbCheck), then the grid again or Finish,
+  // which shows "You are ready to learn!". Each mood tile names its activity: Calm → Simon Says, Excited → finger
+  // breathing, Tired → marching in place. `obs` is the one thing the teacher marks per child during that activity.
+  // MEDIA: Simon Says uses the three friends listening; finger breathing uses Lily and Pep tracing their fingers.
+  bbMoods: [
+    { id: 'calm',    en: 'Calm',    es: 'Tranquilos', bb: 'simon',      img: 'img/bb-mood-calm.png' },      // Bella meditating
+    { id: 'excited', en: 'Excited', es: 'Emocionados', bb: 'fivefinger', img: 'img/bb-mood-excited.png' },   // Lily jumping
+    { id: 'tired',   en: 'Tired',   es: 'Cansados',   bb: 'march',      img: 'img/bb-mood-tired.png' }      // Pep yawning
+  ],
+  bbCheck: [
+    { id: 'happy', en: 'Happy', es: 'Feliz' }, { id: 'sad', en: 'Sad', es: 'Triste' },
+    { id: 'mad', en: 'Mad', es: 'Enojado' }, { id: 'calm', en: 'Calm', es: 'Tranquilo' }
+  ],
+  bbReady: { en: 'Congratulations! You are ready to learn!', es: '¡Felicidades! ¡Están listos para aprender!', img: 'img/illo-ready-trio.png' },
   brainBreaks: [
+    { id: 'simon',     en: 'Simon Says',          es: 'Simón dice',              art: 'img/bb-simon.png', wide: true,   // the three friends listening (Dec 11); a wide picture
+      how: 'Move only when Simon says!', howEs: '¡Muévete solo cuando Simón lo dice!',
+      when: 'When the class is calm', time: 'Until the teacher taps Finish', timeEs: 'Hasta que la maestra termine' },
+    { id: 'fivefinger', en: 'Finger Breathing',   es: 'Respiración con los dedos', art: 'img/bb-fivefinger.png',   // Lily and Pep tracing their fingers (Dec 11)
+      how: 'Up: breathe in. Down: out.', howEs: 'Sube: inhala. Baja: exhala.',
+      when: 'When the class is excited', time: '5 fingers', timeEs: '5 dedos' },
     { id: 'march',     en: 'Marching in Place',  es: 'Marchar en el lugar',     img: 'img/bb-march-v2.jpg', art: 'img/ov-bella-march.png',
       frames: [['img/illo-march-st-1.png', 'img/illo-march-st-2.png', 'img/illo-march-st-3.png'], ['img/illo-march-se-1.png', 'img/illo-march-se-2.png', 'img/illo-march-se-3.png']],
       how: 'Lift one knee, then switch.', howEs: 'Levanta una rodilla y cambia.',
-      when: 'When energy is low · rhythm and self-regulation', time: '1 minute', timeEs: '1 minuto' },
-    { id: 'calm',      en: 'Calm Breathing',     es: 'Respiración tranquila',   img: 'img/bb-calm-v2.jpg', art: 'img/illo-calm.png',
-      how: 'Breathe in 4 · hold 2 · out 4', howEs: 'Inhala 4 · sostén 2 · exhala 4',
-      when: 'When the class is excited or upset', time: '4 rounds', timeEs: '4 rondas' }
+      when: 'When the class is tired', time: '1 minute', timeEs: '1 minuto' }
   ],
 
   // Box 4. "Let's Explore Puerto Rico" (Dec 1 game guide v4, platform version: GO and STOP only). Spin, GO to the sign doing its action, freeze on STOP.
@@ -254,14 +273,25 @@ window.WEHELP = {
   },
 
   // Box 6. Make Sentences (ported from the Nov 10 board's three-level sentence frames, with this unit's words).
-  // The teacher picks the level; the class picks a helper from the word bank to fill the blank. Every mode counts.
+  // Dec 11: Level 1 "We ___." with the five Power Words (the anchor sentence "We help."), Level 2 "I see a ___." /
+  // "Veo a ___." and Level 3 "The ___ helps us." with the helpers. Each level has its own word bank (`bank`: the key of
+  // the list below). The class picks a word to fill the blank. Every mode counts.
   sentences: {
     ask: 'Make a sentence.', askEs: 'Haz una oración.',
     levels: {
-      1: { tag: 'Level 1', tagEs: 'Nivel 1', en: ['I see a', '.'], es: ['Veo', '.'] },
-      2: { tag: 'Level 2', tagEs: 'Nivel 2', en: ['The', 'helps us.'], es: ['', 'nos ayuda.'] },
-      3: { tag: 'Level 3', tagEs: 'Nivel 3', en: ['The', 'helps us because', '.'], es: ['', 'nos ayuda porque', '.'] }
+      1: { tag: 'Level 1', tagEs: 'Nivel 1', en: ['We', '.'], es: ['Nosotros', '.'], bank: 'words' },
+      2: { tag: 'Level 2', tagEs: 'Nivel 2', en: ['I see a', '.'], es: ['Veo a', '.'], bank: 'bank' },
+      3: { tag: 'Level 3', tagEs: 'Nivel 3', en: ['The', 'helps us.'], es: ['', 'nos ayuda.'], bank: 'bank' }
     },
+    // Level 1: the Power Words, with the Spanish "we" form (Nosotros ayudamos)
+    words: [
+      { id: 'help', en: 'help', es: 'ayudamos', img: 'img/word-help.jpg' },
+      { id: 'do',   en: 'do',   es: 'hacemos',  img: 'img/word-do.jpg' },
+      { id: 'see',  en: 'see',  es: 'vemos',    img: 'img/word-see.jpg' },
+      { id: 'go',   en: 'go',   es: 'vamos',    img: 'img/word-go.jpg' },
+      { id: 'stop', en: 'stop', es: 'paramos',  img: 'img/word-stop.jpg' }
+    ],
+    // Levels 2 and 3: the community helpers
     bank: [
       { id: 'teacher',     en: 'teacher',        es: 'la maestra',    img: 'img/place-school.jpg' },
       { id: 'doctor',      en: 'doctor',         es: 'la doctora',    img: 'img/comp/helper-doctor.jpg' },
@@ -272,8 +302,8 @@ window.WEHELP = {
     modes: 'Say it · point · build it with cards · write · dictate · AAC'
   },
 
-  // Box 9. Closing. Dec 10: the exit ticket and "What we learned today" (the Power Words and the helpers). The feelings
-  // check-out and the angel moment are off for now (kept here so they can come back).
+  // Box 9. Closing. Dec 11: a review, "What we learned today": the Power Words and the letter sounds (board.js). The exit
+  // ticket, feelings check-out and angel moment are off the board for now (their text is kept so they can come back).
   closing: {
     learned: 'What we learned today', learnedEs: 'Lo que aprendimos hoy',
     title: 'Angel moment', titleEs: 'Momento de ángel', img: 'img/angel-moment.png',
@@ -327,12 +357,12 @@ window.WEHELP = {
   notes: {
     intro: ['Today · 0–4 min', 'Ask “Who is here?” and mark each student on the iPad as they answer (each first name is written onto the board’s list). Then the feelings check-in: “How do you feel?” Tap a face once for each answer (keys 1–5; counts only, no names). Then “What is the date?”: ask one piece at a time (weekday, month, day, year) and fill each in from the iPad as the class answers, then read it together: “Today is Tuesday, December 1, 2026.” Every response mode counts: speech, pointing, gesture, sign, AAC or Spanish. Talk to students as teenagers.'],
     today: ['Today we will · 4–5 min', 'Point to each part of the plan as you name it. The assistant starts pulling students for the initial screen.'],
-    ready: ['Brain Break · 5–7 min', 'Pick the break that fits the class right now (the iPad shows when each one helps). Show, say one short direction at a time, wait at least 5 seconds. Seated and standing are equal. Never require eye contact or full range of motion. Stop for pain, dizziness, shortness of breath or loss of balance.'],
+    ready: ['Brain Break · 5–7 min', 'Tap “Pick the first Brain Break” on the iPad: the class check-in picks it. After each activity, tap Finish, ask “How do you feel now?”, then pick another or Finish Brain Break. Show, say one short direction at a time, wait at least 5 seconds. Seated and standing are equal. Never require eye contact or full range of motion. Stop for pain, dizziness, shortness of breath or loss of balance.'],
     move:  ['Move together · 7–22 min', 'Show the four places first. Then start the game: spin, “First, go to ___.” GO: everyone goes and does the place’s action, seated or standing. STOP: everyone freezes for 3 seconds. GO again to keep playing. The assistant marks each child for each STOP in Assess → Executive function. A new student spins each time. Close: “We did it! We help!”'],
     pep:   ['Learn with Pep', 'Part 1, the Power Words: go through the five words one at a time (↑/↓ or the iPad). Show the picture, press the speaker so everyone hears the English word, then the class says it. Part 2, the letters: keep going (↓ after the last word, or T) through H, D, S, G. Show the letter and picture, press S to hear the letter and its word, then the class says it. Whole-class responses; the scan is the picture-card answer.'],
-    sent:  ['Make Sentences', 'Pick the level (1–3). Show the frame, then the class picks a helper from the word bank (←/→ or tap) to fill the blank. Each focus child makes their own sentence: say it, point, build it with cards, write, dictate or AAC. Record each focus child on the iPad.'],
+    sent:  ['Make Sentences', 'Pick the level (1–3): Level 1 “We ___.” with the Power Words, Level 2 “I see a ___.” and Level 3 “The ___ helps us.” with the helpers. Show the frame, then the class picks a word from the bank (←/→ or tap) to fill the blank. Each focus child makes their own sentence: say it, point, build it with cards, write, dictate or AAC. Record each focus child on the iPad.'],
     read:  ['Read together', '“The Lost Phone” at the class level from the quick check. Shared and echo reading, two pages at a time; the page numbers match the paper books (1-03, 2-03, 3-03…). Point to the blue words (go, see, help, do, stop) as you read. The Spanish is under each line.'],
-    close: ['Closing · 2 min', 'Exit ticket: ask every child the one last question on today’s main standard and record it on the iPad. Then “What we learned today”: point to each word and say it together. Celebrate participation.'],
+    close: ['Closing · 2 min', 'What we learned today: point to each Power Word (left) and each letter sound (right) and say it together. Celebrate participation.'],
     comp:  ['Comprehension', 'Ask “What happened first, next and last?” Students move the cards, point, use eye gaze, sign, speak or use AAC (5–8 minutes for the retell and follow-up). Then one follow-up for the level the group read: Level 1 who found the phone; Level 2 who and where (optional: order the three places); Level 3 explain how a detail shows who found it. Close by thanking a helper. Record each student’s first attempt on the iPad (Assess → Comprehension check) before peer answers or feedback; call students on the recheck list first.']
   }
 };

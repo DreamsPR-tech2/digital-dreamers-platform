@@ -33,8 +33,11 @@
 
   // ---------- state ----------
   function freshGame(){ return { phase:'intro', place:null, pending:null, signal:null, rot:0, spinning:false, round:[] }; }
+  // Brain Break loop (Dec 11): grid → (pick animation) → chosen (the card frozen, highlighted, until the teacher taps
+  // Start) → act → check → grid … → ready. rounds = activities done.
+  function freshBbf(){ return { phase:'grid', mood:null, rounds:0, auto:false, feel:{happy:0, sad:0, mad:0, calm:0} }; }
   function freshFeel(){ var o = {}; C.feelings.forEach(function(f){ o[f.id] = 0; }); return o; }
-  function fresh(){ return { cur:1, notes:false, flow:true, word:0, letter:0, pepPart:'words', sent:{level:1, pick:null, pick2:null}, feel:{start:freshFeel(), close:freshFeel()}, introPart:'all', dateShown:false, dateStep:0, here:0, total:0, names:[], bb:null, game:freshGame(),
+  function fresh(){ return { cur:1, notes:false, flow:true, word:0, letter:0, pepPart:'words', sent:{level:1, pick:null, pick2:null}, feel:{start:freshFeel(), close:freshFeel()}, introPart:'all', dateShown:false, dateStep:0, here:0, total:0, names:[], bb:null, bbf:freshBbf(), game:freshGame(),
     level:null, levelLog:[], page:0, seq:{placed:[], checked:false, shuffle:[]}, comp:freshComp() }; }
   // Box 8 after the story order: the level's follow-up (packet p. 4–6). who/where = the class's picks,
   // ext = optional extension shown, places = Level 2 extension order, checked = answers revealed.
@@ -45,6 +48,9 @@
     if(s.pepPart===undefined && (s.cur===5 || s.cur===6)){ s.pepPart = s.cur===6 ? 'letters' : 'words'; s.cur = 5; }
     for(var k in state) if(s[k]!==undefined) state[k]=s[k]; } }catch(e){}
   if(!state.feel || !state.feel.start || !state.feel.close) state.feel = {start:freshFeel(), close:freshFeel()};
+  if(!state.bbf || typeof state.bbf!=='object' || !state.bbf.feel) state.bbf = freshBbf();
+  if(state.bbf.phase==='pick') state.bbf.phase = state.bb ? 'chosen' : 'grid';   // reloaded mid-pick
+  if(state.bb && !C.brainBreaks.some(function(b){ return b.id===state.bb; })) state.bb = null;   // a break that no longer exists (Calm Breathing, before Dec 11)
   if(!state.sent || typeof state.sent!=='object') state.sent = {level:1, pick:null, pick2:null};
   if(state.pepPart!=='letters') state.pepPart = 'words';
   (function(){ var g = freshGame(); for(var k in g) if(state.game[k]===undefined) state.game[k] = g[k]; })();
@@ -60,7 +66,7 @@
   if(MIRROR) document.documentElement.classList.add('mirror');
   function snapshot(){ var g = state.game;
     return {cur:state.cur, flow:state.flow!==false, word:state.word, letter:state.letter, pepPart:state.pepPart, sent:{level:state.sent.level, pick:state.sent.pick, pick2:state.sent.pick2}, feel:state.feel, open:typeof pres!=='undefined' && pres.mode!=='overview', going:typeof goingTo!=='undefined' ? goingTo : null, date:D.label, dateShown:state.dateShown, dateStep:state.dateStep|0, dateParts:{weekday:D.weekday, month:D.month, day:D.day, year:D.year}, introPart:state.introPart, names:(state.names||[]).slice(),
-      here:state.here, total:state.total, bb:state.bb, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
+      here:state.here, total:state.total, bb:state.bb, bbf:state.bbf, phase:g.phase, place:g.place, signal:g.signal, spinning:g.spinning, round:g.round,
       level:state.level, page:state.page, seq:{placed:state.seq.placed, checked:state.seq.checked},
       comp:{part:state.comp.part, who:state.comp.who, where:state.comp.where, ext:state.comp.ext, places:state.comp.places, checked:state.comp.checked}}; }
   function announce(){ if(MIRROR) return; var snap = snapshot(); snap.full = fullState(); if(chan) chan.postMessage({type:'state', state:snap}); try{ window.dispatchEvent(new CustomEvent('wehelp-board-state', {detail:snap})); }catch(e){} }
@@ -138,6 +144,8 @@
       calm: svg(head('#A6E3CC', '#4FB58F')+line('M28 47 Q36 53 44 47')+line('M56 47 Q64 53 72 47')+cheeks+line('M40 66 Q50 73 60 66')),
       sad: svg(head('#A3CFF5', '#4F93D1')+eyes(49)+line('M27 37 Q34 33 43 34', 3.5)+line('M73 37 Q66 33 57 34', 3.5)+cheeks+line('M38 73 Q50 63 62 73')+'<path d="M70 56 Q67 63 70 66 Q73 63 70 56Z" fill="#4FA8F0"/>'),
       mad: svg(head('#FF9483', '#E0503C')+line('M27 34 L43 41', 4.5)+line('M73 34 L57 41', 4.5)+'<ellipse cx="36" cy="49" rx="5" ry="6" fill="'+ink+'"/><ellipse cx="64" cy="49" rx="5" ry="6" fill="'+ink+'"/>'+cheeks+line('M37 71 Q50 63 63 71')),
+      tired: svg(head('#C9B8F0', '#8C6FD1')+line('M28 49 Q36 45 44 49')+line('M56 49 Q64 45 72 49')+cheeks+'<ellipse cx="50" cy="69" rx="6" ry="7" fill="#5B3A3A"/>'
+        + '<text x="74" y="28" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="18" fill="#6A4FB5">z</text><text x="85" y="16" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="13" fill="#6A4FB5">z</text>'),
       excited: svg(head('#FFB75E', '#F08A1C')+line('M28 47 Q36 37 44 47')+line('M56 47 Q64 37 72 47')+cheeks+'<path d="M30 57 H70 Q69 83 50 83 Q31 83 30 57Z" fill="#8A2E2E" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/><path d="M40 75 Q50 69 60 75 Q50 82 40 75Z" fill="#FF8C8C"/>'
         + '<path d="M86 14 L88 21 L95 23 L88 25 L86 32 L84 25 L77 23 L84 21Z" fill="#FFE04D" stroke="#F0B400" stroke-width="1.2"/><path d="M12 20 L13.5 24 L18 25.5 L13.5 27 L12 31 L10.5 27 L6 25.5 L10.5 24Z" fill="#FFE04D" stroke="#F0B400" stroke-width="1"/>')
     };
@@ -145,7 +153,7 @@
   function feelFaces(set){
     return '<div class="faces" data-set="'+set+'">'+C.feelings.map(function(f, i){
       return '<button type="button" class="face" data-act="feel" data-set="'+set+'" data-f="'+f.id+'"><span class="minus" data-act="feelminus" data-set="'+set+'" data-f="'+f.id+'" aria-label="One less">−</span><span class="cnt"></span>'
-        + (EMO[f.id] || '<img class="fig" src="'+esc(f.img)+'" alt="">')+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
+        + (f.art ? '<img class="fig art" src="'+esc(f.art)+'" alt="">' : EMO[f.id] || '<img class="fig" src="'+esc(f.img)+'" alt="">')+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
       + '<div class="ftotal"><b data-total="'+set+'">0</b>'+bi('answered', 'respondieron')+'</div></div>';
   }
   var BODY = {
@@ -154,24 +162,34 @@
     intro: function(){
       return '<div class="intro" id="intro">'
         + '<section class="isec iatt"><h4 class="ititle">'+bi(C.attendance.en, C.attendance.es)+'</h4><ol class="alist" id="alist"></ol><div class="att" id="att"></div><div class="attn" id="attN"></div><img class="i-ready" src="img/illo-ready-trio.png" alt=""></section>'
-        + '<section class="isec ifeel"><h4 class="ititle">'+bi(C.feelAsk.en, C.feelAsk.es)+'</h4>'+feelFaces('start')+'</section>'
+        + '<section class="isec ifeel"><div class="feel-q"><img class="feel-ray" src="img/rays-left-yellow.svg" alt=""><h4 class="ititle">'+bi(C.feelAsk.en, C.feelAsk.es)+'</h4><img class="feel-ray" src="img/rays-right-yellow.svg" alt=""></div>'+feelFaces('start')+'</section>'
         + '<section class="isec ical" id="iDate" data-act="date"><div class="qrow"><div class="date-ask"><img class="date-girl" src="img/illo-date-girl.png" alt=""><span class="date-bub">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</span></div><h4 class="ititle date-txt">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</h4>'
         +   '<div class="dval"><b><span class="f f1" data-s="1">'+esc(D.weekday)+',</span><span class="f2"><span class="f" data-s="2">'+esc(D.month)+'</span> <span class="f" data-s="3">'+D.day+',</span> <span class="f" data-s="4">'+D.year+'</span></span></b>'
         +   '<i><span class="f" data-s="1">'+esc(D.weekdayEs)+',</span> <span class="f" data-s="3">'+D.day+'</span> <span class="f" data-s="2">de '+esc(D.monthEs)+'</span> <span class="f" data-s="4">de '+D.year+'</span></i></div></div>' + monthGrid() + '</section>'
         + '</div>';
     },
-    // Today we will (Dec 10): parts 1–5 and 6–9 side by side; each row is a check box, the number, the title and its
-    // picture right beside the title. Parts 1 and 2 are always checked; the rest check off as the lesson moves on.
+    // Today we will (Dec 10): parts 1–5 and 6–9 side by side; each row is the number, the title on the left and its
+    // picture on the right. Number circles are filled for parts already reached (1 and 2 always), empty for the parts
+    // still to come, and the part on the board right now has a yellow ring.
     today: function(){
-      function row(p){ var b = boxById(p.box); return '<div class="prow" data-box="'+p.box+'" style="--pc:var(--c2);--pcl:var(--c2l)"><span class="pck" aria-hidden="true"></span><span class="pn">'+b.n+'</span>'
-        + (p.art ? '<img class="p-art" src="'+esc(p.art)+'" alt="">' : ICON[p.icon])+bi(b.title, b.es)+'</div>'; }
+      function row(p){ var b = boxById(p.box); return '<div class="prow" data-box="'+p.box+'" style="--pc:var(--c2);--pcl:var(--c2l)"><span class="pn">'+b.n+'</span>'
+        + bi(b.title, b.es)+(p.art ? '<img class="p-art" src="'+esc(p.art)+'" alt="">' : ICON[p.icon])+'</div>'; }
       var a = C.plan.filter(function(p){ return boxById(p.box).n <= 5; }), z = C.plan.filter(function(p){ return boxById(p.box).n > 5; });
       return '<div class="today"><div class="td-plan td-cols"><div class="td-col">'+a.map(row).join('')+'</div><div class="td-col">'+z.map(row).join('')+'</div></div></div>';
     },
+    // Brain Break (Dec 11): one view at a time (data-phase): the grid of three moods (grid, and pick while the
+    // highlight hops), the activity (act), "How do you feel now?" (check), "You are ready to learn!" (ready).
     ready: function(){
-      return '<div class="bb" id="bb" data-chosen=""><div class="bb-grid">'
-        + C.brainBreaks.map(function(b, i){ return '<button class="bbt" type="button" data-act="bb" data-id="'+b.id+'"><span class="k">'+(i+1)+'</span><img'+(b.art ? ' class="art"' : '')+' src="'+esc(b.art || b.img)+'" alt="">'+bi(b.en, b.es)+'</button>'; }).join('')
-        + '</div><div class="bb-one" id="bbOne" data-act="bbclear"></div></div>';
+      return '<div class="bb" id="bb" data-phase="grid"><div class="bb-grid">'
+        + C.bbMoods.map(function(m, i){ var b = bbById(m.bb); return '<button class="bbt bbm" type="button" data-act="bbmood" data-m="'+m.id+'"><span class="k">'+(i+1)+'</span>'
+            + '<span class="bbm-face">'+(m.img ? '<img src="'+esc(m.img)+'" alt="">' : (EMO[m.id] || ''))+'</span>'+bi(m.en, m.es, 'bbm-mood')+'<span class="bbm-arrow">↓</span>'+bi(b.en, b.es, 'bbm-act')+'</button>'; }).join('')
+        + '</div><div class="bb-one" id="bbOne"></div>'
+        + '<div class="bb-check"><h4 class="ititle">'+bi(C.feelAskClose.en, C.feelAskClose.es)+'</h4><div class="faces">'
+        +   C.bbCheck.map(function(f, i){ return '<button type="button" class="face" data-act="bbfeel" data-f="'+f.id+'"><span class="minus" data-act="bbfeelminus" data-f="'+f.id+'" aria-label="One less">−</span><span class="cnt"></span>'
+              + (EMO[f.id] || '')+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
+        +   '<div class="ftotal"><b id="bbFeelN">0</b>'+bi('answered', 'respondieron')+'</div></div></div>'
+        + '<div class="bb-ready"><img src="'+esc(C.bbReady.img)+'" alt="">'+bi(C.bbReady.en, C.bbReady.es, 'bb-ready-t')+'</div>'
+        + '</div>';
     },
     move: function(){
       return '<div class="mv" id="mv" data-phase="intro">'
@@ -208,22 +226,35 @@
     },
     // Make Sentences (Dec 7, from the Nov 10 board): the level's frame on top, the helper word bank below
     sent: function(){
-      return '<div class="snt" id="snt"><div class="snt-lvls">'
+      return '<div class="snt" id="snt" data-bank="words"><div class="snt-lvls">'
         + [1,2,3].map(function(n){ var L = C.sentences.levels[n]; return '<button type="button" class="snt-lvl" data-act="sentlevel" data-l="'+n+'">'+bi(L.tag, L.tagEs)+'</button>'; }).join('')
-        + '</div><div class="snt-frame" id="sntFrame"></div><div class="snt-bank">'
-        + C.sentences.bank.map(function(w){ return '<button type="button" class="snt-w" data-act="sentpick" data-id="'+w.id+'">'+media(w.img, w.en)+bi(w.en, w.es)+'</button>'; }).join('')
-        + '</div><div class="snt-modes">'+esc(C.sentences.modes)+'</div></div>';
+        + '</div><div class="snt-frame" id="sntFrame"></div>'
+        // one word bank per list (Dec 11: Power Words for Level 1, helpers for Levels 2–3); only the level's bank shows
+        + ['words', 'bank'].map(function(k){ return '<div class="snt-bank" data-bank="'+k+'">'
+            + C.sentences[k].map(function(w){ return '<button type="button" class="snt-w" data-act="sentpick" data-id="'+w.id+'">'+media(w.img, w.en)+bi(w.en, w.es)+'</button>'; }).join('')
+            + '</div>'; }).join('')
+        + '<div class="snt-modes">'+esc(C.sentences.modes)+'</div></div>';
     },
-    // Closing (Dec 7, from the Nov 10 board's Angel moment): the exit ticket, the feelings check-out, the angel moment
+    // Closing (Dec 11): a review of the day's content. The title under the board's yellow rays; the Power Words on the left
+    // half (English | Spanish rows), the letter sounds on the right half (a tile per letter in its fixed colour, the
+    // sound below); a "Lesson complete!" banner. No pictures. (Exit ticket, feelings check-out and angel moment are off.)
     close: function(){
       var K = C.closing;
-      // Dec 10: the feelings check-out and the angel moment are off for now; "What we learned today" lists the words
-      function word(w){ return '<li class="cls-w">'+(w.img ? '<img src="'+esc(w.img)+'" alt="">' : '')+bi(w.en, w.es)+'</li>'; }
-      return '<div class="cls" id="cls"><section class="cls-exit"><span class="cls-n">1</span>'+bi(K.exit, K.exitEs)+'<img class="cls-pep" src="img/illo-pep-turn.png" alt=""></section>'
-        + '<section class="cls-learn"><h4 class="ititle"><span class="cls-n">2</span>'+bi(K.learned, K.learnedEs)+'</h4>'
-        +   '<div class="cls-grp"><b class="cls-gt">'+bi('Power Words', 'Palabras clave')+'</b><ul class="cls-words">'+C.words.map(word).join('')+'</ul></div>'
-        +   '<div class="cls-grp"><b class="cls-gt">'+bi('Community helpers', 'Ayudantes de la comunidad')+'</b><ul class="cls-words">'+C.sentences.bank.map(word).join('')+'</ul></div>'
-        + '</section></div>';
+      var speaker = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+      var check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>';
+      function rays(inner, cls){ return '<div class="'+cls+'"><img class="rv-ray" src="img/rays-left-yellow.svg" alt="">'+inner+'<img class="rv-ray" src="img/rays-right-yellow.svg" alt=""></div>'; }
+      return '<div class="rv" id="cls">'
+        + rays('<h4 class="rv-h">'+bi(K.learned, K.learnedEs)+'</h4>', 'rv-top')
+        + '<div class="rv-cols">'
+        +   '<section class="rv-col rv-words"><div class="rv-band">'+ICON.book+bi('Power Words', 'Palabras clave')+'</div><ol class="rv-list">'
+        +     C.words.map(function(w){ return '<li><b class="rv-en">'+esc(w.en)+'</b><span class="rv-bar" aria-hidden="true"></span><i class="rv-es">'+esc(w.es)+'</i></li>'; }).join('')
+        +   '</ol></section>'
+        +   '<section class="rv-col rv-snd"><div class="rv-band">'+speaker+bi('Sounds', 'Sonidos')+'</div><div class="rv-tiles">'
+        +     C.letters.map(function(l){ return '<div class="rv-tile" style="--lc:'+l.color+'"><b class="L">'+l.L+l.L.toLowerCase()+'</b><span class="rv-s">/'+l.L.toLowerCase()+'/</span></div>'; }).join('')
+        +   '</div></section>'
+        + '</div>'
+        + rays('<div class="rv-pill"><span class="rv-check">'+check+'</span>'+bi('Lesson complete!', '¡Lección completa!')+'</div>', 'rv-done')
+        + '</div>';
     },
     read: function(){
       return '<div class="rd"><div class="cover-ph" id="rdCover"></div><div class="rd-side"><div class="start" id="rdStart"></div><div class="lvls">'
@@ -310,28 +341,58 @@
     lastNames = names.slice();
     var icons = ''; for(var i=0;i<Math.min(total, 30);i++) icons += '<span class="p'+(i<here?' in':'')+(grew && i===here-1?' pop':'')+'">'+PERSON+'</span>';
     $('#att').innerHTML = icons;
-    $('#attN').innerHTML = '<span class="big'+(grew?' pop':'')+'">'+here+'</span>'+bi(here===1?'student is here':'students are here', here===1?'estudiante está aquí':'estudiantes están aquí');
+    $('#attN').innerHTML = '<span class="big'+(grew?' pop':'')+'">'+here+'</span>'+bi(here===1?'student is here':'students are here', here===1?'el estudiante que está aquí':'los estudiantes que están aquí');
     lastAtt = key;
   }
   function renderToday(){
-    $$('.prow').forEach(function(r){ var n = boxById(r.dataset.box).n; r.classList.toggle('done', n<=2 || n<state.cur); r.classList.toggle('now', n>2 && n===state.cur); });
+    $$('.prow').forEach(function(r){ var n = boxById(r.dataset.box).n; r.classList.toggle('done', n<=2 || n<=state.cur); r.classList.toggle('now', n===state.cur); });
   }
   var lastBB = null;
+  function bbById(id){ return C.brainBreaks.filter(function(x){ return x.id===id; })[0] || null; }
   function renderReady(){
-    var id = state.bb, b = C.brainBreaks.filter(function(x){ return x.id===id; })[0] || null;
-    $('#bb').dataset.chosen = b ? b.id : '';
-    $$('.bbt').forEach(function(t){ t.classList.toggle('on', !!b && t.dataset.id===b.id); });
+    var f = state.bbf, b = bbById(state.bb), el = $('#bb');
+    el.dataset.phase = (f.phase === 'act' || f.phase === 'chosen') && !b ? 'grid' : f.phase;
+    $$('.bbm').forEach(function(x){ x.classList.toggle('on', f.phase!=='pick' && x.dataset.m===f.mood); x.classList.toggle('off', f.phase==='chosen' && x.dataset.m!==f.mood); });
+    $$('.bb-check .face').forEach(function(x){ var n = f.feel[x.dataset.f]|0, c = x.querySelector('.cnt'); c.textContent = n; c.classList.toggle('show', n>0); });
+    var tot = 0; for(var k in f.feel) tot += f.feel[k]|0; $('#bbFeelN').textContent = tot;
     if(lastBB===(b&&b.id)) return; lastBB = b && b.id;
     $('#bbOne').innerHTML = b ? bbScene(b)+'<div class="bb-side">'+bi(b.en, b.es, 'bb-ttl')
       + (b.how ? '<span class="pill bb-how">'+bi(b.how, b.howEs)+'</span>' : '')
       + '<span class="pill">'+bi(b.time, b.timeEs)+'</span>'+bi('Seated or standing', 'Sentado o de pie', 'bb-seat')+'</div>' : '';
   }
+  // The first pick (Dec 11): the same rule as lib/brainbreak.ts firstPick. Excited = excited + mad, Tired = sad,
+  // Calm = calm + happy; the biggest wins, ties go Excited, then Tired, then Calm; no answers: Calm.
+  function bbFirst(){ var s = state.feel.start || {}, n = function(k){ return Math.max(0, +(s[k]||0)); };
+    var c = {excited:n('excited')+n('mad'), tired:n('sad'), calm:n('calm')+n('happy')}, best = 'excited';
+    if(!(c.excited + c.tired + c.calm)) return 'calm';
+    ['tired', 'calm'].forEach(function(m){ if(c[m] > c[best]) best = m; }); return best; }
+  var bbTimer = null;
+  function bbStart(mood, auto){ var m = C.bbMoods.filter(function(x){ return x.id===mood; })[0]; if(!m) return;
+    var f = state.bbf; f.mood = m.id; f.auto = !!auto; f.feel = {happy:0, sad:0, mad:0, calm:0}; state.bb = m.bb; f.phase = 'chosen'; renderReady(); save(); }
+  // Start (Dec 11): the teacher moves from the frozen, highlighted card to the activity's screen
+  function bbGo(){ if(state.bbf.phase!=='chosen' || !state.bb) return; state.bbf.phase = 'act'; renderReady(); save(); }
+  function bbUnhot(){ $$('.bbm').forEach(function(x){ x.classList.toggle('hot', false); }); }
+  // The pick animation: the highlight hops around the three tiles, slowing down, and lands on the data's pick.
+  function bbAuto(){ if(bbTimer) return; var target = bbFirst(), tiles = $$('.bbm'), ids = tiles.map(function(x){ return x.dataset.m; });
+    var end = ids.indexOf(target), hops = 9 + end, i = 0, delay = 90;
+    state.bbf.phase = 'pick'; state.bbf.mood = null; state.bb = null; renderReady(); save();
+    (function hop(){ tiles.forEach(function(x, k){ x.classList.toggle('hot', k === i % 3); });
+      if(i >= hops){ bbTimer = setTimeout(function(){ bbTimer = null; bbUnhot(); bbStart(target, true); }, 900); return; }
+      i++; delay = Math.round(delay * 1.18); bbTimer = setTimeout(hop, delay); })(); }
+  function bbChoose(mood){ if(bbTimer){ clearTimeout(bbTimer); bbTimer = null; bbUnhot(); } bbStart(mood, false); }
+  function bbDone(){ if(state.bbf.phase!=='act') return; state.bbf.rounds++; state.bbf.phase = 'check'; renderReady(); save(); }
+  function bbFeel(id, d){ var f = state.bbf.feel; if(!(id in f)) return; f[id] = Math.max(0, (f[id]|0) + (d||1)); renderReady(); save(); }
+  function bbAgain(){ state.bbf.phase = 'grid'; state.bbf.mood = null; state.bb = null; renderReady(); save(); }
+  function bbFinish(){ state.bbf.phase = 'ready'; renderReady(); save(); }
+  function bbReset(){ if(bbTimer){ clearTimeout(bbTimer); bbTimer = null; } state.bbf = freshBbf(); state.bb = null; renderReady(); save(); }
   // Brain Break scene: the Nov 10 illustrated kids, still. Steps shown as numbered cards 1 → 2 (one row standing, one
   // seated), like the Nov 10 exercise cards; Calm Breathing is one picture. Without art, the photo card as before.
   function bbScene(b){
     if(b.frames) return '<div class="bb-scene steps">'+b.frames.map(function(set){ return '<div class="bb-steps">'+set.slice(0, 2).map(function(f, i){
       return '<div class="bb-step"><span class="bb-n">'+(i+1)+'</span><img src="'+esc(f)+'" alt=""></div>'; }).join('<span class="bb-arrow">→</span>')+'</div>'; }).join('')+'</div>';
-    if(b.art) return '<div class="bb-scene"><img class="bb-art" src="'+esc(b.art)+'" alt="'+esc(b.en)+'"></div>';
+    if(b.placeholder) return '<div class="bb-scene"><div class="bb-ph">'+bi(b.en, b.es)+'<small>Art coming soon</small></div></div>';   // Dec 11: media to come
+    if(b.arts) return '<div class="bb-scene">'+b.arts.map(function(a){ return '<img class="bb-art" src="'+esc(a)+'" alt="">'; }).join('')+'</div>';
+    if(b.art) return '<div class="bb-scene'+(b.wide ? ' wide' : '')+'"><img class="bb-art" src="'+esc(b.art)+'" alt="'+esc(b.en)+'"></div>';
     return '<img class="bb-card" src="'+esc(b.img)+'" alt="'+esc(b.en)+'">';
   }
   var lastNow = null, wheelRot = null;
@@ -399,14 +460,18 @@
       $$('[data-total="'+set+'"]').forEach(function(el){ el.textContent = feelSum(t); });
       lastFeel[set] = JSON.parse(JSON.stringify(t)); });
   }
-  function sentWord(id){ for(var i=0;i<C.sentences.bank.length;i++) if(C.sentences.bank[i].id===id) return C.sentences.bank[i]; return null; }
+  function sentWord(id, L){ var B = sentBank(L || state.sent.level); for(var i=0;i<B.length;i++) if(B[i].id===id) return B[i]; return null; }
+  function sentBank(L){ var lv = C.sentences.levels[L] || C.sentences.levels[1]; return C.sentences[lv.bank || 'bank']; }
   function renderSent(){
-    var st = state.sent, L = C.sentences.levels[st.level] ? st.level : 1, lv = C.sentences.levels[L], w = sentWord(st.pick);
+    var st = state.sent, L = C.sentences.levels[st.level] ? st.level : 1, lv = C.sentences.levels[L], w = sentWord(st.pick, L);
+    $('#snt').dataset.bank = lv.bank || 'bank';
     $$('.snt-lvl').forEach(function(b){ b.classList.toggle('on', +b.dataset.l===L); });
     $$('.snt-w').forEach(function(b){ b.classList.toggle('on', b.dataset.id===st.pick); });
-    function gap(x, es){ return x ? '<u class="fill">'+esc(es ? x.es : x.en)+'</u>' : '<u class="gap"></u>'; }
-    // the frame: the pieces with the helper in the first blank; Level 3 ends with an open "because ___" the class finishes aloud
-    function line(parts, es){ var out = esc(parts[0]); if(out) out += ' '; out += gap(w, es);
+    function cap(s, on){ return on && s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+    function gap(x, es, first){ return x ? '<u class="fill">'+esc(cap(es ? x.es : x.en, first))+'</u>' : '<u class="gap"></u>'; }
+    // the frame: the pieces with the chosen word in the blank; a frame that starts with the blank capitalizes the word
+    // ("La maestra nos ayuda."). A three-piece frame ends with an open blank the class finishes aloud.
+    function line(parts, es){ var out = esc(parts[0]); if(out) out += ' '; out += gap(w, es, !parts[0]);
       for(var i=1;i<parts.length;i++){ var p = parts[i]; out += (p==='.' ? '' : ' ')+esc(p); if(i===1 && parts.length===3) out += ' <u class="gap"></u>'; }
       return out; }
     $('#sntFrame').innerHTML = '<div class="snt-ask">'+bi(C.sentences.ask, C.sentences.askEs)+'</div>'
@@ -596,7 +661,8 @@
   function nextDatePiece(){ setDateStep(state.dateStep>=4 ? 0 : (state.dateStep|0)+1); }   // D key and tapping the calendar
   function showDate(on){ setDateStep((on===undefined ? state.dateStep!==4 : !!on) ? 4 : 0); }  // all at once (the pilot portal uses this)
   // Brain Break: the teacher picks one; null goes back to the four choices
-  function setBrainBreak(id){ state.bb = C.brainBreaks.some(function(b){ return b.id===id; }) ? id : null; renderReady(); save(); }
+  // An older iPad (or Tomorrow's preset) names a break directly: show that activity; no id: back to the grid
+  function setBrainBreak(id){ var m = C.bbMoods.filter(function(x){ return x.bb===id; })[0]; if(m) bbStart(m.id, false); else bbAgain(); }
   // Move together game: intro (the four places) → play (wheel left, current place right)
   var spinT = null, SPIN_MS = 4200;
   // No closing “Who helps here?” part any more (Nov 30): an older iPad asking for 'close' gets the places again
@@ -638,9 +704,9 @@
   function setFeel(set, f, n){ if(!state.feel[set] || state.feel[set][f]===undefined) return; state.feel[set][f] = Math.max(0, +n||0); renderFeel(); save(); }
   function clearFeel(set){ if(!state.feel[set]) return; state.feel[set] = freshFeel(); renderFeel(); save(); }
   // Make Sentences: the level (1-3) and the helper filling the blank (null clears it)
-  function setSentLevel(L){ L = +L; if(!C.sentences.levels[L]) return; state.sent.level = L; renderSent(); save(); }
+  function setSentLevel(L){ L = +L; if(!C.sentences.levels[L]) return; state.sent.level = L; if(!sentWord(state.sent.pick, L)) state.sent.pick = null; renderSent(); save(); }   // a word from the other bank is cleared
   function setSentPick(id){ state.sent.pick = (id && sentWord(id) && state.sent.pick!==id) ? id : null; renderSent(); save(); }
-  function stepSentPick(d){ var B = C.sentences.bank, i = -1; for(var k=0;k<B.length;k++) if(B[k].id===state.sent.pick) i = k;
+  function stepSentPick(d){ var B = sentBank(state.sent.level), i = -1; for(var k=0;k<B.length;k++) if(B[k].id===state.sent.pick) i = k;
     i = i<0 ? (d>0 ? 0 : B.length-1) : (i+d+B.length)%B.length; state.sent.pick = B[i].id; renderSent(); save(); }
   // Say a word aloud in English on the board computer. The Power Words and the letter cards play recorded clips
   // (audio/*.m4a, one clear voice on every computer; built-in voices drop the final p, so "help" sounded like "hell").
@@ -720,8 +786,9 @@
       e.stopPropagation();
       var act = a.dataset.act;
       if(act==='date'){ nextDatePiece(); return; }
-      if(act==='bb'){ setBrainBreak(a.dataset.id); return; }
-      if(act==='bbclear'){ setBrainBreak(null); return; }
+      if(act==='bbmood'){ bbChoose(a.dataset.m); return; }
+      if(act==='bbfeelminus'){ bbFeel(a.dataset.f, -1); return; }
+      if(act==='bbfeel'){ bbFeel(a.dataset.f, 1); return; }
       if(act==='spin'){ spin(); return; }
       if(act==='word'){ setWord(+a.dataset.i); return; }
       if(act==='peppart'){ setPepPart(a.dataset.part); return; }
@@ -822,8 +889,12 @@
     if(id==='intro'){
       if(kl==='d'){ nextDatePiece(); return true; }
       if(k==='ArrowRight'){ stepIntroPart(1); return true; } if(k==='ArrowLeft'){ stepIntroPart(-1); return true; } }
-    if(id==='ready'){
-      if(num && num<=C.brainBreaks.length){ setBrainBreak(C.brainBreaks[num-1].id); return true; } if(k==='0'){ setBrainBreak(null); return true; } }
+    if(id==='ready'){   // Dec 11: grid 1-3 picks a mood (P = the data's pick); in the activity F finishes; in the check 1-4 counts a face
+      var ph = state.bbf.phase;
+      if(ph==='check'){ if(num && num<=C.bbCheck.length){ bbFeel(C.bbCheck[num-1].id, 1); return true; } if(kl==='a'){ bbAgain(); return true; } if(kl==='f'){ bbFinish(); return true; } }
+      else if(ph==='act'){ if(kl==='f'){ bbDone(); return true; } }
+      else if(ph==='grid' || ph==='chosen'){ if(num && num<=C.bbMoods.length){ bbChoose(C.bbMoods[num-1].id); return true; } if(ph==='grid' && kl==='p'){ bbAuto(); return true; } if(ph==='chosen' && (kl==='s' || k===' ')){ bbGo(); return true; } }
+      if(k==='0'){ bbReset(); return true; } }
     if(id==='move'){
       if(num && num<=NP){ setPlace(num-1); return true; }
       if(kl==='w' || k===' '){ spin(); return true; }
@@ -887,7 +958,7 @@
 
   // ---------- control surface for the teacher portal ----------
   var API = { goto:jump, goPart:goPart, next:next, back:back, open:expand, close:function(){ collapse(false); },
-    setAttendance:setAttendance, showDate:showDate, setDateStep:setDateStep, nextDatePiece:nextDatePiece, setIntroPart:setIntroPart, setBrainBreak:setBrainBreak,
+    setAttendance:setAttendance, showDate:showDate, setDateStep:setDateStep, nextDatePiece:nextDatePiece, setIntroPart:setIntroPart, setBrainBreak:setBrainBreak, bbAuto:bbAuto, bbChoose:bbChoose, bbGo:bbGo, bbDone:bbDone, bbFeel:bbFeel, bbAgain:bbAgain, bbFinish:bbFinish, bbReset:bbReset,
     gamePhase:gamePhase, spin:spin, setPlace:setPlace, signal:signal,
     setWord:setWord, setLetter:setLetter, setPepPart:setPepPart, feel:feel, setFeel:setFeel, clearFeel:clearFeel, setSentLevel:setSentLevel, setSentPick:setSentPick, say:say, sayCurrent:sayCurrent, setFlow:setFlow,
     setLevel:setLevel, turn:turn, reset:reset, seqCheck:seqCheck, seqUndo:seqUndo, seqNew:seqNew,

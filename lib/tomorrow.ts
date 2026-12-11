@@ -100,8 +100,8 @@ export function buildTomorrow(inp: TInput): TPlan {
   // executive function (self-regulation, no DEPR standard)
   const stopNo = here.filter(s => { const v = (s.stop || []).filter(Boolean); return v.filter(x => x === 'N').length > v.filter(x => x === 'Y').length; });
   if (sm.stop_percent !== null && sm.stop_percent < 50) {
-    P.board.bb = 'calm'; P.boardWhy.bb = `Calm Breathing: ${sm.stop_percent}% stopped on cue`;
-    line({ id: 'stop', part: 'move', scope: 'class', codes: [], text: 'Start with Calm Breathing; repeat stop-and-go before adding a new skill',
+    P.board.bb = 'fivefinger'; P.boardWhy.bb = `Finger breathing: ${sm.stop_percent}% stopped on cue`;
+    line({ id: 'stop', part: 'move', scope: 'class', codes: [], text: 'Start with finger breathing; repeat stop-and-go before adding a new skill',
       because: `Executive function: stopped on ${sm.stop_yes} of ${sm.stop_yes + sm.stop_no} STOPs (${sm.stop_percent}%)` });
   } else if (sm.stop_percent !== null) { P.boardWhy.bb = P.board.bb ? 'Used today, and most children stopped on cue' : 'The teacher picks';
     line({ id: 'stop', part: 'move', scope: 'same', codes: [], text: 'Keep the stop-and-go routine', because: `Executive function: ${sm.stop_percent}% stopped on cue` }); }

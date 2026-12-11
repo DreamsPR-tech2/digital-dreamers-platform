@@ -7,8 +7,9 @@
  *    For the letter H, children who missed the first sound /h/ in "help" (item 6).
  *  - Move together: children who missed or needed help with the two-step direction (item 5) get the first direction,
  *    with a model; children who kept going on a STOP stand near the adult who gives the signal.
- *  - Make Sentences: the easiest frames go to the lowest scorers who struggled with the frame's word (Level 1 "I see a",
- *    word see; Level 2 "The ___ helps us", word help, plus item 7 "We help."). Level 3 goes to the highest scorers.
+ *  - Make Sentences (levels from Dec 11): the easier frames go to the lowest scorers who struggled with the frame's word.
+ *    Level 1 "We ___." uses the Power Word the class picked (help by default; for help, also item 7 "We help."),
+ *    Level 2 "I see a ___." the word see. Level 3 "The ___ helps us." goes to the highest scorers.
  *  - Read together: children who missed "help" point to the blue word help; children with the least data today follow
  *    Lily across the pages (sustained attention).
  *  - Comprehension: questions from easiest to hardest, highest scorers get the hardest ones.
@@ -25,7 +26,8 @@ export const COMP_BY_DIFFICULTY: { id: string; label: string }[] = [
   { id: 'C4', label: 'How did someone help?' },
 ];
 /** The word each Make Sentences level practises (board-content.js sentences.levels). */
-export const SENT_WORD: Record<number, string> = { 1: 'see', 2: 'help', 3: 'help' };
+export const SENT_WORD: Record<number, string> = { 1: 'help', 2: 'see', 3: 'help' };   // Level 1: the picked Power Word when there is one
+const SENT_FRAME: Record<number, string> = { 1: 'We ___.', 2: 'I see a ___.', 3: 'The ___ helps us.' };
 
 export interface CallStudent {
   id: string; name: string; present?: boolean; obs?: Record<string, string>; stop?: ('Y' | 'N' | null)[];
@@ -76,7 +78,7 @@ const pts = (r: Row) => (r.score === null ? 'not screened yet' : `screen ${r.sco
 const pick = (r: Row, why: string): CallPick => ({ id: r.s.id, name: r.s.name, why });
 
 export function callPlan(part: string | null, students: CallStudent[], results: CallResult[] = [],
-  board: { word?: number; letter?: number; pepPart?: string; sentLevel?: number; letters?: { L: string }[] } = {}, max = 4): CallPlan | null {
+  board: { word?: number; letter?: number; pepPart?: string; sentLevel?: number; sentPick?: string | null; letters?: { L: string }[] } = {}, max = 4): CallPlan | null {
   const rows: Row[] = students.map((s, i) => ({ s, score: screenScore(results[i]) })).filter(r => r.s.present !== false);
   if (!part || !rows.length) return null;
   const screened = rows.filter(r => r.score !== null);
@@ -106,15 +108,16 @@ export function callPlan(part: string | null, students: CallStudent[], results: 
   }
 
   if (part === 'sent') {
-    const L = board.sentLevel || 1, w = SENT_WORD[L] || 'help';
-    if (L === 3) return { part, rule: 'Level 3 (“because”) is the hardest frame: the highest scorers get it.', groups: [
-      { title: 'Level 3: “The ___ helps us because ___.”', how: 'Highest screen scores first.', kids: screened.sort(highFirst).slice(0, max).map(r => pick(r, pts(r))) }] };
+    const L = board.sentLevel || 1;
+    const w = L === 1 && board.sentPick && (POWER_WORDS as readonly string[]).includes(board.sentPick) ? board.sentPick : SENT_WORD[L] || 'help';
+    if (L === 3) return { part, rule: 'Level 3 is the hardest frame: the highest scorers get it.', groups: [
+      { title: 'Level 3: “The ___ helps us.”', how: 'Highest screen scores first.', kids: screened.sort(highFirst).slice(0, max).map(r => pick(r, pts(r))) }] };
     const struggled = (r: Row) => missedWord(r.s, w) || (w === 'help' && (oneRow(r.s, 7) === 'miss' || oneRow(r.s, 7) === 'help'));
     const first = rows.filter(struggled).sort(lowFirst), rest = screened.filter(r => !struggled(r)).sort(lowFirst);
     const why = (r: Row) => [missedWord(r.s, w) ? `missed “${w}” on item 3` : '', w === 'help' && oneRow(r.s, 7) === 'miss' ? 'missed “We help.” (item 7)' : '',
       w === 'help' && oneRow(r.s, 7) === 'help' ? '“We help.” only with a model (item 7)' : ''].filter(Boolean).join(' · ');
     return { part, rule: `The easier frames go to the lowest scorers who struggled with “${w}”, so they use the word they missed.`, groups: [
-      { title: `Level ${L}: “${L === 1 ? 'I see a ___.' : 'The ___ helps us.'}”`, how: `Struggled with “${w}” on the screen, lowest scores first.`,
+      { title: `Level ${L}: “${SENT_FRAME[L]}”`, how: `Struggled with “${w}” on the screen, lowest scores first.`,
         kids: first.slice(0, max).map(r => pick(r, why(r) + ' · ' + pts(r))) },
       ...(first.length < max ? [{ title: 'Then', how: 'Lowest screen scores next.', kids: rest.slice(0, max - first.length).map(r => pick(r, pts(r))) }] : [])] };
   }

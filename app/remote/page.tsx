@@ -14,6 +14,7 @@ import { elofOf } from '@/lib/elof';
 import { fillBox, sampleReady } from '@/lib/sample';
 import { useMidLessonBoard } from '@/lib/demoBoard';
 import { Avatar, toast } from '@/components/ui';
+import BrainBreakControls from '@/components/BrainBreakControls';
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="remote" bare>{rt.ready ? <Remote /> : null}</Shell>; }
 
@@ -107,13 +108,7 @@ function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
       <button type="button" className="btn" onClick={() => send('setDateStep', 4)}>Fill in today’s date on the board</button>
     </>;
   }
-  if (box === 'ready') {
-    const pick = (id: string) => { if (bs.bb !== id) St().update(x => { x.activity.brainBreaks.push({ id, at: St().now(), by: meName() }); }); send('setBrainBreak', id); };
-    return <>
-      <h2>Pick a Brain Break</h2>
-      <div className="rm-chips">{c.brainBreaks.map((b: { id: string; en: string }) => <button key={b.id} type="button" className={'btn' + (bs.bb === b.id ? ' on' : '')} onClick={() => pick(b.id)}>{b.en}</button>)}</div>
-    </>;
-  }
+  if (box === 'ready') return <BrainBreakControls bs={bs} send={send} compact />;
   if (box === 'move') {
     const spinning = !!bs.spinning, pl = bs.place != null ? c.places[bs.place] : null;
     const spin = () => { if (spinning) return; const round = bs.round || [], left: number[] = [];
@@ -149,11 +144,11 @@ function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
   if (box === 'sent') { const st = bs.sent || { level: 1, pick: null }; return <>
     <h2>Make Sentences</h2>
     <div className="rm-chips">{[1, 2, 3].map(L => <button key={L} type="button" className={'btn' + (st.level === L ? ' on' : '')} onClick={() => send('setSentLevel', L)}>Level {L}</button>)}</div>
-    <div className="rm-chips">{(c.sentences.bank as { id: string; en: string }[]).map(w => <button key={w.id} type="button" className={'btn' + (st.pick === w.id ? ' on' : '')} onClick={() => send('setSentPick', w.id)}>{w.en}</button>)}</div>
+    <div className="rm-chips">{(c.sentences[(c.sentences.levels[st.level] || c.sentences.levels[1]).bank || 'bank'] as { id: string; en: string }[]).map(w => <button key={w.id} type="button" className={'btn' + (st.pick === w.id ? ' on' : '')} onClick={() => send('setSentPick', w.id)}>{w.en}</button>)}</div>
   </>; }
   if (box === 'close') return <>
     <h2>Closing</h2>
-    <p className="small muted">Exit ticket first, then “What we learned today”: point to each word on the board and say it together.</p>
+    <p className="small muted">“What we learned today”: point to each Power Word and letter sound on the board and say it together.</p>
   </>;
   if (box === 'read') return <>
     <h2>Read together</h2>

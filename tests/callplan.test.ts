@@ -30,11 +30,16 @@ test('Learn with Pep: the word on the board → children who missed it', () => {
 });
 
 test('Make Sentences: easy frames go to the lowest scorers who struggled with the word; Level 3 to the highest', () => {
+  // Level 1 "We ___." (Dec 11): the picked Power Word, help by default (plus item 7 "We help.")
   const l1 = callPlan('sent', list, res, { sentLevel: 1 })!;
-  assert.deepEqual(l1.groups[0].kids.map(k => k.name), ['Ben']);   // missed "see"
+  assert.equal(l1.groups[0].kids[0].name, 'Ana');
+  assert.match(l1.groups[0].kids[0].why, /We help/);
+  assert.match(l1.groups[0].title, /We ___\./);
+  assert.deepEqual(callPlan('sent', list, res, { sentLevel: 1, sentPick: 'see' })!.groups[0].kids.map(k => k.name), ['Ben']);
+  // Level 2 "I see a ___.": the word see
   const l2 = callPlan('sent', list, res, { sentLevel: 2 })!;
-  assert.equal(l2.groups[0].kids[0].name, 'Ana');
-  assert.match(l2.groups[0].kids[0].why, /We help/);
+  assert.deepEqual(l2.groups[0].kids.map(k => k.name), ['Ben']);   // missed "see"
+  // Level 3 "The ___ helps us.": the highest scorers
   const l3 = callPlan('sent', list, res, { sentLevel: 3 })!;
   assert.deepEqual(l3.groups[0].kids.map(k => k.name), ['Cai', 'Ben', 'Ana']);
 });

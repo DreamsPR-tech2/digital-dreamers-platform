@@ -19,16 +19,20 @@ function QcMini({ s }: { s: Student }) {
   return <span className="qcmini">{r.start_total !== null ? `${r.start_total}/${TOT()} ` : ''}{r.needs_teacher_level ? <span className="pill re">set L</span> : <LevelPill L={r.start_level} pre="L" />}{r.rescreen_needed && !r.rescreen_done ? <span className="pill re">2nd</span> : null}</span>;
 }
 
-export default function ClassPulse({ box, title = 'Class · live' }: { box: string | null; title?: string }) {
+/** sub (Dec 11): a mark inside a part that has its own standard, e.g. the Brain Break activity on now. Its tap is saved as
+ * obs[sub.key] (the standard) and obs[box] (so the part shows as recorded). */
+export default function ClassPulse({ box, title = 'Class · live', sub }: { box: string | null; title?: string; sub?: { key: string; label: string; code: string } | null }) {
   const list = students(), boxes: { id: string; n: number; title: string }[] = C().boxes;
   const item = box ? BOX_OBS[box] : null, d = St().get();
-  const rec = list.filter(s => box && s.obs?.[box]).length, here = list.filter(s => s.present !== false);
-  const set = (s: Student, v: Obs) => setField(s.id, x => { const o = { ...(x.obs || {}) }; if (o[box!] === v) delete o[box!]; else o[box!] = v; x.obs = o; });
+  const key = sub?.key || box, rec = list.filter(s => key && s.obs?.[key]).length, here = list.filter(s => s.present !== false);
+  const set = (s: Student, v: Obs) => setField(s.id, x => { const o = { ...(x.obs || {}) };
+    if (o[key!] === v) { delete o[key!]; if (sub) delete o[box!]; } else { o[key!] = v; if (sub) o[box!] = v; } x.obs = o; });
   return (
     <aside className="card pulse" id="class" aria-label="Class panel">
       <div className="ph stack sm">
         <div className="spread"><h3>{title}</h3>{item ? <span className="pill blue">{rec} of {here.length} recorded</span> : null}</div>
-        {item ? <p className="small"><b>This part:</b> {item.label}{item.b5 ? <> · <span className="sw" style={{ background: domainOf(item.b5).color }} /> {DOMAIN[domainOf(item.b5).id].name}</> : <span className="muted"> · regulation (outside the Big 5)</span>}</p>
+        {sub ? <p className="small"><b>This activity:</b> {sub.label} <span className="muted">· {sub.code}</span></p>
+          : item ? <p className="small"><b>This part:</b> {item.label}{item.b5 ? <> · <span className="sw" style={{ background: domainOf(item.b5).color }} /> {DOMAIN[domainOf(item.b5).id].name}</> : <span className="muted"> · regulation (outside the Big 5)</span>}</p>
           : <p className="small muted">Move the board to a box to record it here.</p>}
       </div>
       <div>
@@ -38,7 +42,7 @@ export default function ClassPulse({ box, title = 'Class · live' }: { box: stri
           {item ? <div className="obsbtns">{OBS.map(([k, ic, l]) => <span key={k} className={'obh ' + k}><b>{ic}</b>{l}</span>)}</div> : <span />}
         </div>
         {list.map(s => {
-          const cur = box ? s.obs?.[box] : undefined, st = (s.stop || []).filter(Boolean);
+          const cur = key ? s.obs?.[key] : undefined, st = (s.stop || []).filter(Boolean);
           return (
             <div key={s.id} className={'prow' + (s.present === false ? ' away' : '')}>
               <Avatar name={s.name} />

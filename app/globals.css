@@ -37,7 +37,7 @@
   /* Lesson parts = board box colours. Kept from the board as approved (Nov 27), an exception to the brand guide's
    * one-alternate-palette rule: Today gold, Plan green, Brain Break purple, Move together orange, Learn with Pep red,
    * Letters blue, Read together pink, Comprehension teal. */
-  --c1: #2E86D1; --c2: #3FA35B; --c3: #7A4FBF; --c4: #E63946; --c5: #E2559A; --c6: #2A3D66; --c7: #1FA594; --c8: #F28C28; --c9: #E0A800;
+  --c1: #2E86D1; --c2: #3FA35B; --c3: #7A4FBF; --c4: #E63946; --c5: #E2559A; --c6: #2A3D66; --c7: #1FA594; --c8: #F28C28; --c9: #E0A800; --c10: #0047AB;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }

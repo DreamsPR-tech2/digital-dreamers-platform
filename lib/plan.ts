@@ -144,10 +144,10 @@ export function generatePlan(inp: PlanInput): Plan {
   const lastBB = inp.brainBreaksUsed[inp.brainBreaksUsed.length - 1] || null;
   const bbName = (id: string | null) => C.brainBreaks.find(b => b.id === id)?.en || id || '';
   if (readyK.length >= 3 || (sm.stop_percent !== null && sm.stop_percent < 50)) {
-    P.board.bb = 'calm';
+    P.board.bb = 'fivefinger';
     const why = readyK.length >= 3 ? `${of(readyK.length, here.length)} needed support to get ready` : `Executive function ${sm.stop_percent}% Yes`;
-    P.boardWhy.bb = `Calm Breathing: ${why}`;
-    add('ready', `Calm Breathing first${readyK.length ? ` · adult beside ${names(readyK)}` : ''}`, 'chg', why,
+    P.boardWhy.bb = `Finger breathing: ${why}`;
+    add('ready', `Finger breathing first${readyK.length ? ` · adult beside ${names(readyK)}` : ''}`, 'chg', why,
       { saw: readyK.length >= 3 ? `${names(readyK, 8)} marked ◐ or ○ on getting their body ready` : `Executive function: ${sm.stop_yes} Yes, ${sm.stop_no} No`, means: REG,
         rule: 'When 3 or more children need help getting ready, or under half stop on the signal, tomorrow starts with the calmest Brain Break.' });
     readyK.forEach(s => kid(s, 'Calm Breathing with an adult beside', `Box 3: ${s.obs!.ready === 'sup' ? 'got ready with support' : 'not ready yet'}`));

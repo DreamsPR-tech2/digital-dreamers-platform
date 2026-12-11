@@ -132,6 +132,10 @@ export const SOURCE_DEPR: Record<string, string[]> = {
   'obs:pep-words': ['K.LS.3.1'],           // Learn with Pep, Power Words half (when the mark is split)
   'obs:pep-letters': ['K.FS.3.1a'],        // Learn with Pep, letters half: the sound for the printed letter
   'obs:sent': ['K.LS.5.1a'],               // Make Sentences: a statement with the frame
+  // Brain Break (Dec 11, lib/brainbreak.ts): one mark per child during each activity
+  'obs:bb-simon': ['K.LS.4.1'],            // Simon Says: does the right action for the English word (understands spoken language)
+  'obs:bb-fivefinger': ['K.P.1'],          // finger breathing: uses a calming strategy (self-management), an observation
+  'obs:bb-march': ['K.LS.1.1b'],           // marching: follows both steps, "Lift one knee, then switch" (a two-step direction)
   // The Closing exit ticket gives evidence on the day's main standard (Unit_Map), passed in by fromRecords.
   'obs:close': [],
   'obs:read': ['K.R.3.1L'],                // who helps, where they meet, what happens
@@ -145,7 +149,7 @@ export const SOURCE_DEPR: Record<string, string[]> = {
   'stop': ['K.CR1.1.E'],                   // Go/Stop: stops on cue (inhibitory control), an observation
 };
 /** Observations planned in each lesson part (SEL and executive function), shown apart from the skill standards. */
-export const OBS_PART: Record<string, string[]> = { intro: ['K.F.5'], ready: ['K.P.1', 'K.AF1.4.E'], move: ['K.CR1.1.E', 'K.CCD.4.1'], sent: ['K.DP.6.1'], read: ['K.P.5'] };
+export const OBS_PART: Record<string, string[]> = { intro: ['K.F.5'], ready: ['K.P.1'], move: ['K.CR1.1.E', 'K.CCD.4.1'], sent: ['K.DP.6.1'], read: ['K.P.5'] };
 export const deprOf = (source: string): string[] => SOURCE_DEPR[source] || [];
 
 /** The skill standards each lesson part teaches and assesses (its class-panel question). Parts 1–3 have none; their
