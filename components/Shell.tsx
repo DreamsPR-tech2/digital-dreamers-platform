@@ -38,8 +38,15 @@ const NAV: (readonly [Tab, string] | 'sep')[] = [
   // Rooms (Dec 1 site only): make a classroom, its roster and links; save and close it; reopen any saved one
   ['start', 'Rooms'],
 ];
-/** What an observer can open. Everything else sends them to the Live view. */
-const OBSERVER_TABS: Tab[] = ['observer', 'tomorrow', 'class', 'growth', 'big5', 'setup', 'signin', 'demo', 'remote'];
+/** What an observer can open (Dec 12: the observer page only, plus sign-in for the observer account). Everything else sends
+ * them back to it. */
+const OBSERVER_TABS: Tab[] = ['observer', 'signin'];
+/** The observer link locks its browser tab to the observer page (Dec 12): a visitor who opens /observer/ without a team
+ * sign-in, or an observer account, can open nothing else in that tab, and can't sign in as anyone else there. The lock lasts
+ * for the tab (sessionStorage), so a team member's own tabs are untouched. */
+const OBS_LOCK = 'dreams-view';
+export const observerLocked = () => { try { return sessionStorage.getItem(OBS_LOCK) === 'observer'; } catch { return false; } };
+const lockObserver = () => { try { sessionStorage.setItem(OBS_LOCK, 'observer'); } catch { /* storage blocked */ } };
 
 function SyncPill() {
   const { status } = useRuntime();
@@ -67,7 +74,9 @@ export default function Shell({ tab, children, gate = true, bare = false }: { ta
   const needSignIn = ok && gate && (synced ? (!status?.signedIn || !member || member.role === 'board') : !me);
   const embed = mounted && isEmbed();   // shown inside the Live view: no header, read only
   let demoViewer = false; if (mounted && isDemo()) { try { demoViewer = sessionStorage.getItem('dreams-demo:view') === 'observer'; } catch { /* ignore */ } }
-  const viewer = (!!me && me.role === 'observer') || demoViewer, blocked = ok && !needSignIn && viewer && !OBSERVER_TABS.includes(tab) && !(embed && tab === 'lesson');
+  // the observer link: arriving at /observer/ signed out (or as the observer account) locks this tab to the observer page
+  if (ok && tab === 'observer' && (needSignIn || me?.role === 'observer')) lockObserver();
+  const viewer = (!!me && me.role === 'observer') || demoViewer || (mounted && observerLocked()), blocked = ok && !needSignIn && viewer && !OBSERVER_TABS.includes(tab) && !(embed && tab === 'lesson');
   useEffect(() => { if (needSignIn && !path.startsWith('/signin')) router.replace(isDemo() ? '/demo/' : '/signin/'); }, [needSignIn, path, router]);
   useEffect(() => { if (blocked) router.replace('/observer/'); }, [blocked, router]);
 

@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { St, useRuntime, type Me } from '@/lib/runtime';
-import { homeOf, ROLES, roleLabel } from '@/components/Shell';
+import { homeOf, observerLocked, ROLES, roleLabel } from '@/components/Shell';
 import { Logo, Toaster, toast } from '@/components/ui';
 
 const STEPS = [
@@ -16,9 +16,11 @@ export default function SignIn() {
   const rt = useRuntime(), router = useRouter();
   const [name, setName] = useState(''); const [role, setRole] = useState<Me['role'] | null>(null);
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (rt.ready) { const m = St().me(); if (m) { setName(m.name); setRole(m.role); } } }, [rt.ready]);
+  useEffect(() => { if (rt.ready) { const m = St().me(); if (m) { setName(m.name); setRole(m.role); } if (observerLocked()) setRole('observer'); } }, [rt.ready]);
   if (!rt.ready) return <p className="empty">Loading…</p>;
   const st = St(), synced = st.mode === 'synced', member = synced ? st.member?.() : null;
+  // Dec 12: a tab opened from the observer link can only be the observer (lib: Shell observerLocked)
+  const locked = observerLocked(), roles = locked ? ROLES.filter(r => r.id === 'observer') : ROLES, home = (m: Me | null) => (locked ? '/observer/' : homeOf(m));
 
   const local = (
     <div className="card pad stack">
@@ -27,19 +29,20 @@ export default function SignIn() {
       <label className="f">Your name<input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Your first name" autoComplete="off" /></label>
       <div className="f">What are you doing in the lesson?</div>
       <div className="rolegrid">
-        {ROLES.map(r => <button type="button" key={r.id} className={'role' + (role === r.id ? ' on' : '')} onClick={() => setRole(r.id)} aria-pressed={role === r.id}><b>{r.label}</b><small>{r.d}</small></button>)}
+        {roles.map(r => <button type="button" key={r.id} className={'role' + (role === r.id ? ' on' : '')} onClick={() => setRole(r.id)} aria-pressed={role === r.id}><b>{r.label}</b><small>{r.d}</small></button>)}
       </div>
       <button className="btn pri big" type="button" onClick={() => {
         if (!name.trim() || !role) { toast('Add your name and pick a role'); return; }
-        st.setMe({ name: name.trim(), role }); router.push(homeOf({ name, role }));
+        if (locked && role !== 'observer') return;
+        st.setMe({ name: name.trim(), role }); router.push(home({ name, role }));
       }}>Continue</button>
-      <button className="btn ghost" type="button" onClick={() => { if (!name.trim() || !role) { toast('Add your name and pick a role'); return; } st.setMe({ name: name.trim(), role }); router.push('/today/'); }}>Go to Today’s overview instead</button>
+      {locked ? null : <button className="btn ghost" type="button" onClick={() => { if (!name.trim() || !role) { toast('Add your name and pick a role'); return; } st.setMe({ name: name.trim(), role }); router.push('/today/'); }}>Go to Today’s overview instead</button>}
     </div>);
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement & { e: HTMLInputElement; p: HTMLInputElement };
     setBusy(true); setErr('');
-    st.signIn!(f.e.value.trim(), f.p.value).then(() => { const m = st.member?.(); if (m && m.role !== 'board') router.push(homeOf(st.me())); setBusy(false); },
+    st.signIn!(f.e.value.trim(), f.p.value).then(() => { const m = st.member?.(); if (m && m.role !== 'board') router.push(home(st.me())); setBusy(false); },
       (x: Error) => { setBusy(false); setErr(x.message || 'Could not sign in'); });
   };
   const account = (
@@ -50,7 +53,7 @@ export default function SignIn() {
       <span className="small" style={{ color: 'var(--red)', minHeight: 18 }}>{err}</span>
       <button className="btn pri big" type="submit" disabled={busy}>Sign in</button>
       {/* No team account yet: drop this device's database connection and use the site without signing in (data stays on this device) */}
-      <button className="btn ghost" type="button" onClick={() => { try { localStorage.removeItem('dreams-platform:wehelp-connect:v1'); } catch { /* ignore */ } window.location.reload(); }}>Use without signing in (this device only)</button>
+      {locked ? null : <button className="btn ghost" type="button" onClick={() => { try { localStorage.removeItem('dreams-platform:wehelp-connect:v1'); } catch { /* ignore */ } window.location.reload(); }}>Use without signing in (this device only)</button>}
     </form>);
   const signedIn = (
     <div className="card pad stack">
@@ -58,7 +61,7 @@ export default function SignIn() {
       <p className="muted small">{member?.role === 'board' ? 'This is the board account. Use it on the classroom TV only. Sign in here with your own account.'
         : member ? `Role: ${roleLabel(member.role)}. Your name and role come from the team list in Supabase.` : 'This account can sign in but isn’t on the team list yet. Ask the platform administrator to add it.'}</p>
       <div className="row">
-        {member && member.role !== 'board' ? <button className="btn pri" type="button" onClick={() => router.push(homeOf(st.me()))}>Continue</button> : null}
+        {member && member.role !== 'board' ? <button className="btn pri" type="button" onClick={() => router.push(home(st.me()))}>Continue</button> : null}
         <button className="btn" type="button" onClick={() => st.signOut().then(() => router.refresh())}>Sign out</button>
       </div>
     </div>);

@@ -56,6 +56,7 @@ export function fillBox(d: S, box: string, nowISO: string) {
     if (box === 'intro' && s.present === undefined) { s.present = true; s.present_at = at(t0, 1); }
     if (s.present === false) continue;
     if (!s.obs?.[box]) s.obs = { ...(s.obs || {}), [box]: p.obs[box] }; // never overwrite what a teacher recorded
+    if (box === 'pep' && !s.obs['pep-letters']) s.obs = { ...s.obs, 'pep-letters': p.obs.pep === 'ok' ? 'ok' : p.obs.pep === 'no' ? 'no' : 'sup' };   // Dec 12: the letters mark
   }
   if (box === 'ready' && !d.activity.brainBreaks.length) d.activity.brainBreaks.push({ id: 'march', at: at(t0, 6), by: 'Sample' });
   if (box === 'move') fillStops(d, t0);

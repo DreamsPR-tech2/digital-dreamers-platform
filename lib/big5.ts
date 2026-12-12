@@ -51,15 +51,20 @@ export const MONTHS = ['Sep', 'Oct', 'Nov', 'Dec'];
 /* ---------- how the We Help! lesson becomes Big 5 evidence ---------- */
 /** One observation per board box (tap ✓ ◐ ○ on the class panel while the box is up). `b5: null` = outside the Big 5. */
 /** `question`: what the screener answers for each child while that part is on (By part, in Assess). */
-/** `also`: more indicators the same mark counts for (Learn with Pep is the Power Words and the letters in one part). */
-export const BOX_OBS: Record<string, { label: string; question: string; b5: string | null; also?: string[]; short: string }> = {
+/** `also`: more indicators the same mark counts for. `part`: a mark inside a part with its own standard (Dec 12: Learn with
+ * Pep's letters half, obs['pep-letters'], recorded while the board shows the letters). It is not a board box. */
+export const BOX_OBS: Record<string, { label: string; question: string; b5: string | null; also?: string[]; short: string; part?: string; col?: string }> = {
   intro: { label: 'Answers at “Who is here?”', question: 'Did they respond to “Who is here?”', b5: 'bk1', short: 'Here' },
   today: { label: 'Follows the plan on the board', question: 'Did they follow the plan on the board?', b5: 'bk4', short: 'Plan' },
   ready: { label: 'Gets their body ready with the Brain Break', question: 'Did they get their body ready with the Brain Break?', b5: null, short: 'Ready' },
   move:  { label: 'Goes to the place and does its action', question: 'Did they go to the place and do its action?', b5: 'ol1', short: 'Action' },   // Nov 30: no more “Who helps here?”
-  // Dec 7: Word wall and Letters are one part, Learn with Pep. Its one mark counts for the Power Words (ol3) and the
-  // letter–sound link (ak3), as the two old marks did.
-  pep:   { label: 'Shows or says the Power Words and links letters to sounds', question: 'Did they show or say the Power Words and link each letter to its sound?', b5: 'ol3', also: ['ak3'], short: 'Pep' },
+  // Learn with Pep (Dec 7: Word wall + Letters in one part). Dec 12: two marks, the Power Words (ol3) and the letters (ak3).
+  pep:   { label: 'Shows or says the Power Words', question: 'Did they show or say the Power Words?', b5: 'ol3', short: 'Pep' },
+  // Dec 12: the letters half has its own mark (K.FS.3.1a, Big 5 ak3), so the Power Words mark no longer counts for letters
+  'pep-letters': { label: 'Says the sound for the printed letter', question: 'Did they say the sound for the printed letter?', b5: 'ak3', short: 'Letters', part: 'pep', col: 'Letter sounds' },
+  // Dec 12: Today's feelings check-in, one mark per child (K.F.5, an SEL observation; outside the Big 5). The class counts
+  // on the faces still pick the Brain Break; this mark is who named or showed a feeling, in any mode.
+  feel: { label: 'Names or shows how they feel', question: 'Did they name or show how they feel (speech, pointing, sign, AAC or Spanish)?', b5: null, short: 'Feelings', part: 'intro', col: 'Feelings' },
   sent:  { label: 'Makes a sentence with the frame', question: 'Did they make a sentence with the frame?', b5: 'ol2', short: 'Sentence' },
   read:  { label: 'Answers who or what about the reader', question: 'Did they answer who or what about the reader?', b5: 'cp3', short: 'Reader' },
   comp:  { label: 'Puts the story pictures in order', question: 'Did they put the story pictures in order?', b5: 'cp4', short: 'Order' },
@@ -108,10 +113,10 @@ export function todayEvidence(s: LiveStudent): Record<string, Evidence> {
   const x = s as Record<string, unknown>;
   for (const [k, ind] of Object.entries(QC_B5)) {
     if (k === 'bonus') { const b = BONUS_B5[String(x.bonus)]; if (b) add(ind, b, 'Initial screen · item 8 bonus'); continue; }
-    const rk = 'r' + k.slice(1), re = x[rk], useRe = given(re) && x[rk + '_status'] !== 'not_administered';
-    const v = useRe ? re : x[k];
-    if (given(v) && x[(useRe ? rk : k) + '_status'] !== 'not_administered')
-      add(ind, scoreToB5(k, v, x[(useRe ? rk : k) + '_support']), `Initial screen · item ${QC_ITEM[k]}${useRe ? ' (recheck)' : ''}`);
+    // Dec 12: the first screen and the recheck both count, and the better one wins (add keeps the best), so a recheck
+    // can never lower the evidence (it used to replace the first screen)
+    for (const f of [k, 'r' + k.slice(1)]) { const v = x[f];
+      if (given(v) && x[f + '_status'] !== 'not_administered') add(ind, scoreToB5(k, v, x[f + '_support']), `Initial screen · item ${QC_ITEM[k]}${f.startsWith('r') ? ' (recheck)' : ''}`); }
   }
   // Comprehension check (box 8, Dec 1 Assessment Center): 1 correct on their own → observed, 1 with a prompt, model or
   // assistance → emerging, 0 → not yet, NS → not scored (never a 0). Item → Big 5 (to confirm with the education leads):

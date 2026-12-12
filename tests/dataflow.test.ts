@@ -58,3 +58,48 @@ test('standards now: the Brain Break activity and the letters half show their ow
   const letters = standardsNow('pep', { screening: false, goals: {}, pepPart: 'letters' }).cards.map(c => c.code);
   assert.ok(letters.includes('K.FS.3.1a'));
 });
+
+test('Learn with Pep letters: their own mark, standard and checkpoint (Dec 12)', async () => {
+  const { deprEvidence } = await import('../lib/standards.ts');
+  const { checkpoints } = await import('../lib/exec.ts');
+  const { recordsToObs } = await import('../lib/engine/fromRecords.ts');
+  const letters = { id: 's1', no: 1, name: 'Ana', present: true, obs: { 'pep-letters': 'ok' } };
+  assert.deepEqual([...deprEvidence(letters)], ['K.FS.3.1a']);   // letters only: not the Power Words standard
+  const boxes = PARTS.map((id, i) => ({ id, n: i + 1, title: id }));
+  const pep = checkpoints({ students: [letters as never], results: [{ complete: false, recheck_selected: false, re_complete: false }], compDone: [false], boxes, cur: 5, stopsCalled: 0, stopWatched: 0 }).find(c => c.id === 'pep')!;
+  assert.equal(pep.n, 1);   // a letters mark counts as recorded on Learn with Pep
+  const obs = recordsToObs([letters as never], { date: '2026-12-12', startSeq: 0, childKey: s => s.id as string });
+  assert.ok(obs.some((o: { standard?: string }) => o.standard === 'K.FS.3.1a'), JSON.stringify(obs));
+});
+
+test('Assessment timeline: the standards each part assesses, with children who have evidence (Dec 12)', async () => {
+  const { partStandards } = await import('../lib/exec.ts');
+  const kids = [
+    { id: 'a', no: 1, name: 'Ana', present: true, obs: { pep: 'ok', 'pep-letters': 'sup', move: 'ok' }, stop: ['Y'], a1: 5, a1_status: 'correct', b8: { items: { C4: { score: '1' } } } },
+    { id: 'b', no: 2, name: 'Ben', present: true, obs: { pep: 'no' }, r1: 3, r1_status: 'correct' },
+    { id: 'c', no: 3, name: 'Cai', present: false, obs: { pep: 'ok' } },
+  ] as never[];
+  const P = partStandards(kids);
+  const n = (g: string, c: string) => P[g].find(x => x.code === c)?.n;
+  assert.equal(n('pep', 'K.LS.3.1'), 2); assert.equal(n('pep', 'K.FS.3.1a'), 1);   // the absent child is not counted
+  assert.equal(n('move', 'K.LS.1.1b'), 1); assert.equal(n('move', 'K.CR1.1.E'), 1);
+  assert.equal(n('screen', 'K.LS.4.1'), 1); assert.equal(n('recheck', 'K.LS.4.1'), 1);
+  assert.equal(n('comp', 'K.CC.3.1'), 1); assert.equal(n('comp', 'K.R.3.1L'), 0);   // planned, nobody yet
+  assert.deepEqual(P.intro, [{ code: 'K.F.5', n: 0 }]); assert.deepEqual(P.today, []); assert.deepEqual(P.ready, []);   // feelings planned; no Brain Break ran yet
+  assert.deepEqual(partStandards(kids, { bb: 'fivefinger' }).ready.map(x => x.code), ['K.P.1']);
+  assert.deepEqual(partStandards(kids, { parts: false }).pep, []);
+});
+
+test('Today feelings check-in: one mark per child counts for K.F.5 (Dec 12)', async () => {
+  const { deprEvidence } = await import('../lib/standards.ts');
+  const { partStandards, checkpoints } = await import('../lib/exec.ts');
+  const { dataEvents } = await import('../lib/feed.ts');
+  const kid = { id: 'a', no: 1, name: 'Ana', present: true, obs: { feel: 'ok' } };
+  assert.deepEqual([...deprEvidence(kid)], ['K.F.5']);
+  assert.deepEqual(partStandards([kid as never]).intro, [{ code: 'K.F.5', n: 1 }]);
+  const boxes = PARTS.map((id, i) => ({ id, n: i + 1, title: id }));
+  assert.equal(checkpoints({ students: [kid as never], results: [{ complete: false, recheck_selected: false, re_complete: false }], compDone: [false], boxes, cur: 1, stopsCalled: 0, stopWatched: 0 }).find(c => c.id === 'intro')!.n, 1);
+  const C = { boxes: boxes.map(b => ({ ...b, title: b.id === 'intro' ? 'Today' : b.id })), words: [], letters: [], brainBreaks: [] };
+  const [e] = dataEvents([{ ...kid, obs: {} }], [kid], C, '2026-12-12T15:00:00Z', () => 'assess');
+  assert.equal(e.part, '1 Today'); assert.deepEqual(e.codes, ['K.F.5']); assert.match(e.how!, /Names or shows how they feel/);
+});

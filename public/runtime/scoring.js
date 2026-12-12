@@ -38,6 +38,9 @@
  * ranked by lowest total, then fewer independently correct responses, then lower receptive vocabulary, take the
  * exact same screen again at the end of the lesson (rows rq3…rq7 → r1…r5, same rules). The teacher may add or remove
  * a student (recheck_pick true/false, recheck_reason).
+ * Dec 12: the recheck KEEPS the first screen's points. A row answered correctly on their own the first time is kept and
+ * not asked again; every other row (incorrect, no response, or correct only with support) is asked again, and each row
+ * counts as the better of the two attempts (recheckRows). So a recheck can never score below the first screen.
  */
 (function(root, factory){
   if(typeof module === 'object' && module.exports) module.exports = factory();
@@ -166,6 +169,7 @@
     return { level: 2, reason: miss.join(' · ') };
   }
   function sentSupported(rec, p){
+    if(p === 'r' && Array.isArray(rec.rq7)){ var m = recheckRows(rec, 7); return m.marks[0] === 'C' && !!m.sups[0]; }   // the better of both (Dec 12)
     var rows = rec[(p === 'r' ? 'rq' : 'q')+'7_sup'], s = rec[(p === 'r' ? 'r5' : 'a5')+'_support'];
     return (Array.isArray(rows) && !!rows[0]) || s === 'prompt' || s === 'model';
   }
@@ -201,6 +205,32 @@
     } else { marks[0] = v ? 'C' : 'I'; sups[0] = !!v && sup; }
     return { marks: marks, sups: sups, stored: false };
   }
+  // ---------- the recheck keeps the first screen's points (Dec 12) ----------
+  // A response's rank: correct on their own > correct with support > incorrect > no response > not given.
+  function rowRank(m, sup){ return m === 'C' ? (sup ? 3 : 4) : m === 'I' ? 2 : m === 'NR' ? 1 : 0; }
+  // Kept from the first screen (not asked again): the row was correct on their own.
+  function keptRow(rec, n, i){ var f = rowsOf(rec, n, false); return f.marks[i] === 'C' && !f.sups[i]; }
+  // The rows to ask again on the recheck: every row that was not correct on their own the first time.
+  function askRows(rec, n){ var out = []; for(var i = 0; i < ROWS[n]; i++) if(!keptRow(rec, n, i)) out.push(i); return out; }
+  // The recheck's rows as they count: each row is the better of the first screen and the recheck. A kept row is the first
+  // screen's. A row asked again and not marked yet is open until the recheck is saved; then the first screen's answer stands.
+  // Without stored recheck rows (older records), the recheck's stored fields are read as before (rowsOf re).
+  function recheckRows(rec, n, saved){
+    rec = isRec(rec) ? rec : {};
+    var rq = rec['rq'+n];
+    if(!Array.isArray(rq)) return rowsOf(rec, n, true);
+    if(saved === undefined) saved = !!rec.re_finished_at;
+    var f = rowsOf(rec, n, false), rs = rec['rq'+n+'_sup'] || [], marks = [], sups = [], i;
+    for(i = 0; i < ROWS[n]; i++){
+      var fm = f.marks[i], fs = !!f.sups[i], rm = markOf(rq[i]), rsup = !!rs[i] && rm === 'C';
+      if(fm === 'C' && !fs){ marks.push('C'); sups.push(false); }
+      else if(rm){ if(rowRank(rm, rsup) >= rowRank(fm, fs)){ marks.push(rm); sups.push(rsup); } else { marks.push(fm); sups.push(fs); } }
+      else if(saved){ marks.push(fm); sups.push(fs); }
+      else { marks.push(null); sups.push(false); }
+    }
+    return { marks: marks, sups: sups, stored: true };
+  }
+
   // Initial state of one response: Independent, Supported, Incorrect, No response, Missing
   function rowState(m, sup){ return m === 'C' ? (sup ? 'Supported' : 'Independent') : m === 'I' ? 'Incorrect' : m === 'NR' ? 'No response' : 'Missing'; }
 
@@ -242,8 +272,8 @@
     if(saved === undefined) saved = !!(re ? rec.re_finished_at : rec.finished_at);
     ITEMS.forEach(function(n){
       if(!Array.isArray(rec[q+n])) return;
-      var k = KEY[n].replace(/^a/, p), rows = rowsOf(rec, n, re), r = scoreRows(n, rows, saved);
-      rec[k] = r.score; rec[k+'_status'] = r.status;
+      var k = KEY[n].replace(/^a/, p), rows = re ? recheckRows(rec, n, saved) : rowsOf(rec, n, re), r = scoreRows(n, rows, saved);   // recheck: the better of both (Dec 12)
+      rec[k] = re && !r.status ? null : r.score; rec[k+'_status'] = r.status;   // recheck: no score until the item's asked rows are all marked (Dec 12)
       if(n === 3) rec[p+'1_words'] = BIG5.filter(function(w, i){ return rows.marks[i] === 'C'; });
       if(n === 4) rec[p+'2_count'] = rows.marks.filter(function(x){ return x === 'C'; }).length;
     });
@@ -252,8 +282,9 @@
   // Per item: score text and scored/independent counts, from rows (stored or derived).
   function rowSummary(rec, re){
     var scored = 0, indep = 0, items = {};
-    ITEMS.forEach(function(n){ var r = scoreRows(n, rowsOf(rec, n, re), true); items[n] = r; scored += r.scored; indep += r.independent; });
-    return { scored: scored, independent: indep, receptive: rowsOf(rec, 3, re).marks.filter(function(x){ return x === 'C'; }).length, items: items };
+    var rows = function(n){ return re ? recheckRows(rec, n, true) : rowsOf(rec, n, re); };
+    ITEMS.forEach(function(n){ var r = scoreRows(n, rows(n), true); items[n] = r; scored += r.scored; indep += r.independent; });
+    return { scored: scored, independent: indep, receptive: rows(3).marks.filter(function(x){ return x === 'C'; }).length, items: items };
   }
 
   // ---------- recheck (Nov 30 team decision) ----------
@@ -345,7 +376,10 @@
     };
     var e2 = emptyRecheck(); for(var k in e2) o[k] = e2[k];
     // the recheck: the same five items, read from the r-fields
-    var ri = itemsOf(rec, 'r'), rrs = rowSummary(rec, true);
+    // Dec 12: never below the first screen, item by item (also for older records whose recheck was stored without rows)
+    var ai = itemsOf(rec, 'a'), ri = itemsOf(rec, 'r').map(function(i, k){ var a = ai[k];
+      return i.done && a.done && a.score !== null && (i.score === null || i.score < a.score) ? { n: i.n, score: a.score, status: a.status, done: true, kept: true } : i; });
+    var rrs = rowSummary(rec, true);
     o.re_items = ri;
     o.rescreened = ri.some(function(i){ return i.done; });
     o.re_complete = ri.every(function(i){ return i.done; });
@@ -513,6 +547,7 @@
     BONUS_LABEL: BONUS_LABEL, MARKS: MARKS, COLLECTED: COLLECTED, ROWS: ROWS, RECHECK_SHARE: RECHECK_SHARE, RECHECK_WHO: RECHECK_WHO,
     COMP_ITEMS: COMP_ITEMS, COMP_MODES: COMP_MODES, COMP_SUPPORTS: COMP_SUPPORTS, COMP_SEQUENCE: COMP_SEQUENCE, COMP_LEVELS: COMP_LEVELS, compMark: compMark, comprehension: comprehension,
     unscored: unscored, rowsOf: rowsOf, rowState: rowState, scoreRows: scoreRows, applyRows: applyRows, rowSummary: rowSummary,
+    recheckRows: recheckRows, keptRow: keptRow, askRows: askRows, rowRank: rowRank,
     recheckCount: recheckCount, recheckSelection: recheckSelection,
     classLevel: classLevel, stopPercent: stopPercent, stopFlags: stopFlags,
     student: student, classSummary: classSummary, pickerOrder: pickerOrder,

@@ -1239,3 +1239,10 @@ table.kidgrid td { padding: 6px 6px; }
 .gradetoggle { display: flex; flex-direction: column; gap: 6px; }
 .gradetoggle.compact { margin-top: 6px; }
 .gradetoggle.compact .seg .btn { padding: 4px 12px; font-size: .85em; }
+
+/* recheck (Dec 12): rows correct on their own the first time are kept, locked; the rest show the first answer */
+.p9-tab tr.kept td { background: #F2FAF7; color: var(--ink-3); }
+.p9-tab td.keptc { text-align: left; padding: 6px 10px; font-size: .85em; font-weight: 700; color: var(--teal-d); }
+.p9-first { display: block; font-size: .78em; color: var(--ink-3); font-weight: 600; }
+.p9-kept { background: #F2FAF7; border: 1px solid #CDEBE2; border-radius: 10px; padding: 10px 12px; font-size: .92em; color: #2B3442; }
+.p9-kept b { color: var(--teal-d); }

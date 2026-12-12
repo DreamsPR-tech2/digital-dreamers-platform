@@ -212,7 +212,42 @@ test('recheck: the same screen again, recorded on its own (rq rows → r-fields)
   assert.match(r.re_level_reason, /understood 4\/5/);
   assert.equal(r.rescreen_done, true);
   rec.rq7 = ['NR']; S.applyRows(rec, true, true);
-  assert.equal(S.classSummary([rec]).students[0].re_total, null);   // NR is not scored: no recheck total
+  assert.equal(S.classSummary([rec]).students[0].re_total, 8);   // Dec 12: an NR on the recheck keeps the first screen's answer (0 here), not the earlier recheck tap
+});
+
+test('recheck keeps the first screen (Dec 12): only rows not correct on their own are asked; each row is the better of both', () => {
+  const rec = { recheck_pick: true,
+    q3: ['C', 'C', 'C', 'I', 'I'], q3_sup: [false, false, false, false, false],    // 3 of 5 words
+    q4: ['C', 'C', 'I', 'I', 'I'], q4_sup: [false, true, false, false, false],     // 2 words, one with support
+    q5: ['C'], q5_sup: [false], q6: ['I'], q6_sup: [false], q7: ['C'], q7_sup: [true] };   // "We help." only with support
+  S.applyRows(rec, true, false);
+  const first = S.classSummary([rec]).students[0];
+  assert.equal(first.start_total, 3 + 2 + 1 + 0 + 1);
+  assert.deepEqual(S.askRows(rec, 3), [3, 4]); assert.deepEqual(S.askRows(rec, 4), [1, 2, 3, 4]);   // the supported word is asked again
+  assert.deepEqual(S.askRows(rec, 5), []); assert.deepEqual(S.askRows(rec, 7), [0]);
+  // the recheck goes worse on everything it asks, and even marks a kept row wrong: nothing is lost
+  rec.rq3 = ['I', 'I', 'I', 'I', 'I']; rec.rq4 = ['I', 'I', 'I', 'I', 'I']; rec.rq5 = ['I']; rec.rq6 = ['NR']; rec.rq7 = ['I'];
+  S.applyRows(rec, true, true);
+  let r = S.classSummary([rec]).students[0];
+  assert.equal(r.re_total, first.start_total); assert.equal(r.re_change, 0);
+  assert.equal(r.re_level, first.start_level);
+  // and it can gain: two more words shown, "We help." on their own now, the /h/ sound
+  rec.rq3 = [null, null, null, 'C', 'C']; rec.rq6 = ['C']; rec.rq7 = ['C']; rec.rq7_sup = [false];
+  S.applyRows(rec, true, true);
+  r = S.classSummary([rec]).students[0];
+  assert.equal(r.re_total, 5 + 2 + 1 + 1 + 1); assert.equal(r.re_change, 3);
+  assert.deepEqual(rec.r1_words, ['help', 'do', 'see', 'go', 'stop']);
+  // before the recheck is saved, a row asked again and not marked yet is still open
+  const open = { ...rec, rq3: [null, null, null, null, null], re_finished_at: null };
+  S.applyRows(open, false, true);
+  assert.equal(S.classSummary([open]).students[0].re_complete, false);
+});
+
+test('recheck stored without rows (older records): never below the first screen, item by item', () => {
+  const rec = { a1: 4, a1_status: 'correct', a2: 3, a2_status: 'correct', a3: 1, a3_status: 'correct', a4: 1, a4_status: 'correct', a5: 1, a5_status: 'correct',
+    r1: 2, r1_status: 'correct', r2: 5, r2_status: 'correct', r3: 0, r3_status: 'attempted', r4: null, r4_status: 'no_response', r5: 1, r5_status: 'correct' };
+  const r = S.classSummary([rec]).students[0];
+  assert.equal(r.re_total, 4 + 5 + 1 + 1 + 1); assert.ok(r.re_change >= 0);
 });
 
 // ---- Comprehension check (Dec 1 Assessment Center, tool 4) ----

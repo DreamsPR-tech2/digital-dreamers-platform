@@ -36,11 +36,12 @@ test('8 fictional children, none from the earlier rosters', () => {
 });
 
 test('Initial screen and box observations become Big 5 evidence', () => {
-  const ev = todayEvidence({ a1: 5, a3: 0, a4: 1, a4_support: 'model', obs: { pep: 'sup', comp: 'ok', ready: 'ok' } } as any);
+  const ev = todayEvidence({ a1: 5, a3: 0, a4: 1, a4_support: 'model', obs: { pep: 'sup', 'pep-letters': 'sup', comp: 'ok', ready: 'ok' } } as any);
   assert.equal(ev.ol3.status, 'obs');   // item 3, all five words
   assert.equal(ev.ol1.status, 'not');   // item 5, two-step direction
   assert.equal(ev.pa3.status, 'emg');   // item 6, target sound, but only with a model
-  assert.equal(ev.ak3.status, 'emg');   // Learn with Pep with support (the letters)
+  assert.equal(ev.ak3.status, 'emg');   // Learn with Pep's letters mark, with support
+  assert.equal(todayEvidence({ obs: { pep: 'ok' } } as any).ak3, undefined);   // Dec 12: the Power Words mark no longer counts for letters
   assert.equal(ev.cp4.status, 'obs');   // sequencing box
   assert.equal(Object.values(ev).some(e => e.source.includes('Ready')), false); // Brain Break is outside the Big 5
   assert.equal(todayEvidence({ a1: 3 }).ol3.status, 'emg');   // 3–4 words: emerging
@@ -180,4 +181,17 @@ test('tomorrow (DEPR): whole class at half or more not yet, small group below, s
   assert.equal(sound.scope, row.not === 0 ? 'same' : row.not * 2 >= ev ? 'class' : 'group');
   assert.ok(Object.values(P.kids).every(k => k.focus.length <= 2));
   assert.equal(P.date, '2026-12-02');
+});
+
+test('recheck never lowers the Big 5 evidence or the engine (Dec 12)', async () => {
+  const { recordsToObs } = await import('../lib/engine/fromRecords.ts');
+  const s: any = { id: 'a', name: 'Ana', a1: 5, a1_status: 'correct', r1: 2, r1_status: 'correct', a4: 1, a4_status: 'correct', r4: 0, r4_status: 'attempted' };
+  const ev = todayEvidence(s);
+  assert.equal(ev.ol3.status, 'obs'); assert.equal(ev.pa3.status, 'obs');   // the first screen's better evidence stands
+  const obs = recordsToObs([s], { date: '2026-12-12', startSeq: 0, childKey: (x: any) => x.id });
+  assert.equal(obs.filter((o: any) => o.measure === 'item:3').length, 1);   // the lower recheck is not counted
+  const asked: any = { ...s, r1: 5, rq3: ['C', 'C', 'C', 'C', 'C'], rq6: [null] };
+  const o2 = recordsToObs([asked], { date: '2026-12-12', startSeq: 0, childKey: (x: any) => x.id });
+  assert.equal(o2.filter((o: any) => o.measure === 'item:3').length, 2);    // asked again and as good: counted
+  assert.equal(o2.filter((o: any) => o.measure === 'item:6').length, 1);    // not asked again: not counted twice
 });

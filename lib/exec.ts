@@ -55,7 +55,8 @@ export function checkpoints(i: CheckInput): Checkpoint[] {
   const scrN = idx.filter(x => i.results[x.k]?.complete).length, scrAny = idx.some(x => started(x.s));
   out.push({ id: 'screen', label: 'Initial screen', n: scrN, of: here, state: state(scrN, here, scrAny && scrN < here && cur > 0 && cur <= i.boxes.length, scrAny), note: '1:1, during the lesson' });
   for (const b of i.boxes) {
-    const n = idx.filter(x => x.s.obs?.[b.id]).length;
+    const subs = Object.keys(BOX_OBS).filter(k => BOX_OBS[k].part === b.id);   // marks inside the part (Dec 12: Pep letters, Today feelings)
+    const n = idx.filter(x => x.s.obs?.[b.id] || subs.some(k => x.s.obs?.[k])).length;
     out.push({ id: b.id, label: b.title, part: b.n, n, of: here,
       state: b.n === cur ? (n >= here && here > 0 ? 'done' : 'active') : b.n < cur ? (n >= here && here > 0 ? 'done' : 'partial') : n ? 'partial' : 'upcoming' });
     if (b.id === 'move') {
@@ -97,6 +98,7 @@ export function standardsNow(part: string | null, opt: { screening: boolean; goa
   const bb = part === 'ready' && opt.bb ? BB_OBS[opt.bb] : null;
   if (bb && opt.parts !== false) push([bb.code], 'part', `Brain Break mark: “${bb.question}”`);
   if (part === 'pep' && opt.pepPart === 'letters' && opt.parts !== false) push(deprOf('obs:pep-letters'), 'part', 'Class panel: the sound for the printed letter');
+  if (part === 'intro' && opt.parts !== false) push(deprOf('obs:feel'), 'part', `Feelings check-in: “${BOX_OBS.feel.question}”`);   // Dec 12
   if (part === 'comp') push(COMP_DEPR, 'check', 'Comprehension check, each child');
   if (opt.screening) push(SCREEN_DEPR, 'screen', 'Initial screen, 1:1');
   const rank = (c: StdCard) => (c.program === 'English' ? 0 : c.program === 'Español' ? 1 : 2);
@@ -143,4 +145,43 @@ export function precheck({ students, results }: PrecheckInput) {
     now: open ? { name: open.s.name, no: open.s.no, since: open.s.started_at!, by: open.s.screened_by || '',
       items: open.r.items.filter(i => i.done).length, of: open.r.items.length, partial: open.r.partial_total } : null,
   };
+}
+
+/** The standards each assessment touches, and how many children here have evidence for each (Dec 12: the Assessment
+ * timeline's standard circles). Groups: every lesson part id, plus 'screen' (the 1:1 initial screen, a-fields) and
+ * 'recheck' (the same screen again, r-fields). Each group lists the codes it is planned to assess, so a circle shows
+ * before anyone is recorded; n counts children here with a record from that group's own sources (any recorded response,
+ * as deprEvidence does). Brain Break lists only the activities that ran (marks recorded) or the one on the board now.
+ * parts: false (By part off in Setup) leaves the class-panel marks out. */
+export interface PartStd { code: string; n: number }
+export function partStandards(students: ExecStudent[], opt: { parts?: boolean; bb?: string | null } = {}): Record<string, PartStd[]> {
+  const here = students.filter(s => s.present !== false);
+  const given = (v: unknown) => v !== null && v !== undefined && v !== '';
+  const items = (p: 'a' | 'r') => (s: ExecStudent) => { const x = s as Record<string, unknown>, out: string[] = [];
+    [3, 4, 5, 6, 7].forEach((n, i) => { const k = p + (i + 1); if (given(x[k]) && x[k + '_status'] !== 'not_administered') out.push('item:' + n); });
+    if (p === 'a' && (x.bonus === 'Completed' || x.bonus === 'Attempted')) out.push('item:8');
+    return out; };
+  const obs = (keys: string[]) => (s: ExecStudent) => (opt.parts === false ? [] : keys.filter(k => s.obs?.[k]).map(k => 'obs:' + k));
+  const ranBb = Object.values(BB_OBS).filter(b => here.some(s => s.obs?.[b.key]) || b.key === (opt.bb ? BB_OBS[opt.bb]?.key : null));
+  // group → [the sources it can record (planned), and the sources a child has]
+  const G: Record<string, [string[], (s: ExecStudent) => string[]]> = {
+    screen: [['item:3', 'item:4', 'item:5', 'item:6', 'item:7'], items('a')],
+    intro: [opt.parts === false ? [] : ['obs:feel'], obs(['feel'])], today: [[], () => []],
+    ready: [opt.parts === false ? [] : ranBb.map(b => 'obs:' + b.key), obs(ranBb.map(b => b.key))],
+    move: [[...(opt.parts === false ? [] : ['obs:move']), 'stop'], s => [...obs(['move'])(s), ...((s.stop || []).some(Boolean) ? ['stop'] : [])]],
+    pep: [opt.parts === false ? [] : ['obs:pep', 'obs:pep-letters'], obs(['pep', 'pep-letters'])],
+    sent: [opt.parts === false ? [] : ['obs:sent'], obs(['sent'])],
+    read: [opt.parts === false ? [] : ['obs:read'], obs(['read'])],
+    comp: [[...(opt.parts === false ? [] : ['obs:comp']), 'comp:C0', 'comp:C1', 'comp:C2', 'comp:C3', 'comp:C4'],
+      s => [...obs(['comp'])(s), ...Object.entries(s.b8?.items || {}).filter(([, m]) => m?.score === '1' || m?.score === '0').map(([k]) => 'comp:' + k)]],
+    close: [[], () => []],
+    recheck: [['item:3', 'item:4', 'item:5', 'item:6', 'item:7'], items('r')],
+  };
+  const out: Record<string, PartStd[]> = {};
+  for (const [g, [planned, has]] of Object.entries(G)) {
+    const codes = [...new Set(planned.flatMap(deprOf))].filter(c => DEPR[c]);
+    const kids = here.map(s => new Set(has(s).flatMap(deprOf)));
+    out[g] = codes.map(code => ({ code, n: kids.filter(k => k.has(code)).length }));
+  }
+  return out;
 }

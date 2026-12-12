@@ -6,7 +6,7 @@
  * Both read lib/dataflow.ts, which uses the same rules as the teacher's iPad and the board. */
 import type { CSSProperties } from 'react';
 import { stdName } from '@/lib/standards';
-import { FLOW, SCREEN_PARTS, USE_LABEL, flowStep, type FlowNow } from '@/lib/dataflow';
+import { FLOW, SCREEN_PARTS, USE_LABEL, flowStep, type FlowNow } from '@/lib/dataflow';   // Dec 12: no key under the strip; each part's icon still marks its kind
 import './dataflow.css';
 
 type Box = { id: string; n: number; title: string; color: string };
@@ -15,6 +15,7 @@ const ICON: Record<string, string> = { decides: '◆', calls: '☝', collects: '
 export function FlowStrip({ boxes, cur }: { boxes: Box[]; cur: number }) {
   const first = boxes.findIndex(b => b.id === SCREEN_PARTS[0]), last = boxes.findIndex(b => b.id === SCREEN_PARTS[SCREEN_PARTS.length - 1]);
   const screenNow = SCREEN_PARTS.includes(boxes[cur - 1]?.id);
+  const closeAt = boxes.findIndex(b => b.id === 'close');   // Dec 12: the recheck (same screen, lowest scorers) runs under Closing
   return (
     <div className="df-strip" style={{ ['--n' as string]: boxes.length } as CSSProperties} aria-label="How data informs each part of the lesson">
       {boxes.map(b => { const f = FLOW.find(x => x.part === b.id), state = b.n === cur ? 'on' : b.n < cur ? 'done' : 'next';
@@ -25,8 +26,7 @@ export function FlowStrip({ boxes, cur }: { boxes: Box[]; cur: number }) {
         </div>; })}
       {first >= 0 && last >= first ? <div className={'df-screen' + (screenNow ? ' on' : cur > last + 1 ? ' done' : '')} style={{ gridColumn: `${first + 1} / ${last + 2}` }}>
         Initial screen, 1:1, runs alongside parts {first + 1}–{last + 1}</div> : null}
-      <div className="df-key" aria-hidden="true" style={{ gridColumn: `${(last >= 0 ? last : 3) + 2} / -1` }}>
-        {(['decides', 'calls', 'collects'] as const).map(k => <span key={k} className={'u-' + k}><i>{ICON[k]}</i>{USE_LABEL[k]}</span>)}</div>
+      {closeAt >= 0 ? <div className={'df-screen re' + (cur >= closeAt + 1 ? ' on' : '')} style={{ gridColumn: `${closeAt + 1} / ${closeAt + 2}` }}>Recheck, 1:1, at the end</div> : null}
     </div>);
 }
 

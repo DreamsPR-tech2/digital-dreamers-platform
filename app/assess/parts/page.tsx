@@ -3,7 +3,9 @@
  * One column is in focus: by default the part on the board now, and its question is shown above the chart.
  * The focused column has the three choices as buttons; other reached parts are dropdowns; parts not reached are blank.
  * Tap a reached column's header to edit that part instead; "Catch up to live" goes back to the board's part.
- * Same data as the class panel on the Lesson screen (students.obs), so the lead and the assistant can both record. */
+ * Same data as the class panel on the Lesson screen (students.obs), so the lead and the assistant can both record.
+ * Dec 12: a part with marks inside it (BOX_OBS[k].part) gets a column for each, beside it: Learn with Pep's letter sounds
+ * (obs['pep-letters'], K.FS.3.1a) and Today's feelings check-in (obs.feel, K.F.5). */
 import Link from 'next/link';
 import { useState } from 'react';
 import Shell from '@/components/Shell';
@@ -48,6 +50,10 @@ function Cell({ s, b, phase }: { s: Student; b: Box; phase: Phase }) {
 
 function Parts() {
   const rt = useRuntime(), list = students(), boxes: Box[] = C().boxes;
+  // columns: every part, with Learn with Pep's letters mark as its own column beside it (same part number)
+  const subsOf = (id: string) => Object.keys(BOX_OBS).filter(k => BOX_OBS[k].part === id);
+  const cols: Box[] = boxes.flatMap(b => { const subs = subsOf(b.id);
+    return [{ ...b, title: b.title + (b.id === 'pep' && subs.length ? ' · words' : '') }, ...subs.map(k => ({ ...b, id: k, title: BOX_OBS[k].col || BOX_OBS[k].short }))]; });
   const live: number | null = rt.connected ? rt.board?.cur ?? null : null;
   const [picked, setPicked] = useState<number | null>(null);            // null = follow the board
   const reached = (n: number) => live === null || n <= live;
@@ -55,7 +61,8 @@ function Parts() {
   const following = focus === live;
   const phase = (b: Box): Phase => (b.n === focus ? 'focus' : reached(b.n) ? 'done' : 'later');
   const fb = boxes[focus - 1], q = BOX_OBS[fb.id], here = list.filter(s => s.present !== false);
-  const rec = here.filter(s => s.obs?.[fb.id]).length;
+  const rec = here.filter(s => s.obs?.[fb.id]).length, fsubs = subsOf(fb.id);
+  const recOf = (k: string) => here.filter(s => s.obs?.[k]).length;
   const pick = (n: number) => setPicked(n === live ? null : n);
   return (
     <div className="stack">
@@ -64,8 +71,8 @@ function Parts() {
         <div className="qtop">
           <span className="n">{fb.n}</span>
           <span className="grow"><small>{following ? 'On the board now' : live ? `Editing part ${fb.n} · the board is on part ${live}` : `Part ${fb.n}`} · {fb.title}</small>
-            <b>{q?.question}</b></span>
-          <span className="pill blue">{rec} of {here.length} recorded</span>
+            <b>{q?.question}</b>{fsubs.map(k => <b key={k}>{BOX_OBS[k].question}</b>)}</span>
+          <span className="pill blue">{fsubs.length ? `${q?.short} ${rec} · ${fsubs.map(k => `${(BOX_OBS[k].col || BOX_OBS[k].short).toLowerCase()} ${recOf(k)}`).join(' · ')} of ${here.length}` : `${rec} of ${here.length} recorded`}</span>
           {live !== null && !following ? <button type="button" className="btn red" onClick={() => setPicked(null)}>Catch up to live · part {live}</button> : null}
         </div>
         <div className="legend"><span><b>✓</b>Independent</span><span><b>◐</b>With support</span><span><b>○</b>Not yet</span>
@@ -74,21 +81,21 @@ function Parts() {
       </div>
       <div className="card pad" style={{ overflowX: 'auto' }}>
         <table className="parts">
-          <colgroup><col className="c-name" />{boxes.map(b => <col key={b.id} className={phase(b) === 'focus' ? 'c-now' : ''} />)}<col className="c-total" /></colgroup>
+          <colgroup><col className="c-name" />{cols.map(b => <col key={b.id} className={phase(b) === 'focus' ? 'c-now' : ''} />)}<col className="c-total" /></colgroup>
           <thead><tr><th className="nmh">Child</th>
-          {boxes.map(b => <th key={b.id} className={phase(b) + (b.n === live ? ' live' : '')} title={BOX_OBS[b.id]?.question}>
+          {cols.map(b => <th key={b.id} className={phase(b) + (b.n === live ? ' live' : '')} title={BOX_OBS[b.id]?.question}>
             <button type="button" className="phead" disabled={!reached(b.n)} aria-pressed={b.n === focus} onClick={() => pick(b.n)}>
               <span className="n" style={{ background: `var(--${b.color})` }}>{b.n}</span><span className="t">{b.title}</span>
-              {b.n === live ? <span className="nowtag">On the board</span> : null}</button></th>)}
+              {b.n === live && !BOX_OBS[b.id]?.part ? <span className="nowtag">On the board</span> : null}</button></th>)}
           <th><span className="t">✓ total</span></th></tr></thead>
           <tbody>{list.map(s => { const vals = Object.values(s.obs || {});
             return <tr key={s.id}><td className="nm"><Link href={`/child/?id=${s.id}`}>{s.name}</Link>{s.present === false ? <small>not here</small> : null}</td>
-              {boxes.map(b => <td key={b.id} className={'cell' + (b.n === focus ? ' fcol' : '')}><Cell s={s} b={b} phase={phase(b)} /></td>)}
+              {cols.map(b => <td key={b.id} className={'cell' + (b.n === focus ? ' fcol' : '')}><Cell s={s} b={b} phase={phase(b)} /></td>)}
               <td className="tot">{vals.length ? `${vals.filter(v => v === 'ok').length}/${vals.length}` : ''}</td></tr>; })}</tbody>
         </table>
       </div>
       <div className="card pad stack sm"><h3>The question for each part</h3>
-        <div className="tablewrap"><table className="res"><tbody>{boxes.map(b => { const m = BOX_OBS[b.id];
+        <div className="tablewrap"><table className="res"><tbody>{cols.map(b => { const m = BOX_OBS[b.id];
           return <tr key={b.id}><td style={{ width: 170 }}><b>{b.n} · {b.title}</b></td><td className="small">{m?.question}</td>
             <td className="small muted">{m?.b5 ? <><span className="sw" style={{ background: domainOf(m.b5).color }} /> {domainOf(m.b5).name}</> : 'Regulation (outside the Big 5)'}</td></tr>; })}</tbody></table></div>
       </div>

@@ -20,13 +20,15 @@ function QcMini({ s }: { s: Student }) {
 }
 
 /** sub (Dec 11): a mark inside a part that has its own standard, e.g. the Brain Break activity on now. Its tap is saved as
- * obs[sub.key] (the standard) and obs[box] (so the part shows as recorded). */
-export default function ClassPulse({ box, title = 'Class · live', sub }: { box: string | null; title?: string; sub?: { key: string; label: string; code: string } | null }) {
+ * obs[sub.key] (the standard) and obs[box] (so the part shows as recorded). sub.own (Dec 12, Learn with Pep's letters):
+ * saved as obs[sub.key] only, because obs[box] is a different mark with its own standard (the Power Words). */
+export default function ClassPulse({ box, title = 'Class · live', sub }: { box: string | null; title?: string; sub?: { key: string; label: string; code: string; own?: boolean } | null }) {
   const list = students(), boxes: { id: string; n: number; title: string }[] = C().boxes;
   const item = box ? BOX_OBS[box] : null, d = St().get();
   const key = sub?.key || box, rec = list.filter(s => key && s.obs?.[key]).length, here = list.filter(s => s.present !== false);
   const set = (s: Student, v: Obs) => setField(s.id, x => { const o = { ...(x.obs || {}) };
-    if (o[key!] === v) { delete o[key!]; if (sub) delete o[box!]; } else { o[key!] = v; if (sub) o[box!] = v; } x.obs = o; });
+    const both = sub && !sub.own;
+    if (o[key!] === v) { delete o[key!]; if (both) delete o[box!]; } else { o[key!] = v; if (both) o[box!] = v; } x.obs = o; });
   return (
     <aside className="card pulse" id="class" aria-label="Class panel">
       <div className="ph stack sm">

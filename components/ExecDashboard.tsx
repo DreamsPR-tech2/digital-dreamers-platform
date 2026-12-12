@@ -10,8 +10,8 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BASE, C, comp, TOT, isDemo, St, students, summary, useRuntime, withRoom, type BoardState } from '@/lib/runtime';
-import { anonymize, assessed, checkpoints, precheck, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type StdCard } from '@/lib/exec';
-import { DEPR, DEPR_CODES, deprStatus } from '@/lib/standards';
+import { anonymize, assessed, checkpoints, partStandards, precheck, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type PartStd, type StdCard } from '@/lib/exec';
+import { DEPR, DEPR_CODES, deprStatus, stdName } from '@/lib/standards';
 import { useSettings } from '@/lib/settings';
 import { flagOn } from '@/lib/flags';
 import type { FeedEvent } from '@/lib/feed';
@@ -54,13 +54,14 @@ interface Pulse { id: number; cps: string[]; goals: string[]; plan: string[]; tr
 const NO_PULSE: Pulse = { id: 0, cps: [], goals: [], plan: [], trend: false, records: false };
 const PLAN_KEY = (d: string) => `dreams-plan:v3:${d}`;
 
-export default function ExecDashboard({ feed, lastAt, present, dataLive, synced, onDetail }: {
+export default function ExecDashboard({ feed, lastAt, present, dataLive, synced, onDetail: onDetailIn }: {
   feed: FeedEvent[]; lastAt: string | null; present: boolean; dataLive: boolean; synced: boolean; onDetail?: () => void;
 }) {
   const rt = useRuntime(), c = C(), d = St().get(), list = students() as unknown as ExecStudent[], sm = summary();
   const bs: Partial<BoardState> = rt.board || {}, N = c.boxes.length, cur = bs.cur || 0, box = cur >= 1 && cur <= N ? c.boxes[cur - 1] : null;
   const [names, setNames] = useState(false);
-  const showPlan = flagOn('adapt');   // Adapt and Grow: hidden for now (Dec 12); ?flags=adapt shows them on this browser
+  const showPlan = flagOn('adapt');
+  const onDetail = flagOn('records') ? onDetailIn : undefined;   // Every record: hidden for now (Dec 12); ?flags=records shows it   // Adapt and Grow: hidden for now (Dec 12); ?flags=adapt shows them on this browser
   const here = list.filter(s => s.present !== false);
   const who = (t: string) => (names ? t : anonymize(t, list));
   const childLabel = (name?: string) => { if (!name) return ''; const s = list.find(x => x.name === name); return s ? (names ? name : `Student #${s.no}`) : 'A student'; };   // never a raw name
@@ -71,6 +72,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
   const byPart = useSettings().byPart;   // By part off (Setup, this computer): no lesson-part counts here either
   const goals = goalEvidence(list, { parts: byPart });
   const goalsHit = DEPR_CODES.filter(k => goals[k]).length;
+  const partStds = partStandards(list, { parts: byPart, bb: bs.bb });   // the timeline's standard circles
   const cps = checkpoints({ students: list, results: sm.students, compDone: list.map(s => comp(s as never).complete), boxes: c.boxes, cur,
     stopsCalled: d.activity?.stops?.length || 0, stopWatched: 0 });   // every child here is marked (Nov 30)
   const screening = cps[0].state === 'active' || cps[0].state === 'partial';
@@ -182,21 +184,29 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
       {/* 4 · live evidence */}
       <section className="xd-ev" aria-label="Live evidence collection">
         <div className="xd-ev-main">
-          <div className="xd-ev-h"><h2 className="xd-stepn"><i>1</i>Assess</h2><span className="xd-tag">Evidence is recorded while the teacher teaches: no separate test</span></div>
+          <div className="xd-ev-h"><h2 className="xd-stepn">{showPlan ? <i>1</i> : null}Assessment timeline</h2><span className="xd-tag">Evidence is recorded while the teacher teaches: no separate test</span>
+            {byPart ? <span className="xd-tl-key"><span className="xd-sd-k" aria-hidden="true" />Under each part: the standards it assesses and the children with evidence. Hover a standard to read it.</span> : null}</div>
           <div className="xd-metrics">
             <Metric v={assessedN} of={here.length} label="children with evidence today" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
             <Metric v={records} label="evidence records, each tied to a DEPR standard" flash={<Flash on={pulse.records} id={pulse.id} delay={STEP.count} />} />
             <Metric v={goalsHit} of={DEPR_CODES.length} label="DEPR standards with evidence today" flash={<Flash on={pulse.goals.length > 0} id={pulse.id} delay={STEP.std} />} />
           </div>
-          <Timeline cps={cps} cur={cur} pulse={pulse} byPart={byPart} />
+          <Timeline cps={cps} cur={cur} pulse={pulse} byPart={byPart} stds={partStds} here={here.length} />
         </div>
         <aside className="xd-latest" aria-live="polite" aria-label="Latest record">
           <h3>Latest record{onDetail && taps ? <button type="button" className="xd-all" onClick={onDetail}>All {taps} →</button> : null}</h3>
           {latest ? <div className="xd-l-body" key={latest.id}>
             <span className="xd-l-time">{fmtTime(latest.at)} · {latest.who}</span>
-            {latest.child ? <b className="xd-l-kid">{childLabel(latest.child)}</b> : null}
-            <p className="xd-l-what">{latest.what}</p>
-            <span className="xd-l-goal">{latest.align}</span>
+            {latest.part ? <dl className="xd-l-rows">   {/* Dec 12: Student · Lesson part · Collection · Standard */}
+              <dt>Student</dt><dd><b>{latest.child ? childLabel(latest.child) : '–'}</b></dd>
+              <dt>Lesson part</dt><dd>{latest.part}</dd>
+              <dt>Collection</dt><dd>{latest.how}</dd>
+              <dt>Standard</dt><dd>{latest.codes?.length ? latest.codes.map(code => <StdTip key={code} code={code} />)
+                : <span className="muted">No DEPR standard (attendance or routine)</span>}</dd>
+            </dl> : <>   {/* a record stored before Dec 12: no parts */}
+              {latest.child ? <b className="xd-l-kid">{childLabel(latest.child)}</b> : null}
+              <p className="xd-l-what">{latest.what}</p>
+              <span className="xd-l-goal">{latest.align}</span></>}
           </div> : <p className="xd-empty">Each record an adult makes on an iPad or phone appears here.</p>}
         </aside>
       </section>
@@ -237,11 +247,17 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
     </div>);
 }
 
+/** A standard's code; hover or focus it to read the standard (its plain name, the DEPR wording and the program). */
+function StdTip({ code }: { code: string }) {
+  const d = DEPR[code], tip = d ? `${stdName(code)}: ${d.text} · DEPR ${d.program}${d.kind === 'Observation' ? ' (an observation)' : ''}` : code;
+  return <span className="std-tip" tabIndex={0} data-tip={tip} aria-label={`${code}. ${tip}`}>{code}</span>;
+}
+
 const ROLE: Record<StdCard['role'], string> = { part: 'Taught and assessed now', check: 'Assessed now', screen: 'Assessed 1:1, alongside' };
 function StdCardView({ s, here, flash }: { s: StdCard; here: number; flash: ReactNode }) {
   const n = s.evidence ?? 0;
   return (
-    <div className={'xd-sc ' + s.role}>{flash}
+    <div className={'xd-sc ' + (s.role === 'check' ? 'chk' : s.role)}>   {/* not 'check': the app's .check is a checkbox row (display: flex, row) */}{flash}
       <span className="xd-sc-k">DEPR {s.program} · {s.level}</span>
       <b className="xd-code">{s.code}</b>
       <p>{s.text}</p>
@@ -264,7 +280,7 @@ function Node({ cp, now, pulse, sub }: { cp: Checkpoint; now?: boolean; pulse: P
       <span className="lbl"><b>{cp.label}</b><em>{cp.of ? `${cp.n}/${cp.of}` : '–'}{cp.note && !cp.part ? ` · ${cp.note}` : sub && cp.note ? ` · ${cp.note}` : ''}</em></span>
     </div>);
 }
-function Timeline({ cps, cur, pulse, byPart }: { cps: Checkpoint[]; cur: number; pulse: Pulse; byPart: boolean }) {
+function Timeline({ cps, cur, pulse, byPart, stds, here }: { cps: Checkpoint[]; cur: number; pulse: Pulse; byPart: boolean; stds: Record<string, PartStd[]>; here: number }) {
   const screen = cps.find(x => x.id === 'screen')!, recheck = cps.find(x => x.id === 'recheck')!;
   if (!byPart) {   // By part off: only the assessments that are recorded, in lesson order
     const when: Record<string, string> = { screen: 'parts 1–4, 1:1', stop: 'part 4, the game', b8: 'part 8, each child', recheck: 'at the end' };
@@ -276,17 +292,45 @@ function Timeline({ cps, cur, pulse, byPart }: { cps: Checkpoint[]; cur: number;
         {seq.map(cp => <div key={cp.id} className="xd-tl-col"><Node cp={{ ...cp, part: undefined, note: when[cp.id] }} now={live(cp.id)} pulse={pulse} /></div>)}
       </div>);
   }
+  // Dec 12: each part's ring, then the standards it assesses as small circles (children here with evidence); the
+  // initial screen on the left with its standards; the recheck below Closing, the last thing in the lesson.
   const parts = cps.filter(x => x.part && x.id !== 'stop' && x.id !== 'b8');
-  const subs = (p: number) => cps.filter(x => x.part === p && (x.id === 'stop' || x.id === 'b8'));
+  const NONE: Record<string, string> = { intro: 'No skill standard', today: 'No skill standard', close: 'Exit ticket' };
+  // Dec 12: the initial screen sits under the parts it runs alongside (1–4), bracketed, as the recheck sits under Closing
+  const nScr = parts.filter(p => SCREEN_PARTS.includes(p.id)).length;
+  const col = (p: Checkpoint) => <div key={p.id} className={'xd-tl-col' + (p.part === cur ? ' now' : '')}>
+    <Node cp={p} now={p.part === cur} pulse={pulse} />
+    {stds[p.id]?.length ? <Stds list={stds[p.id]} of={here} /> : NONE[p.id] ? <span className="xd-sd-none" title={p.id === 'close' ? 'The exit ticket is scored on the day’s main standard (the unit map)' : 'This part builds routine; it assesses no skill standard'}>{NONE[p.id]}</span> : null}
+    {p.id === 'close' ? <div className="xd-re"><i className="xd-re-link" aria-hidden="true" />
+      <Node cp={{ ...recheck, note: undefined }} now={cur >= parts.length} pulse={pulse} sub /><Stds list={stds.recheck} of={recheck.of} /></div> : null}
+  </div>;
   return (
-    <div className="xd-tl" aria-label="Assessment checkpoints">
-      <div className="xd-tl-side"><Node cp={screen} pulse={pulse} /></div>
-      <div className="xd-tl-parts">
+    <div className="xd-tl xd-tl2" aria-label="Assessment timeline">
+      <div className="xd-tl-parts" style={{ ['--np' as string]: parts.length } as CSSProperties}>
         <i className="xd-tl-line" aria-hidden="true" />
-        {parts.map(p => <div key={p.id} className="xd-tl-col"><Node cp={p} now={p.part === cur} pulse={pulse} />{subs(p.part!).map(s => <Node key={s.id} cp={s} sub pulse={pulse} />)}</div>)}
+        <div className="xd-tl-grp" style={{ gridColumn: `1 / ${nScr + 1}`, ['--ng' as string]: nScr } as CSSProperties}>
+          {parts.slice(0, nScr).map(col)}
+          <div className={'xd-scr' + (cur >= 1 && cur <= nScr ? ' now' : '')}>
+            <i className="xd-scr-brk" aria-hidden="true" />
+            <div className="xd-scr-body">
+              <Node cp={{ ...screen, note: `1:1, alongside parts 1–${nScr}` }} now={cur >= 1 && cur <= nScr} pulse={pulse} sub />
+              <Stds list={stds.screen} of={here} />
+            </div>
+          </div>
+        </div>
+        {parts.slice(nScr).map(col)}
       </div>
-      <div className="xd-tl-side"><Node cp={recheck} pulse={pulse} /></div>
     </div>);
+}
+
+/** The standards one assessment touches: a small ring per code (children here with evidence), the code and its plain
+ * name; hover or focus for the standard itself. */
+function Stds({ list, of }: { list: PartStd[]; of: number }) {
+  return <ul className="xd-sds">{list.map(x => { const d = DEPR[x.code], pct = of ? Math.round((x.n / of) * 100) : 0;
+    const tip = d ? `${stdName(x.code)}: ${d.text} · DEPR ${d.program}${d.kind === 'Observation' ? ' (an observation)' : ''} · ${x.n} of ${of} children with evidence` : x.code;
+    return <li key={x.code} className={'xd-sd' + (x.n ? '' : ' none') + (of && x.n >= of ? ' all' : '')} tabIndex={0} data-tip={tip} aria-label={`${x.code}. ${tip}`}>
+      <span className="ring" style={{ ['--p' as string]: `${pct}%` } as CSSProperties} aria-hidden="true" />
+      <span className="t"><b>{x.code}</b><em>{stdName(x.code)}</em></span><span className="c">{x.n}/{of}</span></li>; })}</ul>;
 }
 
 /** One line on what the class is doing in this part, from the board state. */

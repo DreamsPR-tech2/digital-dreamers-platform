@@ -144,7 +144,8 @@ function OneStudent({ id, re }: { id: string; re: boolean }) {
     </div>);
 }
 
-/** The recheck: the exact same items 3–7 given again at the end of the lesson, recorded on their own (r-fields). */
+/** The recheck: items 3–7 at the end of the lesson, asking only the responses not correct on their own the first time (Dec 12);
+ * each response counts as the better of both tries (scoring.js recheckRows), written to the r-fields. */
 function RecheckScreen({ s }: { s: Student }) {
   const router = useRouter(), r = result(s), saved = !!s.re_finished_at;
   const save = () => { edit(s.id, x => { x.re_finished_at = x.re_finished_at || St().now(); x.re_by = x.re_by || meName(); }, true); toast(`${s.name}: recheck saved`); };
@@ -152,8 +153,8 @@ function RecheckScreen({ s }: { s: Student }) {
     <div className="stack p9">
       <div className="scr-top"><button className="btn ghost" type="button" onClick={() => router.push('/assess/second/')}>← Recheck list</button><Avatar name={s.name} /><span className="who">{s.name}</span>
         <span className="pill re">Recheck</span>{saved ? <span className="pill ok">Saved</span> : <span className="pill wait">Not saved yet</span>}</div>
-      <div className="note"><b>Recheck: the same screen again.</b> Give items 3–7 exactly as in the first screen: same cards, same prompts, same accommodations.
-        Mark each response as it happens; this does not change the first screen. First screen: <b>{r.start_total ?? r.partial_total}/{TOT()}</b>{r.start_level ? <> · Level {r.start_level}</> : null}.</div>
+      <div className="note"><b>Recheck: only what they missed.</b> The child keeps every point from the first screen. Responses correct on their own are kept and not asked again;
+        give only the rest, exactly as in the first screen (same cards, prompts and accommodations). Each response counts as the better of the two tries, so the recheck can only stay the same or go up. First screen: <b>{r.start_total ?? r.partial_total}/{TOT()}</b>{r.start_level ? <> · Level {r.start_level}</> : null}.</div>
       {CORE().map(it => <ItemCard key={it.n} s={s} it={it} re />)}
       <section className="card pad stack sm p9-sec">
         <h2>Recheck result</h2>
@@ -162,7 +163,7 @@ function RecheckScreen({ s }: { s: Student }) {
           <div className="tile"><div className="n">{r.re_total ?? r.re_partial_total}</div><div className="t">recheck, of {TOT()}{r.re_total === null ? ' (so far)' : ''}</div></div>
           <div className="tile"><div className="n">{r.re_change === null ? '–' : (r.re_change >= 0 ? '+' : '') + r.re_change}</div><div className="t">change{r.re_level ? ` · recheck Level ${r.re_level}` : ''}</div></div>
         </div>
-        <p className="p9-note">Same rules as the first screen: NR and blank rows are not scored; any item not fully scored means no recheck total.</p>
+        <p className="p9-note">The better of the two tries counts for each response, so nothing from the first screen is lost. A response asked again and left blank keeps the first screen’s answer once the recheck is saved.</p>
       </section>
       <div className="navrow noprint"><span className="grow" />
         <button type="button" className="btn pri big" onClick={() => { save(); router.push('/assess/second/'); }}>Save</button></div>
@@ -204,7 +205,12 @@ const SUPPORT_TYPES: [string, string][] = [['prompt', 'Prompt'], ['model', 'Mode
 
 function ItemCard({ s, it, re = false }: { s: Student; it: ScreenItem; re?: boolean }) {
   const n = it.n, k = fk(it.key, re), q = re ? 'rq' : 'q', tool = TOOL[n], rec = St().toRec(s);
-  const rows = Sc().rowsOf(rec, n, re), sc = Sc().scoreRows(n, rows, !!(re ? s.re_finished_at : s.finished_at));
+  const rows = Sc().rowsOf(rec, n, re), saved = !!(re ? s.re_finished_at : s.finished_at);
+  // Dec 12: on the recheck, rows correct on their own the first time are kept (locked); the score is the better of both
+  const first = re ? Sc().rowsOf(rec, n, false) : null, kept = (ri: number) => !!first && first.marks[ri] === 'C' && !first.sups[ri];
+  const sc = Sc().scoreRows(n, re ? Sc().recheckRows(rec, n, saved) : rows, saved);
+  const allKept = re && tool.rows().every((_, ri) => kept(ri));
+  const FIRST: Record<string, string> = { C: 'correct with support', I: 'incorrect', NR: 'no response' };
   const b5 = QC_B5[it.key];
   const setMark = (ri: number, m: Exclude<RowMark, null>) => edit(s.id, x => { const a = (x[q + n] as RowMark[]).slice(); a[ri] = a[ri] === m ? null : m; x[q + n] = a; }, re);
   const setSup = (ri: number) => edit(s.id, x => { const a = (x[q + n + '_sup'] as boolean[]).slice(); a[ri] = !a[ri]; x[q + n + '_sup'] = a; }, re);
@@ -216,12 +222,15 @@ function ItemCard({ s, it, re = false }: { s: Student; it: ScreenItem; re?: bool
         {it.rule ? <div className="p9-rule"><b>Scoring:</b> {it.rule}</div> : null}
         <div className="row" style={{ gap: 8 }}><span className="small"><b>Say:</b> {it.say}</span><Wait5 />
           {b5 ? <span className="tiny muted" style={{ marginLeft: 'auto' }}><span className="sw" style={{ background: domainOf(b5).color }} /> Big 5: {INDICATOR[b5].text}</span> : null}</div>
+        {allKept ? <div className="p9-kept"><b>Kept from the first screen: {sc.score ?? 0}/{Sc().MAX[n]}.</b> Every response was correct on their own, so nothing is asked again.</div> :
         <table className="p9-tab"><thead><tr><th className="w">Response</th>{MARK_COLS.map(([m, l]) => <ColHead key={l} label={l} n={rows.marks.filter(x => x === m).length} tally={m !== 'NR'} />)}<th className="supc">Supported</th></tr></thead>
-          <tbody>{tool.rows().map((label, ri) => <tr key={ri}><td>{label}</td>
+          <tbody>{tool.rows().map((label, ri) => kept(ri)
+            ? <tr key={ri} className="kept"><td>{label}</td><td colSpan={MARK_COLS.length + 1} className="keptc">✓ Kept: correct on their own on the first screen</td></tr>
+            : <tr key={ri}><td>{label}{re && first ? <small className="p9-first">First screen: {first.marks[ri] ? FIRST[first.marks[ri]!] : 'not given'}</small> : null}</td>
             {MARK_COLS.map(([m, l]) => { const on = rows.marks[ri] === m;
               return <td key={m} className="box"><button type="button" className={'tick m' + m + (on ? ' on' : '')} aria-pressed={on} aria-label={`${label}: ${l}`} onClick={() => setMark(ri, m)}>{on ? '✓' : ''}</button></td>; })}
             <td className="box supc"><button type="button" className={'tick sup' + (rows.sups[ri] ? ' on' : '')} aria-pressed={rows.sups[ri]} aria-label={`${label}: supported`} onClick={() => setSup(ri)}>{rows.sups[ri] ? '✓' : ''}</button></td>
-          </tr>)}</tbody></table>
+          </tr>)}</tbody></table>}
         <div className="p9-row2">
           <Sel label="Response mode" value={String(s[k + '_mode'] || '')} options={MODES()} onChange={v => setField(s.id, x => { x[k + '_mode'] = v; })} />
           <Sel label="Support type, if any" first="None" value={String(s[k + '_support'] === 'independent' ? '' : s[k + '_support'] || '')} options={SUPPORT_TYPES} onChange={v => setField(s.id, x => { x[k + '_support'] = v; })} />

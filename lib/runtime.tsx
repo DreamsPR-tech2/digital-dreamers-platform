@@ -144,6 +144,9 @@ export interface ScoringApi {
   rowState(m: RowMark, sup: boolean): RowState; scoreRows(n: number, rows: { marks: RowMark[]; sups: boolean[] }, saved: boolean): RowScore;
   applyRows<T extends Record<string, unknown>>(rec: T, saved?: boolean, re?: boolean): T;
   rowSummary(rec: Record<string, unknown>, re?: boolean): { scored: number; independent: number; receptive: number; items: Record<number, RowScore> };
+  /* Dec 12: the recheck keeps the first screen's points: each row is the better of both; rows correct on their own are kept */
+  recheckRows(rec: Record<string, unknown>, n: number, saved?: boolean): { marks: RowMark[]; sups: boolean[]; stored: boolean };
+  keptRow(rec: Record<string, unknown>, n: number, i: number): boolean; askRows(rec: Record<string, unknown>, n: number): number[];
   recheckCount(n: number): number;
 }
 export interface ScreenItem { n: number; key: string; area: string; draft: boolean; optional?: boolean; input: 'words' | 'count' | 'steps' | 'sound' | 'anchor' | 'bonus'; show: string; say: string; rule: string; mat: string[] }

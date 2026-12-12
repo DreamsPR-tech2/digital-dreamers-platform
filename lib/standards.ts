@@ -132,6 +132,7 @@ export const SOURCE_DEPR: Record<string, string[]> = {
   'obs:pep-words': ['K.LS.3.1'],           // Learn with Pep, Power Words half (when the mark is split)
   'obs:pep-letters': ['K.FS.3.1a'],        // Learn with Pep, letters half: the sound for the printed letter
   'obs:sent': ['K.LS.5.1a'],               // Make Sentences: a statement with the frame
+  'obs:feel': ['K.F.5'],                   // Today's feelings check-in, one mark per child (Dec 12): expresses feelings, an observation
   // Brain Break (Dec 11, lib/brainbreak.ts): one mark per child during each activity
   'obs:bb-simon': ['K.LS.4.1'],            // Simon Says: does the right action for the English word (understands spoken language)
   'obs:bb-fivefinger': ['K.P.1'],          // finger breathing: uses a calming strategy (self-management), an observation

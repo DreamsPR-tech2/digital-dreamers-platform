@@ -13,6 +13,8 @@ import CompControls from '@/components/CompControls';
 import BrainBreakControls from '@/components/BrainBreakControls';
 import GradeToggle from '@/components/GradeToggle';
 import { BB_OBS } from '@/lib/brainbreak';
+import { BOX_OBS } from '@/lib/big5';
+import { deprOf } from '@/lib/standards';
 import LessonProgress from '@/components/LessonProgress';
 import { boardUrl, C, classList, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
 import { fillAll, sampleReady } from '@/lib/sample';
@@ -292,7 +294,9 @@ function LessonBody() {
           <WhoToCall bs={bs} part={box?.id || null} />
           {note ? <div className="card pad"><h3>{note[0]}</h3><p className="small" style={{ marginTop: 6 }}>{note[1]}</p></div> : null}
         </div>
-        {byPart ? <ClassPulse box={box?.id || null} sub={box?.id === 'ready' && bs.bb && BB_OBS[bs.bb] ? { key: BB_OBS[bs.bb].key, label: BB_OBS[bs.bb].label, code: BB_OBS[bs.bb].code } : null} /> : null}
+        {byPart ? <ClassPulse box={box?.id || null} sub={box?.id === 'ready' && bs.bb && BB_OBS[bs.bb] ? { key: BB_OBS[bs.bb].key, label: BB_OBS[bs.bb].label, code: BB_OBS[bs.bb].code }
+          : box?.id === 'pep' && bs.pepPart === 'letters' ? { key: 'pep-letters', label: BOX_OBS['pep-letters'].label, code: deprOf('obs:pep-letters').join(', '), own: true }
+          : box?.id === 'intro' && bs.introPart === 'feel' ? { key: 'feel', label: BOX_OBS.feel.label, code: deprOf('obs:feel').join(', '), own: true } : null} /> : null}
       </div>
       {/* phone: moving the board stays under the thumb (the same commands as the row above, which hides them on a phone) */}
       <nav className="phonebar" aria-label="Move the board" onClickCapture={guardBoard}>

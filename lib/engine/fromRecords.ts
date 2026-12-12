@@ -43,6 +43,12 @@ export function recordsToObs(students: Rec[], o: FromRecordsOpts): Obs[] {
     [3, 4, 5, 6, 7].forEach((n, i) => {
       const k = pre + (i + 1), v = x[k], status = x[k + '_status'];
       if (status === 'not_administered') return;
+      if (pre === 'r') {   // Dec 12: the recheck keeps the first screen's points. Count it only where it was asked again and
+        const rq = x['rq' + n];   // never below the first screen (older records stored only the recheck's fields)
+        if (Array.isArray(rq) && !rq.some(Boolean)) return;
+        const a = x['a' + (i + 1)];
+        if (given(a) && x['a' + (i + 1) + '_status'] !== 'not_administered' && (!given(v) || +(v as number) < +(a as number))) return;
+      }
       if (status === 'no_response') return push(s, 'item:' + n, PART_OF.item, 'No response');
       if (!given(v)) return;
       const num = +(v as number), sup = x[k + '_support'] === 'prompt' || x[k + '_support'] === 'model';
@@ -54,9 +60,9 @@ export function recordsToObs(students: Rec[], o: FromRecordsOpts): Obs[] {
     if (pre === 'a') { if (x.bonus === 'Completed') push(s, 'item:8', PART_OF.item, 'Independent'); else if (x.bonus === 'Attempted') push(s, 'item:8', PART_OF.item, 'With support'); }
   }
   for (const s of students) for (const [rawPart, v] of Object.entries(s.obs || {})) {
-    const part = rawPart === 'wall' ? 'pep' : rawPart;
+    const part = rawPart === 'wall' || rawPart === 'pep-letters' ? 'pep' : rawPart === 'feel' ? 'intro' : rawPart;   // Dec 12: marks inside a part belong to it
     const outcome: Outcome | null = v === 'ok' ? 'Independent' : v === 'sup' ? 'With support' : v === 'no' ? 'Miss' : v === 'nr' ? 'No response' : null;
-    if (outcome) push(s, 'obs:' + part, part, outcome);
+    if (outcome) push(s, 'obs:' + (rawPart === 'wall' ? 'pep' : rawPart), part, outcome);   // the source keeps its own standard (pep-letters → K.FS.3.1a)
   }
   for (const s of students) {
     for (const [k, m] of Object.entries(s.b8?.items || {})) {

@@ -27,8 +27,8 @@ const screen: Stream = { how: 'Initial screen, 1:1 with an assistant, alongside 
 /** The nine parts in lesson order. `short` fits under the part on the strip; `rule` is the full sentence. */
 export const FLOW: FlowStep[] = [
   { part: 'intro', use: 'decides', short: 'Check-in picks the Brain Break',
-    rule: 'The class taps how they feel. Those counts pick the first Brain Break in part 3.',
-    streams: [{ how: 'Feelings check-in (class counts, no names)', codes: OBS_PART.intro || [] }, screen] },
+    rule: 'The class taps how they feel: those counts pick the first Brain Break in part 3. Each child who names or shows a feeling is marked (K.F.5).',
+    streams: [{ how: 'Feelings check-in: each child who names or shows a feeling (the class counts pick the Brain Break)', codes: deprOf('obs:feel') }, screen] },
   { part: 'today', use: 'collects', short: 'Initial screen continues',
     rule: 'The initial screen keeps running. Its results decide who is called on from part 4 on and the reader level in part 7.',
     streams: [screen] },
@@ -52,8 +52,8 @@ export const FLOW: FlowStep[] = [
     rule: 'Questions go from easiest to hardest. The highest scorers on the screen get the hardest ones.',
     streams: [{ how: 'Class panel: puts the story pictures in order', codes: deprOf('obs:comp') }, { how: 'Comprehension check, each child', codes: COMP_DEPR }] },
   { part: 'close', use: 'calls', short: 'Fewest records go first',
-    rule: 'Children with the least data today get the easy exit ticket question first. The three lowest on the screen are rechecked.',
-    streams: [{ how: 'Exit ticket: the day’s main standard', codes: [] }, { how: 'Recheck: the same screen, three lowest scorers', codes: SCREEN_DEPR }] },
+    rule: 'Children with the least data today get the easy exit ticket question first. The lower-scoring half of those screened are rechecked.',
+    streams: [{ how: 'Exit ticket: the day’s main standard', codes: [] }, { how: 'Recheck: the same screen, the lower-scoring half', codes: SCREEN_DEPR }] },
 ];
 export const flowStep = (part: string | null | undefined) => FLOW.find(f => f.part === part) || null;
 

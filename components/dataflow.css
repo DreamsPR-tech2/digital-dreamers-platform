@@ -49,3 +49,89 @@
 /* Adapt and Grow hidden (flag 'adapt' off): the evidence row takes the space they left */
 .xd.no-plan { grid-template-rows: auto auto auto minmax(0, 1fr); }
 .xd.no-plan .xd-ev { min-height: 0; }
+
+/* Latest record (Dec 12): Student · Lesson part · Collection · Standard, with the standard readable on hover or focus */
+.xd-l-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 6px 0 0; align-items: baseline; }
+.xd-l-rows dt { font-size: .74em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.xd-l-rows dd { margin: 0; font-size: .95em; line-height: 1.3; color: var(--ink); min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.xd-l-rows dd b { font-family: var(--display); font-size: 1.25em; color: var(--navy); }
+.xd-latest { overflow: visible; }
+.std-tip { position: relative; display: inline-block; font-weight: 800; color: var(--teal-d); background: var(--teal-soft); border-radius: 6px; padding: 1px 7px;
+  cursor: help; border-bottom: 1px dashed var(--teal); outline: none; }
+.std-tip:focus-visible { box-shadow: 0 0 0 2px var(--teal); }
+.std-tip::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: max-content; max-width: 300px;
+  background: var(--navy); color: #fff; font-weight: 600; font-size: .88rem; line-height: 1.35; padding: 8px 11px; border-radius: 9px;
+  box-shadow: 0 6px 18px rgba(16, 42, 94, .25); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; white-space: normal; }
+.std-tip:hover::after, .std-tip:focus-visible::after { opacity: 1; visibility: visible; }
+
+/* the Assess timeline: one column per lesson part (9 since Dec 7; it was fixed at 8, so Closing wrapped) */
+.xd-tl-parts { grid-template-columns: repeat(var(--np, 9), minmax(0, 1fr)); }
+@media (max-width: 1100px) { .xd-tl-parts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Assessment timeline (Dec 12) ----------
+ * Each part: its ring on the line, then the standards it assesses as small circles beneath it (children here with
+ * evidence). The initial screen sits on the left with its standards; the recheck hangs below Closing. */
+.xd.no-plan .xd-ev::after { content: none; }   /* the arrow into Adapt and Grow: hidden with them (flag 'adapt') */
+.xd-tl.xd-tl2 { grid-template-columns: minmax(130px, 11%) minmax(0, 1fr); gap: 14px; }
+.xd-tl2 .xd-tl-side { padding-right: 12px; border-right: 1px dashed #CBD6E2; }
+.xd-tl2 .xd-tl-col { justify-content: flex-start; padding: 0 2px 6px; border-radius: 12px; transition: background .3s; }
+.xd-tl2 .xd-tl-col.now { background: #F1F8FD; box-shadow: inset 0 0 0 1px #CFE6F6; }
+.xd-sds { list-style: none; margin: 2px 0 0; padding: 4px 0 0; width: 100%; display: flex; flex-direction: column; gap: 3px; position: relative; border-top: 2px solid #DCEAF3; }
+.xd-sd { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 7px; cursor: help; outline: none; }
+.xd-sd:hover, .xd-sd:focus-visible { background: #EAF5FC; }
+.xd-sd:focus-visible { box-shadow: 0 0 0 2px #5CCBFF; }
+.xd-sd .ring { --p: 0%; width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#5CCBFF var(--p), #DCEAF3 0); position: relative; }
+.xd-sd .ring::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #fff; }
+.xd-sd.all .ring::after { background: #5CCBFF; inset: 4px; }
+.xd-sd .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.xd-sd .t b { font-size: .74em; font-weight: 800; color: var(--navy); white-space: nowrap; }
+.xd-sd .t em { font-style: normal; font-size: .68em; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xd-sd .c { font-size: .7em; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.xd-sd.none .t b { color: #7A8597; font-weight: 700; }
+.xd-sd::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: max-content; max-width: 280px;
+  background: var(--navy); color: #fff; font-weight: 600; font-size: .82rem; line-height: 1.35; padding: 8px 11px; border-radius: 9px; text-align: left;
+  box-shadow: 0 6px 18px rgba(16, 42, 94, .25); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; white-space: normal; }
+.xd-sd:hover::after, .xd-sd:focus-visible::after { opacity: 1; visibility: visible; }
+.xd-tl-parts > .xd-tl-col:nth-last-child(-n+3) .xd-sd::after { left: auto; right: 0; }   /* the last parts: open to the left */
+.xd-sd-none { font-size: .7em; color: var(--ink-3); text-align: center; line-height: 1.2; border-top: 2px solid #EEF2F6; padding-top: 5px; width: 100%; }
+/* the recheck, below Closing */
+.xd-re { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; }
+.xd-re-link { display: block; width: 2px; height: 16px; background: repeating-linear-gradient(#B9C7D6 0 3px, transparent 3px 6px); }
+.xd-tl-col .xd-tl-col { padding: 0; }
+.df-screen.re { grid-row: 2; }
+/* compact (fits 1080p): one line per standard; its name and wording on hover */
+.xd-sd { grid-template-columns: 16px minmax(0, 1fr) auto; padding: 1px 4px; gap: 5px; }
+.xd-sd .t em { display: none; }
+.xd-sd .t b { font-size: .76em; }
+.xd-tl-key { grid-column: 1 / -1; margin: -4px 0 0; font-size: .78em; color: var(--ink-3); display: flex; align-items: center; gap: 7px; }
+.xd-sd-k { width: 12px; height: 12px; border-radius: 50%; background: conic-gradient(#5CCBFF 65%, #DCEAF3 0); flex: none; }
+.xd-re .xd-n.sub { justify-content: center; }
+.xd-tl.xd-tl2 { row-gap: 8px; }
+.xd-re { gap: 3px; margin-top: 2px; }
+.xd-re-link { height: 8px; }
+.xd-sd-none { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* fit 1080p with Adapt and Grow hidden: smaller figures; the key sits on the heading line */
+.xd-ev-h .xd-tl-key { margin: 0 0 0 auto; grid-column: auto; }
+.xd.no-plan .xd-m b { font-size: 2.3em; }
+.xd.no-plan .xd-m { padding: 0 8px; }
+.xd.no-plan .xd-ev-main { gap: 8px; padding-top: 12px; }
+
+/* the initial screen under parts 1–4 (Dec 12): a bracket under the four parts, then the screen and its standards in a row */
+.xd-tl.xd-tl2 { grid-template-columns: minmax(0, 1fr); }
+.xd-tl-grp { display: grid; grid-template-columns: repeat(var(--ng, 4), minmax(0, 1fr)); gap: 6px; align-content: start; min-width: 0; }
+.xd-scr { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: stretch; margin-top: 4px; }
+.xd-scr-brk { display: block; height: 12px; margin: 0 6%; border: 2px solid #A9DDF7; border-top: 0; border-radius: 0 0 10px 10px; position: relative; }
+.xd-scr-brk::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 8px; background: #A9DDF7; transform: translateX(-50%); }
+.xd-scr-body { margin-top: 8px; display: flex; align-items: center; gap: 10px; background: #F5FAFE; border: 1px solid #DCEAF3; border-radius: 12px; padding: 6px 10px; }
+.xd-scr.now .xd-scr-body { background: #F1F8FD; border-color: #A9DDF7; box-shadow: inset 0 0 0 1px #CFE6F6; }
+.xd-scr-body > .xd-n.sub { width: auto; flex: none; background: transparent; padding: 0; }
+.xd-scr-body > .xd-n.sub .lbl b { white-space: nowrap; }
+.xd-scr-body .xd-sds { flex: 1; flex-direction: row; flex-wrap: wrap; border-top: 0; border-left: 2px solid #DCEAF3; padding: 0 0 0 10px; margin: 0; gap: 2px 10px; }
+.xd-scr-body .xd-sd { flex: 1 1 120px; max-width: 170px; }
+.xd-tl-grp > .xd-tl-col:first-child .xd-sd::after, .xd-scr-body .xd-sd::after { left: 0; right: auto; }
+.xd-scr-body .xd-sds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.xd-scr-body .xd-sd { max-width: none; }
+.xd-scr-brk { border-color: #7FCDF2; }
+.xd-scr-body { flex-direction: column; align-items: stretch; gap: 4px; padding: 5px 8px 6px; }
+.xd-scr-body > .xd-n.sub { align-self: flex-start; }
+.xd-scr-body .xd-sds { border-left: 0; padding: 4px 0 0; border-top: 1px solid #DCEAF3; gap: 2px 6px; }

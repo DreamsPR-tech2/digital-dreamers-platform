@@ -19,6 +19,7 @@ import { goalEvidence, type ExecStudent } from '@/lib/exec';
 import { boardEvents, boxIndicator, coverage, dataEvents, type Device, type FeedBoard, type FeedEvent, type FeedStudent } from '@/lib/feed';
 import { dataPoints } from '@/lib/plan';
 import { useTomorrow } from '@/lib/useTomorrow';
+import { flagOn } from '@/lib/flags';
 import { useMidLessonBoard } from '@/lib/demoBoard';
 import { Avatar, LevelPill, fmtTime } from '@/components/ui';
 import ExecDashboard, { Scaled } from '@/components/ExecDashboard';
@@ -99,7 +100,7 @@ function Live() {
       if (view === 'detail' && e.key >= '1' && e.key <= '4') { const p = PANES[+e.key - 1]; setMax(m => (m === p ? null : p)); }
       else if (e.key === 'Escape' || e.key === '0') setMax(null);
       else if (e.key.toLowerCase() === 'p') togglePresent();
-      else if (e.key.toLowerCase() === 'd') { setMax(null); setView(v => (v === 'exec' ? 'detail' : 'exec')); }   // D: overview ⇄ every record
+      else if (e.key.toLowerCase() === 'd' && flagOn('records')) { setMax(null); setView(v => (v === 'exec' ? 'detail' : 'exec')); }   // D: overview ⇄ every record (flag 'records', Dec 12)
     };
     document.addEventListener('fullscreenchange', onFs); window.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('keydown', onKey); document.documentElement.classList.remove('presenting'); };
