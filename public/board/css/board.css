@@ -1653,3 +1653,13 @@ header{grid-template-columns:auto auto minmax(0,1fr);gap:36px}
 .panel.big .bb-check .face .bi>i{font-size:.78em}
 .panel.big .bb-check .face .k{position:static;grid-column:1;grid-row:2;justify-self:end;align-self:center}
 .panel.big .bb-check .face .cnt{position:static;grid-column:3;grid-row:2;justify-self:start;align-self:center;min-width:40px;height:40px;padding:0 10px;font-size:22px;line-height:40px;border-radius:999px}
+/* the same check in the small box on the whole board (Dec 12): no answered total either, and the friends sized to the
+   box (the title over a centred row of four), so it reads like the open view */
+.panel:not(.big) .bb{container-type:size}
+.panel:not(.big) .bb-check .ftotal{display:none}
+.panel:not(.big) .bb-check{gap:4cqh}
+.panel:not(.big) .bb-check .ititle{font-size:clamp(11px,7cqh,20px)}
+.panel:not(.big) .bb-check .faces{justify-content:center;max-width:92%;gap:2cqw}
+.panel:not(.big) .bb-check .face img.fig.art{height:clamp(30px,42cqh,140px)}
+.panel:not(.big) .bb-check .face .bi{font-size:clamp(9px,5.5cqh,16px)}
+.panel:not(.big) .bb-check .face .bi>i{font-size:.8em}
