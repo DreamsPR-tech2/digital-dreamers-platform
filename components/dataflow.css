@@ -45,3 +45,7 @@
 .xd-latest h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .xd-all { font: inherit; font-size: .95em; letter-spacing: normal; text-transform: none; font-weight: 800; color: var(--blue-d); background: none; border: 0; padding: 0; cursor: pointer; }
 .xd-all:hover, .xd-all:focus-visible { text-decoration: underline; }
+
+/* Adapt and Grow hidden (flag 'adapt' off): the evidence row takes the space they left */
+.xd.no-plan { grid-template-rows: auto auto auto minmax(0, 1fr); }
+.xd.no-plan .xd-ev { min-height: 0; }

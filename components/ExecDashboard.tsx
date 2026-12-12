@@ -13,6 +13,7 @@ import { BASE, C, comp, TOT, isDemo, St, students, summary, useRuntime, withRoom
 import { anonymize, assessed, checkpoints, precheck, evidenceRecords, goalEvidence, standardsNow, type Checkpoint, type ExecStudent, type StdCard } from '@/lib/exec';
 import { DEPR, DEPR_CODES, deprStatus } from '@/lib/standards';
 import { useSettings } from '@/lib/settings';
+import { flagOn } from '@/lib/flags';
 import type { FeedEvent } from '@/lib/feed';
 import { useTomorrow } from '@/lib/useTomorrow';
 import { FlowStrip, UseNow } from '@/components/DataFlow';
@@ -59,6 +60,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
   const rt = useRuntime(), c = C(), d = St().get(), list = students() as unknown as ExecStudent[], sm = summary();
   const bs: Partial<BoardState> = rt.board || {}, N = c.boxes.length, cur = bs.cur || 0, box = cur >= 1 && cur <= N ? c.boxes[cur - 1] : null;
   const [names, setNames] = useState(false);
+  const showPlan = flagOn('adapt');   // Adapt and Grow: hidden for now (Dec 12); ?flags=adapt shows them on this browser
   const here = list.filter(s => s.present !== false);
   const who = (t: string) => (names ? t : anonymize(t, list));
   const childLabel = (name?: string) => { if (!name) return ''; const s = list.find(x => x.name === name); return s ? (names ? name : `Student #${s.no}`) : 'A student'; };   // never a raw name
@@ -127,7 +129,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
   const color = (id?: string) => (id ? `var(--${c.boxes.find((b: { id: string }) => b.id === id)?.color})` : 'var(--navy)');
 
   return (
-    <div className={'xd' + (present ? ' presenting' : '')}>
+    <div className={'xd' + (present ? ' presenting' : '') + (showPlan ? '' : ' no-plan')}>
       {/* 1 · header */}
       <header className="xd-top">
         <Logo h={34} />
@@ -201,7 +203,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
 
       {/* 5 · teaching now · tomorrow · over time */}
       {/* the product in three steps: 1 Assess (the evidence box above) → 2 Adapt → 3 Grow, the same loop in every classroom */}
-      <div className="xd-three xd-flow two">
+      {showPlan ? <div className="xd-three xd-flow two">
 
         <section className="xd-p xd-plan" aria-label="Tomorrow’s plan">
           <header className="xd-p-h"><h2 className="xd-stepn"><i>2</i>Adapt</h2><span className="xd-p-sub">{plan.label}</span></header>
@@ -231,7 +233,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
                 <span className="n">{ev ? `${r.met}/${ev}` : '–'}</span></div>; })}
           </div>
         </section>
-      </div>
+      </div> : null}
     </div>);
 }
 
