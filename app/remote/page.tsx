@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import CompControls from '@/components/CompControls';
 import Shell, { canControlBoard, NOT_LEAD } from '@/components/Shell';
-import { C, demoRoom, isDemo, meName, setField, St, students, useRuntime, withRoom, type BoardState, type Obs, type Student } from '@/lib/runtime';
+import { C, classList, demoRoom, isDemo, meName, setField, St, students, useRuntime, withRoom, type BoardState, type Obs, type Student } from '@/lib/runtime';
 import { BOX_OBS, domainOf } from '@/lib/big5';
 import { elofOf } from '@/lib/elof';
 import { fillBox, sampleReady } from '@/lib/sample';
@@ -96,15 +96,15 @@ function Remote() {
 function PartControls({ box, bs }: { box: string; bs: Partial<BoardState> }) {
   const c = C(), d = St().get(), list = students();
   if (box === 'intro') {
-    const here = list.filter(s => s.present === true);
-    const sync = () => { const l = students(), h = l.filter(s => s.present === true).sort((a, b) => (a.present_at || '').localeCompare(b.present_at || '') || a.no - b.no);
+    const all = classList(), here = all.filter(s => s.present === true);   // attendance: the whole class (Dec 12)
+    const sync = () => { const l = classList(), h = l.filter(s => s.present === true).sort((a, b) => (a.present_at || '').localeCompare(b.present_at || '') || a.no - b.no);
       send('setAttendance', h.length, l.length, h.map(s => s.name)); };
     const setHere = (s: Student, v: boolean) => { setField(s.id, x => { x.present = v; x.present_at = v ? St().now() : undefined; }); setTimeout(sync, 50); };
     return <>
       <h2>Who is here?</h2>
-      <div className="rm-att">{list.map(s => <button key={s.id} type="button" className={'att' + (s.present === true ? ' on' : s.present === false ? ' off' : '')}
+      <div className="rm-att">{all.map(s => <button key={s.id} type="button" className={'att' + (s.present === true ? ' on' : s.present === false ? ' off' : '')}
         onClick={() => setHere(s, s.present !== true)} aria-pressed={s.present === true}><Avatar name={s.name} />{s.name}</button>)}</div>
-      <p className="small muted">{here.length} of {list.length} here · tap a name as each child answers. Their name appears on the board.</p>
+      <p className="small muted">{here.length} of {all.length} here · tap a name as each child answers. Their name appears on the board.</p>
       <button type="button" className="btn" onClick={() => send('setDateStep', 4)}>Fill in today’s date on the board</button>
     </>;
   }

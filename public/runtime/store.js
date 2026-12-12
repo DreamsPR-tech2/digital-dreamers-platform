@@ -84,22 +84,24 @@
       if(REMOTE){
         Store.update(function(d){
           if(keepRoster){ d.students.forEach(function(s){ SCORE_FIELDS.forEach(function(f){ s[f] = f === 'a1_missed' ? [] : f === 'zero_notes' ? {} : null; });
-            Object.keys(s).forEach(function(k){ if(['id', 'no', 'name', 'stop'].indexOf(k) < 0 && SCORE_FIELDS.indexOf(k) < 0) delete s[k]; }); s.stop = []; }); }
+            Object.keys(s).forEach(function(k){ if(['id', 'no', 'name', 'stop', 'assess'].indexOf(k) < 0 && SCORE_FIELDS.indexOf(k) < 0) delete s[k]; }); s.stop = []; }); }   // the roster keeps who is assessed
           else { d.students = DEMO_NAMES.map(function(n, i){ return blankStudent(i + 1, n); }); d.demo = true; }
           d.stop.watched = []; d.stop.turn = 1; d.stop.turns = 5; d.activity = blankActivity();
         });
         return;
       }
-      var names = keepRoster ? data.students.map(function(s){ return [s.no, s.name]; }) : null;
+      var names = keepRoster ? data.students.map(function(s){ return [s.no, s.name, s.assess !== false]; }) : null;
       var session = data.session;
       data = seed(); data.session = session;
-      if(names){ data.students = names.map(function(p){ return blankStudent(p[0], p[1]); }); data.demo = false; }
+      if(names){ data.students = names.map(function(p){ var s = blankStudent(p[0], p[1]); if(p[2] === false) s.assess = false; return s; }); data.demo = false; }
       persist(); emit('local');
     },
-    replaceRoster: function(rows){ // rows: [[no, name], …]
+    // rows: [[no, name], …] or [[no, name, assess], …] (Dec 12: assess false = on the roster, not assessed)
+    replaceRoster: function(rows){
       Store.update(function(d){
         var byName = {}; d.students.forEach(function(s){ byName[s.no + '|' + s.name] = s; });
-        d.students = rows.map(function(r){ return byName[r[0] + '|' + r[1]] || blankStudent(r[0], r[1]); });
+        d.students = rows.map(function(r){ var s = byName[r[0] + '|' + r[1]] || blankStudent(r[0], r[1]);
+          if(r[2] === false) s.assess = false; else if(r[2] === true) delete s.assess; return s; });
         d.stop.watched = d.stop.watched.filter(function(id){ return d.students.some(function(s){ return s.id === id; }); });
         d.demo = false;
       });

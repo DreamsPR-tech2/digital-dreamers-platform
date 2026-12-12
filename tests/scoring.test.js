@@ -180,7 +180,7 @@ test('rows are derived from stored scores for older records', () => {
 // ---- targeted recheck ----
 const full = (no, a) => ({ student_no: no, a1: a[0], a2: a[1], a3: a[2], a4: a[3], a5: a[4] });
 test('recheck: the bottom half of the children screened with complete results (Dec 12; was the bottom three)', () => {
-  assert.deepEqual([0, 1, 3, 4, 7, 8, 12, 13].map(S.recheckCount), [0, 0, 1, 2, 3, 4, 6, 6]);   // kindergarten demo: 12 screened → 6
+  assert.deepEqual([0, 1, 3, 4, 6, 7, 8, 12, 13].map(S.recheckCount), [0, 0, 1, 2, 3, 3, 4, 6, 6]);   // Dec 14 demo: 6 assessed → bottom 3
   const c = S.classSummary([full(1, [5, 1, 1, 1, 1]), full(2, [2, 0, 0, 0, 0]), full(3, [4, 1, 1, 0, 1]), full(4, [3, 1, 0, 0, 0])]);
   assert.equal(c.recheck_count, 2);
   assert.deepEqual(c.students.map(r => r.recheck_selected), [false, true, false, true]);

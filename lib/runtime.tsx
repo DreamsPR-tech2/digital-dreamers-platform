@@ -22,6 +22,8 @@ export type Mark = 'Y' | 'N' | null;
 export type Obs = 'ok' | 'sup' | 'no' | 'nr';   // nr = no response (never a miss)
 export interface Student {
   id: string; no: number; name: string;
+  /* Dec 12: false = on the roster and attendance, but not assessed (Setup → Assessed today); absent = assessed */
+  assess?: boolean;
   a1?: number | null; a2?: number | null; a3?: number | null; a4?: number | null; a5?: number | null;
   r1?: number | null; r2?: number | null; r3?: number | null; r4?: number | null; r5?: number | null;
   /* 13-point screen (9-point until Dec 10): a1–a5 = items 3–7. Each has a status (a1_status…) and what the screener recorded (a1_words,
@@ -120,7 +122,7 @@ export interface StoreApi {
   mode: 'local' | 'synced';
   get(): LessonData; update(fn: (d: LessonData) => void): void; subscribe(fn: (d: LessonData, src: string) => void): void;
   me(): Me | null; setMe(m: Me | null): void; student(id: string): Student | undefined; toRec(s: Student): Record<string, unknown>;
-  now(): string; reset(keepRoster: boolean): void; replaceRoster(rows: [number, string][]): void; status(): SyncStatus;
+  now(): string; reset(keepRoster: boolean): void; replaceRoster(rows: [number, string, boolean?][]): void; status(): SyncStatus;
   ready: Promise<unknown>; needsSignIn?(): boolean; signIn?(e: string, p: string): Promise<unknown>; signOut(): Promise<boolean | void>;
   member?(): Me | null; client?: { from(t: string): { select(c: string): PromiseLike<{ data: unknown[] | null; error: unknown }> } };
   board: { send(cmd: string, ...args: unknown[]): void; state(): BoardState | null; connected(): boolean; subscribe(fn: (s: BoardState) => void): void; ping(): void };
@@ -168,7 +170,11 @@ export function profile(items: { n: number; score: number | null; done: boolean 
   return `Understood ${num(3)} · Said ${num(4)} · Direction ${yes(5)} · Sound ${yes(6)} · Sentence ${yes(7)}`;
 }
 
-export function students(): Student[] { return St().get().students.slice().sort((a, b) => a.no - b.no); }
+/** Everyone on the roster: Setup, Rooms and the attendance ("Who is here?" and the board's list). */
+export function classList(): Student[] { return St().get().students.slice().sort((a, b) => a.no - b.no); }
+/** The children being assessed (Dec 12): every assessment queue, score, summary, recheck, result and plan uses this list.
+ * A child switched off in Setup → Assessed today stays on the roster and the attendance list only. */
+export function students(): Student[] { return classList().filter(s => s.assess !== false); }
 /** One child's result. Recheck selection depends on the whole class, so it is read from the class summary. */
 export function result(s: Student): StudentResult {
   const list = students(), i = list.findIndex(x => x.id === s.id);

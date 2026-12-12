@@ -12,7 +12,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Shell, { isObserver } from '@/components/Shell';
 import QR from '@/components/QR';
-import { BASE, isDemo, St, students, useRuntime } from '@/lib/runtime';
+import { BASE, classList, isDemo, St, useRuntime } from '@/lib/runtime';
+import { parseRoster, rosterText } from '@/lib/roster';
+import AssessRoster from '@/components/AssessRoster';
 import { setSetting, useSettings } from '@/lib/settings';
 import { toast } from '@/components/ui';
 import { exportLesson } from '@/components/AssessNav';
@@ -57,7 +59,7 @@ function useRooms() {
 function Start() {
   const d = St().get(), set = useSettings(), synced = St().mode === 'synced', cfg = window.WEHELP_CONFIG, cur = cfg.classRoom || null;
   const rooms = useRooms();
-  const [roster, setRoster] = useState(() => students().map(s => `${s.no}, ${s.name}`).join('\n'));
+  const [roster, setRoster] = useState(() => rosterText(classList()));
   const [nw, setNw] = useState({ site: '', className: '', date: today() });
   if (isDemo()) return <div className="card pad stack sm"><h2>Rooms</h2><p>On the live demo, make a room on the demo page instead.</p><Link className="btn pri" href="/demo/">Go to the demo page</Link></div>;
   if (isObserver()) return <div className="card pad"><h2>Rooms</h2><p className="muted">The lesson lead sets up the class.</p></div>;
@@ -70,11 +72,11 @@ function Start() {
     openRoom({ site, date: nw.date, className });
   };
   const saveRoster = () => {
-    const rows: [number, string][] = [], bad: number[] = [], seen: Record<string, 1> = {};
-    roster.split('\n').forEach((line, i) => { line = line.trim(); if (!line) return; const m = /^(\d+)\s*[,.\t ]\s*(.+)$/.exec(line); if (!m || seen[m[1]]) { bad.push(i + 1); return; } seen[m[1]] = 1; rows.push([+m[1], m[2].trim()]); });
+    const { rows, bad } = parseRoster(roster);   // a * after a name = assessed (Dec 12); no * anywhere = everyone
     if (bad.length) { toast(`Check line ${bad.join(', ')} (number, name; numbers can’t repeat)`); return; }
     if (!rows.length) { toast('Add at least one child'); return; }
-    St().replaceRoster(rows); toast(`Roster saved: ${rows.length} children`);
+    St().replaceRoster(rows.map(r => [r.no, r.name, r.assess])); setRoster(rosterText(classList()));
+    toast(`Roster saved: ${rows.length} children, ${rows.filter(r => r.assess).length} assessed`);
   };
   // Done with the class: everything is already saved as it is recorded (in the team database, or on this device). This
   // also downloads a copy of the lesson records (student numbers only, no names), marks the room saved in Your rooms,
@@ -96,7 +98,7 @@ function Start() {
     ['Observer', 'The live view for a visitor, on its own computer. View only.', '/observer/', 'Signs in with the observer account.'],
     ['Classroom board', 'The TV or projector. Press F on the board for full screen.', '/board/board.html', 'Signs in with the board account.'],
   ];
-  const kids = students();
+  const kids = classList();
   return (
     <div className="stack" style={{ maxWidth: 1040 }}>
       <div><h1 style={{ fontSize: '1.6em' }}>Rooms</h1>
@@ -135,10 +137,11 @@ function Start() {
       </div></section>
 
       <section className="card pad stack sm"><h2 className="stepttl"><i>2</i>Roster <span className="muted small">{kids.length} saved</span></h2>
-        <p className="small muted">One child per line: number, then first name. Scores stay with a child as long as the number and name don’t change.</p>
+        <p className="small muted">One child per line: number, then first name. Put a * after the name of each child to assess (no * anywhere = everyone is assessed), or use the switches below. Scores stay with a child as long as the number and name don’t change.</p>
         <textarea rows={9} value={roster} onChange={e => setRoster(e.target.value)} placeholder={'1, Name\n2, Name'} />
         <div className="row"><button type="button" className="btn pri" onClick={saveRoster}>Save roster</button>
-          {kids.length ? <span className="small muted">Saved: {kids.map(s => s.name).join(', ')}</span> : null}</div></section>
+          {kids.length ? <span className="small muted">Saved: {kids.map(s => s.name).join(', ')}</span> : null}</div>
+        <AssessRoster onChange={() => setTimeout(() => setRoster(rosterText(classList())), 0)} /></section>
 
       <section className="card pad stack sm"><h2 className="stepttl"><i>3</i>Settings</h2>
         <label className="switchrow"><input type="checkbox" checked={set.byPart} onChange={e => setSetting('byPart', e.target.checked)} />

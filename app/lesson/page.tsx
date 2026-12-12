@@ -14,7 +14,7 @@ import BrainBreakControls from '@/components/BrainBreakControls';
 import GradeToggle from '@/components/GradeToggle';
 import { BB_OBS } from '@/lib/brainbreak';
 import LessonProgress from '@/components/LessonProgress';
-import { boardUrl, C, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
+import { boardUrl, C, classList, meName, setField, St, students, summary, useRuntime, type BoardState, type LessonData } from '@/lib/runtime';
 import { fillAll, sampleReady } from '@/lib/sample';
 import { Avatar, fmtTime, Ico, toast } from '@/components/ui';
 
@@ -120,7 +120,8 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
   if (!box) return null;
 
   if (box.id === 'intro') {
-    const here = list.filter(s => s.present === true).length, marked = list.filter(s => s.present === true || s.present === false).length, part = St().board.connected() ? bs.introPart || 'all' : 'all'; // no board yet: show both, so the date can still be filled in
+    const all = classList();   // attendance: the whole class, assessed or not (Dec 12)
+    const here = all.filter(s => s.present === true).length, marked = all.filter(s => s.present === true || s.present === false).length, part = St().board.connected() ? bs.introPart || 'all' : 'all'; // no board yet: show both, so the date can still be filled in
     const setPresent = (id: string, v: boolean) => St().update(x => { const s = x.students.find(y => y.id === id); if (!s) return;
       if (s.present === v) { delete s.present; delete s.present_at; } else { s.present = v; s.present_at = St().now(); } });
     const show = (p: string) => part === 'all' || part === p;
@@ -130,10 +131,10 @@ function Controls({ bs }: { bs: Partial<BoardState> }) {
           <button key={k} type="button" className={'btn' + (part === k ? ' on' : '')} aria-pressed={part === k} onClick={() => send('setIntroPart', k)}>{l}</button>)}</div>
         {bs.open ? null : <p className="small muted">Tap “Open box full size” so the chosen part fills the board.</p>}</div>
       {show('attend') ? <div className="stack sm">
-        <div className="spread"><h3>Who is here?</h3><span className="pill">{here} here · {marked} of {list.length} marked</span></div>
+        <div className="spread"><h3>Who is here?</h3><span className="pill">{here} here · {marked} of {all.length} marked</span></div>
         <p className="small muted">Ask “Who is here?” and tap each child. Their first name is written onto the board’s list as you tap.</p>
         <div className="row"><button type="button" className="btn ghost sm" onClick={() => St().update(x => x.students.forEach(s => { if (s.present !== true) { s.present = true; s.present_at = St().now(); } }))}>Mark everyone here</button></div>
-        <div className="attgrid">{list.map(s => <div key={s.id} className={'frow' + (s.present === true ? ' done' : s.present === false ? ' away' : '')}>
+        <div className="attgrid">{all.map(s => <div key={s.id} className={'frow' + (s.present === true ? ' done' : s.present === false ? ' away' : '')}>
           <span className="nm">{s.name}</span><div className="row" style={{ gap: 6 }}>
             <button type="button" className={'fbtn' + (s.present === true ? ' on' : '')} aria-pressed={s.present === true} onClick={() => setPresent(s.id, true)}>Here</button>
             <button type="button" className={'fbtn' + (s.present === false ? ' on off' : '')} aria-pressed={s.present === false} onClick={() => setPresent(s.id, false)}>Not here</button></div></div>)}</div>
@@ -244,13 +245,13 @@ export default function Lesson() {
 function LessonBody() {
   const byPart = useSettings().byPart;   // By part off (Setup): no class panel here either
   const rt = useRuntime(), c = C(), bs: Partial<BoardState> = rt.board || {}, conn = rt.connected, cur = bs.cur || 1, box = c.boxes[cur - 1];
-  const list = students(), here = list.filter(s => s.present === true).length, d = St().get();
-  // the board writes on the first names of the children marked here, in the order they were marked, plus the count
-  const names = list.filter(s => s.present === true).sort((a, b) => (a.present_at || '').localeCompare(b.present_at || '') || a.no - b.no).map(s => s.name);
+  const list = students(), all = classList(), here = all.filter(s => s.present === true).length, d = St().get();
+  // the board writes on the first names of the children marked here (the whole class), in the order they were marked, plus the count
+  const names = all.filter(s => s.present === true).sort((a, b) => (a.present_at || '').localeCompare(b.present_at || '') || a.no - b.no).map(s => s.name);
   const lead = canControlBoard();
   useEffect(() => {
     const shown = bs.names || [];
-    if (lead && conn && box?.id === 'intro' && (bs.here !== here || bs.total !== list.length || shown.join('|') !== names.join('|'))) send('setAttendance', here, list.length, names);
+    if (lead && conn && box?.id === 'intro' && (bs.here !== here || bs.total !== all.length || shown.join('|') !== names.join('|'))) send('setAttendance', here, all.length, names);
   });
   // the helper note; {date} is today's date as the board shows it (Dec 12: was a fixed "Tuesday, December 1, 2026")
   const noteDate = new Date(d.session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });

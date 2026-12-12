@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Shell, { isObserver } from '@/components/Shell';
-import { St, students, useRuntime } from '@/lib/runtime';
+import { classList, St, useRuntime } from '@/lib/runtime';
+import { parseRoster, rosterText } from '@/lib/roster';
+import AssessRoster from '@/components/AssessRoster';
 import { toast } from '@/components/ui';
 import { setSetting, useSettings } from '@/lib/settings';
 import GradeToggle from '@/components/GradeToggle';
@@ -35,12 +37,12 @@ function Setup() {
 }
 function TeamSetup() {
   const d = St().get();
-  const [roster, setRoster] = useState(() => students().map(s => `${s.no}, ${s.name}`).join('\n'));
+  const [roster, setRoster] = useState(() => rosterText(classList()));
   const save = () => {
-    const rows: [number, string][] = [], bad: number[] = [], seen: Record<string, 1> = {};
-    roster.split('\n').forEach((line, i) => { line = line.trim(); if (!line) return; const m = /^(\d+)\s*[,.\t ]\s*(.+)$/.exec(line); if (!m || seen[m[1]]) { bad.push(i + 1); return; } seen[m[1]] = 1; rows.push([+m[1], m[2].trim()]); });
+    const { rows, bad } = parseRoster(roster);   // a * after a name = assessed (Dec 12); no * anywhere = everyone
     if (bad.length) { toast(`Check line ${bad.join(', ')} (number, name; numbers can’t repeat)`); return; }
-    St().replaceRoster(rows); toast(`Roster saved: ${rows.length} children`);
+    St().replaceRoster(rows.map(r => [r.no, r.name, r.assess])); setRoster(rosterText(classList()));
+    toast(`Roster saved: ${rows.length} children, ${rows.filter(r => r.assess).length} assessed`);
   };
   return (
     <div className="stack" style={{ maxWidth: 860 }}>
@@ -51,15 +53,16 @@ function TeamSetup() {
       <div className="card pad stack sm"><h3>Session</h3><div className="g2">
         <label className="f">Date<input type="date" defaultValue={d.session.date} onChange={e => { const v = e.target.value; St().update(x => { x.session.date = v; }); toast('Date saved'); }} /></label>
         <label className="f">Classroom teacher<input type="text" defaultValue={d.session.teacher} onBlur={e => { const v = e.target.value.trim(); St().update(x => { x.session.teacher = v; }); toast('Saved'); }} /></label></div></div>
-      <div className="card pad stack sm"><h3>Roster</h3><p className="small muted">One child per line: number, then first name. Scores stay with a child as long as the number and name don’t change. Children whose names match a platform profile show their history; anyone else starts fresh from today.</p>
+      <div className="card pad stack sm"><h3>Roster</h3><p className="small muted">One child per line: number, then first name. Put a * after the name of each child to assess (no * anywhere = everyone is assessed), or use the switches below. Scores stay with a child as long as the number and name don’t change. Children whose names match a platform profile show their history; anyone else starts fresh from today.</p>
         <textarea rows={10} value={roster} onChange={e => setRoster(e.target.value)} />
-        <div className="row"><button type="button" className="btn pri" onClick={save}>Save roster</button></div></div>
+        <div className="row"><button type="button" className="btn pri" onClick={save}>Save roster</button></div>
+        <AssessRoster onChange={() => setTimeout(() => setRoster(rosterText(classList())), 0)} /></div>
       <AssessSettings />
       <Connection />
       <div className="card pad stack sm"><h3>Scores</h3><p className="small muted">{St().mode === 'synced' ? 'Clearing scores affects every device. The reader level log is kept.' : 'Everything is saved in this browser only.'}</p>
         <div className="row">
           <button type="button" className="btn" onClick={() => { if (confirm('Clear every score, observation, note and stop-check mark? The roster stays. This can’t be undone.')) { St().reset(true); toast('Scores cleared'); } }}>Clear all scores (keep roster)</button>
-          <button type="button" className="btn ghost" onClick={() => { if (confirm('Replace the roster and all scores with the 8 fictional demo children?')) { St().reset(false); setRoster(students().map(s => `${s.no}, ${s.name}`).join('\n')); toast('Demo roster loaded'); } }}>Load demo roster</button></div></div>
+          <button type="button" className="btn ghost" onClick={() => { if (confirm('Replace the roster and all scores with the 8 fictional demo children?')) { St().reset(false); setRoster(rosterText(classList())); toast('Demo roster loaded'); } }}>Load demo roster</button></div></div>
     </div>);
 }
 
