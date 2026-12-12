@@ -99,10 +99,11 @@ function Live() {
       if (view === 'detail' && e.key >= '1' && e.key <= '4') { const p = PANES[+e.key - 1]; setMax(m => (m === p ? null : p)); }
       else if (e.key === 'Escape' || e.key === '0') setMax(null);
       else if (e.key.toLowerCase() === 'p') togglePresent();
+      else if (e.key.toLowerCase() === 'd') { setMax(null); setView(v => (v === 'exec' ? 'detail' : 'exec')); }   // D: overview ⇄ every record
     };
     document.addEventListener('fullscreenchange', onFs); window.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('keydown', onKey); document.documentElement.classList.remove('presenting'); };
-  }, [togglePresent]);
+  }, [togglePresent, view]);
 
   // every change in the data or on the board → events at the top of the feed
   useEffect(() => {
@@ -131,7 +132,7 @@ function Live() {
   const marked = list.filter(s => s.present !== undefined).length;
 
   if (view === 'exec') return <ExecDashboard feed={feed} lastAt={lastAt.current} present={present}
-    dataLive={dataLive} synced={synced} />;
+    dataLive={dataLive} synced={synced} onDetail={() => setView('detail')} />;
 
   return (
     <div className={'liveview' + (present ? ' presenting' : '')}>

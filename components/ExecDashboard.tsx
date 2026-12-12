@@ -15,7 +15,8 @@ import { DEPR, DEPR_CODES, deprStatus } from '@/lib/standards';
 import { useSettings } from '@/lib/settings';
 import type { FeedEvent } from '@/lib/feed';
 import { useTomorrow } from '@/lib/useTomorrow';
-import LessonProgress from '@/components/LessonProgress';
+import { FlowStrip, UseNow } from '@/components/DataFlow';
+import { SCREEN_PARTS, flowNow } from '@/lib/dataflow';
 import { Logo, fmtTime } from '@/components/ui';
 
 /** A page drawn at a fixed design width (an iPad screen), scaled to fit its box. View only: no clicks reach it. */
@@ -52,8 +53,8 @@ interface Pulse { id: number; cps: string[]; goals: string[]; plan: string[]; tr
 const NO_PULSE: Pulse = { id: 0, cps: [], goals: [], plan: [], trend: false, records: false };
 const PLAN_KEY = (d: string) => `dreams-plan:v3:${d}`;
 
-export default function ExecDashboard({ feed, lastAt, present, dataLive, synced }: {
-  feed: FeedEvent[]; lastAt: string | null; present: boolean; dataLive: boolean; synced: boolean;
+export default function ExecDashboard({ feed, lastAt, present, dataLive, synced, onDetail }: {
+  feed: FeedEvent[]; lastAt: string | null; present: boolean; dataLive: boolean; synced: boolean; onDetail?: () => void;
 }) {
   const rt = useRuntime(), c = C(), d = St().get(), list = students() as unknown as ExecStudent[], sm = summary();
   const bs: Partial<BoardState> = rt.board || {}, N = c.boxes.length, cur = bs.cur || 0, box = cur >= 1 && cur <= N ? c.boxes[cur - 1] : null;
@@ -71,9 +72,9 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
   const cps = checkpoints({ students: list, results: sm.students, compDone: list.map(s => comp(s as never).complete), boxes: c.boxes, cur,
     stopsCalled: d.activity?.stops?.length || 0, stopWatched: 0 });   // every child here is marked (Nov 30)
   const screening = cps[0].state === 'active' || cps[0].state === 'partial';
-  const std = standardsNow(box?.id ?? null, { screening: screening && cps[0].n < cps[0].of, goals, parts: byPart });
+  const std = standardsNow(box?.id ?? null, { screening: screening && cps[0].n < cps[0].of, goals, parts: byPart, bb: bs.bb, pepPart: bs.pepPart });
   // parts 1–4: the initial screen (the precheck) runs 1:1 alongside, shown as its own block beside the part's goal
-  const showPre = cur >= 1 && cur <= 4, pre = precheck({ students: list as never, results: sm.students });
+  const showPre = !!box && SCREEN_PARTS.includes(box.id), pre = precheck({ students: list as never, results: sm.students });
   const screenCodes = std.cards.filter(x => x.role === 'screen').map(x => x.code);
   const stdCards = showPre ? std.cards.filter(x => x.role !== 'screen') : std.cards;
   // progress toward the DEPR standards: each child's result on each standard today (the Class page's numbers)
@@ -83,6 +84,10 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
   const tot = deprRows.reduce((a, r) => ({ met: a.met + r.met, all: a.all + r.met + r.sup + r.not }), { met: 0, all: 0 });
   const trend = { overall: deprRows.map(r => [r.met, r.sup, r.not]) };
   const plan = useTomorrow()!;   // tomorrow's plan, built from today's records by DEPR standard (lib/tomorrow.ts)
+  // how the data is used right now in this part (the teacher's who-to-call list, the Brain Break pick, the reader level)
+  const now = flowNow(box?.id ?? null, { board: { ...bs, letters: c.letters, compAsks: c.comp?.asks } as never, students: list as never, results: sm.students,
+    classLevel: sm.class_level, levelCounts: sm.level_counts, screened: sm.screened, levelLog: d.levelLog,
+    activityName: id => c.brainBreaks?.find((x: { id: string; en: string }) => x.id === id)?.en || id });
   const changes = useMemo(() => plan.lines.filter(l => l.scope !== 'same').map(l => ({ b: l.part, l, key: l.id + '|' + l.text })), [plan]);
 
   // tomorrow's plan status: a teacher-saved version on this device, or the live draft
@@ -115,6 +120,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const taps = feed.filter(e => e.device !== 'board' && e.who !== 'Live view').length;   // records in the full feed (D)
   const latest = feed.find(e => e.device !== 'board' && e.who !== 'Live view') || null;
   const shownChanges = [...changes].sort((a, b) => (seen.current.get(b.key) || 0) - (seen.current.get(a.key) || 0)).slice(0, 3);
   const unit = c.unit || {}, date = new Date(d.session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -132,14 +138,16 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
           <span className={'xd-live' + (dataLive ? ' on' : '')}>{synced ? (dataLive ? 'Records live' : 'Reconnecting…') : 'This device only'}</span>
           <span className={'xd-live' + (rt.connected ? ' on' : '')}>{rt.connected ? 'Board live' : 'Board not open'}</span>
           <span className="xd-since">{lastAt ? `Updated ${fmtTime(lastAt)}` : 'Waiting for the first record'}</span>
+          {onDetail ? <button type="button" className="btn white sm" onClick={onDetail} title="Every record, the iPads and the board (D)">Every record</button> : null}
         </div>
       </header>
 
       {/* 2 · lesson progress */}
-      <div className="xd-prog">{cur ? <LessonProgress cur={cur} all /> : <p className="xd-empty">The lesson hasn’t started: the progress bar fills in as the teacher moves the board.</p>}</div>
+      {/* how data informs each part: the same rules as the teacher's iPad and the board (lib/dataflow.ts) */}
+      <div className="xd-prog"><FlowStrip boxes={c.boxes} cur={cur} /></div>
 
       {/* 3 · standards in this part */}
-      <section className={'xd-std' + (showPre ? ' with-pre' : '')} aria-label="Standards in this part">
+      <section className={'xd-std with-use' + (showPre ? ' with-pre' : '')} aria-label="Standards in this part">
         <div className="xd-std-h">
           <h2>Department of Education standards in this part</h2>
           <p>Puerto Rico Department of Education (DEPR) kindergarten standards: English Program, Español and Social Studies. SEL and executive function are recorded separately. Each card counts the children with a record for it today.</p>
@@ -166,6 +174,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
           </div>
           {screenCodes.length ? <span className="xd-pre-goals">Gives evidence for {screenCodes.join(' · ')}</span> : null}
         </div> : null}
+        <UseNow part={box?.id ?? null} now={now} who={t => (list.some(x => x.name === t) ? childLabel(t) : who(t))} />
       </section>
 
       {/* 4 · live evidence */}
@@ -180,7 +189,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced 
           <Timeline cps={cps} cur={cur} pulse={pulse} byPart={byPart} />
         </div>
         <aside className="xd-latest" aria-live="polite" aria-label="Latest record">
-          <h3>Latest record</h3>
+          <h3>Latest record{onDetail && taps ? <button type="button" className="xd-all" onClick={onDetail}>All {taps} →</button> : null}</h3>
           {latest ? <div className="xd-l-body" key={latest.id}>
             <span className="xd-l-time">{fmtTime(latest.at)} · {latest.who}</span>
             {latest.child ? <b className="xd-l-kid">{childLabel(latest.child)}</b> : null}

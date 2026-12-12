@@ -1,0 +1,47 @@
+/* How data informs the lesson (components/DataFlow.tsx), on the executive Live view. Lesson-part colours only where a
+ * part is named; navy for "data decides", blue for "data picks who is called", grey for "collects data". */
+.df-strip { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px 6px; }
+.df-step { --uc: var(--ink-3); position: relative; background: #F4F6F9; border-radius: 10px; padding: 8px 9px 7px; border-top: 5px solid color-mix(in srgb, var(--bc) 35%, #fff);
+  display: flex; flex-direction: column; gap: 3px; min-width: 0; transition: background .3s, border-color .3s; }
+.df-step.u-decides { --uc: var(--navy); } .df-step.u-calls { --uc: var(--blue-d); }
+.df-step.done { border-top-color: var(--bc); }
+.df-step.done .df-t, .df-step.done .df-u { opacity: .72; }
+.df-step.on { background: #fff; border-top-color: var(--bc); box-shadow: 0 0 0 2px var(--bc), 0 4px 14px rgba(16, 42, 94, .12); }
+.df-t { font-weight: 800; font-size: .92em; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-t em { font-style: normal; display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 5px; background: var(--bc); color: #fff; margin-right: 6px; font-size: .9em; }
+.df-u { font-size: .8em; font-weight: 700; color: var(--uc); line-height: 1.25; display: flex; gap: 5px; }
+.df-u i, .df-key i, .df-k i { font-style: normal; flex: none; }
+.df-screen { grid-row: 2; font-size: .78em; font-weight: 800; color: var(--teal-d); background: var(--teal-soft); border: 1px dashed var(--teal); border-radius: 8px; padding: 3px 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-screen.on { background: var(--teal); color: #fff; border-style: solid; }
+.df-screen.done { opacity: .6; }
+.df-key { grid-row: 2; display: flex; gap: 14px; justify-content: flex-end; align-items: center; font-size: .76em; font-weight: 700; color: var(--ink-3); flex-wrap: wrap; }
+.df-key .u-decides { color: var(--navy); } .df-key .u-calls { color: var(--blue-d); }
+.df-key span { display: inline-flex; gap: 4px; }
+
+/* the part on the board: the decision the data makes now (inside the navy standards band) */
+.xd-std.with-use { grid-template-columns: minmax(180px, 13%) minmax(0, 1fr) minmax(320px, 30%); }
+.xd-std.with-use.with-pre { grid-template-columns: minmax(170px, 12%) minmax(0, 1fr) minmax(280px, 23%) minmax(320px, 28%); }
+.xd-std.with-use .xd-std-cards > .xd-sc { max-width: none; }
+.df-now { --uc: var(--ink-3); background: #fff; color: var(--navy); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 5px; min-width: 0; border-left: 5px solid var(--uc); overflow: hidden; }
+.df-now.u-decides { --uc: var(--gold); } .df-now.u-calls { --uc: var(--blue-d); }
+.df-now.empty p { color: var(--ink-3); font-size: .9em; }
+.df-k { font-size: .74em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--uc); display: flex; gap: 6px; }
+.df-h { font-family: var(--display); font-size: 1.25em; line-height: 1.15; color: var(--navy); }
+.df-ov { font-family: var(--body); font-style: normal; font-size: .62em; font-weight: 800; background: var(--gold-soft); color: var(--gold); border-radius: 999px; padding: 2px 8px; margin-left: 8px; vertical-align: middle; }
+.df-why { font-size: .86em; color: #3C4757; line-height: 1.3; }
+.df-call { display: flex; flex-direction: column; gap: 4px; }
+.df-gt { font-size: .78em; font-weight: 800; color: var(--blue-d); }
+.df-call ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.df-call li { display: flex; gap: 8px; font-size: .82em; white-space: nowrap; overflow: hidden; }
+.df-call li b { flex: none; }
+.df-call li span { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+.df-col { margin-top: auto; display: flex; flex-direction: column; gap: 3px; border-top: 1px solid var(--line); padding-top: 6px; }
+.df-col span { font-size: .78em; color: #3C4757; line-height: 1.25; }
+.df-col i { font-style: normal; font-weight: 800; color: var(--teal-d); margin-right: 6px; }
+.df-col em { display: block; font-style: normal; color: var(--ink-3); }
+@media (max-width: 1100px) { .xd-std.with-use, .xd-std.with-use.with-pre { grid-template-columns: 1fr; } .df-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .df-screen, .df-key { grid-row: auto; grid-column: 1 / -1 !important; } }
+
+/* "Latest record" → the full feed (the detail view, key D) */
+.xd-latest h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.xd-all { font: inherit; font-size: .95em; letter-spacing: normal; text-transform: none; font-weight: 800; color: var(--blue-d); background: none; border: 0; padding: 0; cursor: pointer; }
+.xd-all:hover, .xd-all:focus-visible { text-decoration: underline; }

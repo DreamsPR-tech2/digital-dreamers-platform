@@ -9,7 +9,8 @@
 import { BIG5, BOX_OBS, MONTHS, QC_B5, INDICATOR, domainOf, series, todayEvidence, type DomainId, type LiveStudent } from './big5.ts';
 import { childByName } from './children.ts';
 import { dataPoints } from './plan.ts';
-import { COMP_DEPR, DEPR, PART_DEPR, SCREEN_DEPR, deprEvidence, type DeprLevel } from './standards.ts';
+import { COMP_DEPR, DEPR, PART_DEPR, SCREEN_DEPR, deprEvidence, deprOf, type DeprLevel } from './standards.ts';
+import { BB_OBS } from './brainbreak.ts';
 
 export interface ExecStudent extends LiveStudent {
   id: string; no: number; name: string; present?: boolean; stop?: ('Y' | 'N' | null)[];
@@ -86,12 +87,16 @@ export interface StdCard { code: string; text: string; level: DeprLevel; program
 /** DEPR standards for the part on the board now. Part: what the part's class-panel question assesses. Check: the
  * comprehension check in part 8. Screen: the 1:1 initial screen running alongside (parts 1–4). Evidence: children here
  * with a record for the code so far today. English Program first, then Español and Social Studies. */
-export function standardsNow(part: string | null, opt: { screening: boolean; goals: Record<string, number>; parts?: boolean }): { cards: StdCard[] } {
+export function standardsNow(part: string | null, opt: { screening: boolean; goals: Record<string, number>; parts?: boolean; bb?: string | null; pepPart?: string }): { cards: StdCard[] } {
   const cards: StdCard[] = [], seen = new Set<string>();
   const push = (codes: string[], role: StdRole, how: string) => codes.forEach(code => { if (seen.has(code) || !DEPR[code]) return; seen.add(code);
     cards.push({ code, text: DEPR[code].text, level: DEPR[code].level, program: DEPR[code].program, role, how, evidence: opt.goals[code] ?? 0 }); });
   const m = part ? BOX_OBS[part] : null;
   if (m && part) push(PART_DEPR[part] || [], 'part', opt.parts === false ? 'Evidence from the initial screen and the checks' : `Class panel: “${m.question}”`);
+  // Brain Break (Dec 11): the activity on the board has its own one mark per child (lib/brainbreak.ts)
+  const bb = part === 'ready' && opt.bb ? BB_OBS[opt.bb] : null;
+  if (bb && opt.parts !== false) push([bb.code], 'part', `Brain Break mark: “${bb.question}”`);
+  if (part === 'pep' && opt.pepPart === 'letters' && opt.parts !== false) push(deprOf('obs:pep-letters'), 'part', 'Class panel: the sound for the printed letter');
   if (part === 'comp') push(COMP_DEPR, 'check', 'Comprehension check, each child');
   if (opt.screening) push(SCREEN_DEPR, 'screen', 'Initial screen, 1:1');
   const rank = (c: StdCard) => (c.program === 'English' ? 0 : c.program === 'Español' ? 1 : 2);
