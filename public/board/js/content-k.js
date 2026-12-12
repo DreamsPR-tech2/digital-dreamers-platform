@@ -10,10 +10,10 @@
  * Reader text is as printed in the readers; `time` is the label on the picture (the helper and the place). */
 (function(W){
   'use strict';
-  var KEYS = ['book', 'readers', 'comp', 'words', 'letters', 'sentences', 'notesRead'];
+  var KEYS = ['book', 'readers', 'comp', 'words', 'letters', 'sentences', 'notes'];
   function copy(x){ return JSON.parse(JSON.stringify(x)); }
   var EIGHT = { book: copy(W.book), readers: copy(W.readers), comp: copy(W.comp), words: copy(W.words), letters: copy(W.letters),
-    sentences: copy(W.sentences), notesRead: W.notes.read.slice() };
+    sentences: copy(W.sentences), notes: { intro: W.notes.intro.slice(), read: W.notes.read.slice(), comp: W.notes.comp.slice() } };
   // the 8th grade comprehension: what each check item asks (the "who to call" card), and the follow-up sentence
   EIGHT.comp.asks = { C0: 'Who is in the story?', C1: 'What did Lily lose?', C2: 'What happened?', C3: 'What happened first, next, last?', C4: 'How did someone help?' };
   EIGHT.comp.frame = { en: ['The', 'found it by the', '.'] };
@@ -22,7 +22,7 @@
   var I = 'img/k/';
   // picture labels: the helper and the place, as on each reader page
   var PR = ['Puerto Rico', 'Puerto Rico'], FF = ['Firefighter · Parque de Bombas, Ponce', 'Bombero · Parque de Bombas, Ponce'],
-      TE = ['Teacher · Escuela San Agustín', 'Maestra · Escuela San Agustín'], RA = ['Park ranger · El Morro', 'Guardaparques · El Morro'],
+      TE = ['Teacher · San Agustín', 'Maestra · San Agustín'], RA = ['Park ranger · El Morro', 'Guardaparques · El Morro'],
       PO = ['Police officer · Plaza Las Américas', 'Agente de policía · Plaza Las Américas'], PL = ['Plaza Las Américas', 'Plaza Las Américas'];
   var LABEL = [PR, PR, FF, FF, FF, TE, TE, TE, RA, RA, RA, PO, PL, PO, PO, PR];
   var LVL = { 1: ['Level 1 · Ready', 'Nivel 1 · Listo'], 2: ['Level 2 · Achieve', 'Nivel 2 · Logra'], 3: ['Level 3 · Soar', 'Nivel 3 · Vuela'] };
@@ -117,16 +117,18 @@
       ],
       where: 'plaza',
       placeOrder: ['bombas', 'escuela', 'morro', 'plaza'],
-      placeSlots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Luego' }, { en: 'Then', es: 'Después' }, { en: 'Last', es: 'Por último' }],
+      placeSlots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Luego' }, { en: 'Then', es: 'Después' }, { en: 'Last', es: 'Al final' }],
       modes: 'Point · use AAC · speak · sign · use eye gaze',
-      frame: { en: ['The', 'helps the boy at', '.'] },
-      followShort: 'who helps the boy',
+      frame: { en: ['The', 'helped the boy at', '.'] },
+      followShort: 'who helped the boy at the mall',
+      // the comprehension check items, in this story's words (Assess → Comprehension check)
+      itemLabels: { C0: 'Identifies a story character', C1: 'Identifies who the boy is looking for (his mom)', C2: 'Recalls a story event', C3: 'Sequences story pictures', C4: 'Communicates how someone helped' },
       asks: { C0: 'Who is in the story?', C1: 'Who is the boy looking for?', C2: 'What happened at the mall?', C3: 'What happened first, next, last?', C4: 'How did the police officer help?' },
       levels: {
-        1: { tag: 'Level 1 · Ready', tagEs: 'Nivel 1', title: 'Who helps the boy?', titleEs: '¿Quién ayuda al niño?' },
-        2: { tag: 'Level 2 · Achieve', tagEs: 'Nivel 2', sub: 'Who helped and where', title: 'Who helps the boy? Where?', titleEs: '¿Quién ayuda al niño? ¿Dónde?',
+        1: { tag: 'Level 1 · Ready', tagEs: 'Nivel 1', title: 'Who helped the boy at the mall?', titleEs: '¿Quién ayudó al niño en el centro comercial?' },
+        2: { tag: 'Level 2 · Achieve', tagEs: 'Nivel 2', sub: 'Who helped and where', title: 'Who helped the boy? Where?', titleEs: '¿Quién ayudó al niño? ¿Dónde?',
              ext: 'Tell where the friends went, in order.', extEs: 'Di adónde fueron los amigos, en orden.' },
-        3: { tag: 'Level 3 · Soar', tagEs: 'Nivel 3', sub: 'Explain how helpers helped', title: 'Who helps the boy? Where?', titleEs: '¿Quién ayuda al niño? ¿Dónde?',
+        3: { tag: 'Level 3 · Soar', tagEs: 'Nivel 3', sub: 'Explain how helpers helped', title: 'Who helped the boy? Where?', titleEs: '¿Quién ayudó al niño? ¿Dónde?',
              ext: 'How did two helpers help differently?', extEs: '¿Cómo ayudaron de manera distinta?', exts: ['order', 'helpers'],
              detail: 'Which detail helped you decide?', detailEs: '¿Qué detalle te ayudó?', detailHow: 'Point to or tell a detail in the picture or story.' }
       }
@@ -140,7 +142,11 @@
       { L: 'H', word: 'help', es: 'ayudar', color: '#2E86D1', img: I + 'p05.jpg' }, { L: 'D', word: 'do', es: 'hacer', color: '#E63946', img: I + 'p14.jpg' },
       { L: 'S', word: 'see', es: 'ver', color: '#3FA35B', img: I + 'p03.jpg' }, { L: 'G', word: 'go', es: 'ir', color: '#7A4FBF', img: I + 'p02.jpg' }
     ],
-    notesRead: ['Read together', '“We Help! / ¡Ayudamos!” at the class level from the quick check. Shared and echo reading, one page at a time. Level 3 pages end with a “Talk about it” question. Point to the blue words (go, see, help, do, stop) as you read. The Spanish is under each line.']
+    notes: {
+      // Dec 12: no "Talk to students as teenagers" (an 8th grade note); the date is filled in from the board's calendar
+      intro: ['Today · 0–4 min', 'Ask “Who is here?” and mark each student on the iPad as they answer (each first name is written onto the board’s list). Then the feelings check-in: “How do you feel?” Tap a face once for each answer (keys 1–5; counts only, no names). Then “What is the date?”: ask one piece at a time (weekday, month, day, year) and fill each in from the iPad as the class answers, then read it together: “Today is {date}.” Every response mode counts: speech, pointing, gesture, sign, AAC or Spanish.'],
+      comp: ['Comprehension', 'Ask “What happened first, next and last?” about the mall: the boy can’t see his mom, we ask the police officer for help, the boy finds his mom. Students move the cards, point, use eye gaze, sign, speak or use AAC (5–8 minutes for the retell and follow-up). Then one follow-up for the level the group read: Level 1 who helped the boy at the mall (police officer or firefighter; answer: police officer); Level 2 who and where (optional: put the four places in order); Level 3 explain how two helpers helped. Close by thanking a helper. Record each student’s first attempt on the iPad (Assess → Comprehension check) before peer answers or feedback; call students on the recheck list first.'],
+      read: ['Read together', '“We Help! / ¡Ayudamos!” at the class level from the quick check. Shared and echo reading, one page at a time. Level 3 pages end with a “Talk about it” question. Point to the blue words (go, see, help, do, stop) as you read. The Spanish is under each line.'] }
   };
   // Make Sentences: the same three frames; the helpers are the reader's helpers (Levels 2–3), Level 1 the Power Words
   K.sentences = copy(EIGHT.sentences);
@@ -156,7 +162,7 @@
   var LABELS = { k: 'Kindergarten', '8': '8th grade' };
   function read(){ try{ var g = localStorage.getItem('dreams-grade'); return GRADES[g] ? g : 'k'; }catch(e){ return 'k'; } }
   function apply(g){ var S = GRADES[g];
-    KEYS.forEach(function(k){ if(k === 'notesRead') W.notes.read = S.notesRead.slice(); else W[k] = copy(S[k]); });
+    KEYS.forEach(function(k){ if(k === 'notes') Object.keys(S.notes).forEach(function(n){ W.notes[n] = S.notes[n].slice(); }); else W[k] = copy(S[k]); });
     W.grade = g; W.gradeLabel = LABELS[g]; }
   W.grades = LABELS;
   /** Switch this device to grade g ('k' or '8'): saved, then the page reloads so everything is drawn from the new set. */

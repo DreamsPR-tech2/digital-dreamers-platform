@@ -252,7 +252,9 @@ function LessonBody() {
     const shown = bs.names || [];
     if (lead && conn && box?.id === 'intro' && (bs.here !== here || bs.total !== list.length || shown.join('|') !== names.join('|'))) send('setAttendance', here, list.length, names);
   });
-  const note: [string, string] | undefined = box && c.notes[box.id];
+  // the helper note; {date} is today's date as the board shows it (Dec 12: was a fixed "Tuesday, December 1, 2026")
+  const noteDate = new Date(d.session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const note: [string, string] | undefined = box && c.notes[box.id] && [c.notes[box.id][0], String(c.notes[box.id][1]).replace('{date}', bs.date || noteDate)];
   const going = bs.going ? c.boxes[bs.going - 1] : null;   // the board is moving to a part tapped on the bar (Dec 8)
   const color = (b: { color: string }) => `var(--${b.color})`;
   return (

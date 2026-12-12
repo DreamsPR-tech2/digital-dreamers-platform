@@ -150,6 +150,9 @@
         + '<path d="M86 14 L88 21 L95 23 L88 25 L86 32 L84 25 L77 23 L84 21Z" fill="#FFE04D" stroke="#F0B400" stroke-width="1.2"/><path d="M12 20 L13.5 24 L18 25.5 L13.5 27 L12 31 L10.5 27 L6 25.5 L10.5 24Z" fill="#FFE04D" stroke="#F0B400" stroke-width="1"/>')
     };
   })();
+  // the friends' feelings picture for a feeling (Today's check-in art, Dec 11); the emoji face if a feeling has none
+  function feelArt(id){ var f = C.feelings.filter(function(x){ return x.id===id; })[0];
+    return f && f.art ? '<img class="fig art" src="'+esc(f.art)+'" alt="">' : (EMO[id] || ''); }
   function feelFaces(set){
     return '<div class="faces" data-set="'+set+'">'+C.feelings.map(function(f, i){
       return '<button type="button" class="face" data-act="feel" data-set="'+set+'" data-f="'+f.id+'"><span class="minus" data-act="feelminus" data-set="'+set+'" data-f="'+f.id+'" aria-label="One less">−</span><span class="cnt"></span>'
@@ -186,7 +189,7 @@
         + '</div><div class="bb-one" id="bbOne"></div>'
         + '<div class="bb-check"><h4 class="ititle">'+bi(C.feelAskClose.en, C.feelAskClose.es)+'</h4><div class="faces">'
         +   C.bbCheck.map(function(f, i){ return '<button type="button" class="face" data-act="bbfeel" data-f="'+f.id+'"><span class="minus" data-act="bbfeelminus" data-f="'+f.id+'" aria-label="One less">−</span><span class="cnt"></span>'
-              + (EMO[f.id] || '')+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
+              + feelArt(f.id)+bi(f.en, f.es)+'<span class="k">'+(i+1)+'</span></button>'; }).join('')
         +   '<div class="ftotal"><b id="bbFeelN">0</b>'+bi('answered', 'respondieron')+'</div></div></div>'
         + '<div class="bb-ready"><img src="'+esc(C.bbReady.img)+'" alt="">'+bi(C.bbReady.en, C.bbReady.es, 'bb-ready-t')+'</div>'
         + '</div>';
@@ -649,7 +652,7 @@
     finale.classList.toggle('show', finished);
     if(finished && !finale.dataset.conf){ confetti(); finale.dataset.conf = '1'; }
     if(!finished) finale.dataset.conf = '';
-    var b = boxAt(state.cur), nd = b && C.notes[b.id];
+    var b = boxAt(state.cur), nd = b && C.notes[b.id] && [C.notes[b.id][0], C.notes[b.id][1].replace('{date}', D.label)];
     if(nd){ $('#nt').textContent = nd[0]; $('#nb').textContent = nd[1]; }
     notes.classList.toggle('show', state.notes && !!nd && !finished);
     renderIntro(); renderFeel(); renderToday(); renderReady(); renderMove(); renderPep(); renderSent(); renderRead(); renderComp(); renderFlow();

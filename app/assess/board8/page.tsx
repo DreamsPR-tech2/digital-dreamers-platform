@@ -88,7 +88,7 @@ function Sheet({ id }: { id: string }) {
               return <th key={v}>{l}{v !== 'NS' ? <span className={'tally' + (n ? ' on' : '')} aria-label={`${n} marked`}>{n}</span> : null}</th>; })}
             <th>Response mode</th><th>Support</th><th className="w">Actual response or NS reason</th></tr></thead>
             <tbody>{Sc().COMP_ITEMS.map(it => { const m = items[it.id] || {};
-              return <tr key={it.id}><td>{it.label}</td>
+              return <tr key={it.id}><td>{C().comp?.itemLabels?.[it.id] || it.label}</td>
                 {COLS.map(([v, l]) => { const on = m.score === v;
                   return <td key={v} className="box"><button type="button" className={'tick m' + (v === '1' ? 'C' : v === '0' ? 'I' : 'NR') + (on ? ' on' : '')} aria-pressed={on}
                     aria-label={`${it.label}: ${l}`} onClick={() => score(it.id, v)}>{on ? '✓' : ''}</button></td>; })}

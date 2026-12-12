@@ -99,7 +99,8 @@ window.WEHELP = {
     closeQ: null, closeQEs: null   // the closing “Who helps here?” was removed (Nov 30)
   },
   places: [
-    { id: 'school', landmark: 'Escuela La Esperanza', city: 'San Juan', color: '#2E86D1', img: 'img/place-school.jpg',
+    // Dec 12: the school is named as on printed Place Card 2 and in the readers (was Escuela La Esperanza); same photo and colour
+    { id: 'school', landmark: 'San Agustín', city: 'San Juan', color: '#2E86D1', img: 'img/place-school.jpg',
       en: 'School', es: 'Escuela',
       goEn: 'Go to the school.', goEs: 'Ve a la escuela.',
       helper: 'teacher', helperEs: 'maestra',
@@ -355,7 +356,7 @@ window.WEHELP = {
 
   // Helper notes (N key). Never shown to students unless toggled.
   notes: {
-    intro: ['Today · 0–4 min', 'Ask “Who is here?” and mark each student on the iPad as they answer (each first name is written onto the board’s list). Then the feelings check-in: “How do you feel?” Tap a face once for each answer (keys 1–5; counts only, no names). Then “What is the date?”: ask one piece at a time (weekday, month, day, year) and fill each in from the iPad as the class answers, then read it together: “Today is Tuesday, December 1, 2026.” Every response mode counts: speech, pointing, gesture, sign, AAC or Spanish. Talk to students as teenagers.'],
+    intro: ['Today · 0–4 min', 'Ask “Who is here?” and mark each student on the iPad as they answer (each first name is written onto the board’s list). Then the feelings check-in: “How do you feel?” Tap a face once for each answer (keys 1–5; counts only, no names). Then “What is the date?”: ask one piece at a time (weekday, month, day, year) and fill each in from the iPad as the class answers, then read it together: “Today is {date}.” Every response mode counts: speech, pointing, gesture, sign, AAC or Spanish. Talk to students as teenagers.'],
     today: ['Today we will · 4–5 min', 'Point to each part of the plan as you name it. The assistant starts pulling students for the initial screen.'],
     ready: ['Brain Break · 5–7 min', 'Tap “Pick the first Brain Break” on the iPad: the class check-in picks it. After each activity, tap Finish, ask “How do you feel now?”, then pick another or Finish Brain Break. Show, say one short direction at a time, wait at least 5 seconds. Seated and standing are equal. Never require eye contact or full range of motion. Stop for pain, dizziness, shortness of breath or loss of balance.'],
     move:  ['Move together · 7–22 min', 'Show the four places first. Then start the game: spin, “First, go to ___.” GO: everyone goes and does the place’s action, seated or standing. STOP: everyone freezes for 3 seconds. GO again to keep playing. The assistant marks each child for each STOP in Assess → Executive function. A new student spins each time. Close: “We did it! We help!”'],
