@@ -581,7 +581,7 @@
     var L = state.level, tag = L ? bi(CP.levels[L].tag, CP.levels[L].tagEs) : '';
     $('#cp').innerHTML = compHead(CP.title, CP.titleEs, '<b class="cp-story">'+esc(CP.story)+'</b>'+tag)
       + '<div class="slots" style="--n:'+n+'">'+slots+'</div><div class="pool" style="--n:'+n+'">'+pool+'</div>'
-      + '<div class="cp-foot">'+(chk ? '<span class="res">'+bi(right+' of '+n+' in order', right+' de '+n+' en orden')+'</span>' : bi('What happened first, next and last?', '¿Qué pasó primero, luego y al final?'))+'</div>';
+      + '<div class="cp-foot">'+(chk ? '<span class="res">'+bi(right+' of '+n+' in order', right+' de '+n+' en orden')+'</span>' : bi('What happened first, next and last?', '¿Qué pasó primero, después y al final?'))+'</div>';
   }
   function byId(list, id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
   function blank(x, es){ return x ? '<u class="fill">'+esc(es ? x.es : x.en)+'</u>' : '<u class="gap"></u>'; }

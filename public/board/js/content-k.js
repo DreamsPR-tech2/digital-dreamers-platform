@@ -96,7 +96,8 @@
     // Box 8: retell the mall scenes in order (the readers' guide: K.LS.7.1a), then who helped and where (K.R.3.1L)
     comp: {
       title: 'Put the story in order.', titleEs: 'Pon el cuento en orden.', story: 'We Help!',
-      slots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Luego' }, { en: 'Last', es: 'Al final' }],
+      // Dec 12: Next is Después on the board (was Luego)
+      slots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Después' }, { en: 'Last', es: 'Al final' }],
       // in story order (the right answer); the board lays them out A, B, C
       cards: [
         { id: 'B', en: 'The boy can’t see his mom.', es: 'El niño no ve a su mamá.', img: I + 'p13.jpg' },
@@ -117,7 +118,7 @@
       ],
       where: 'plaza',
       placeOrder: ['bombas', 'escuela', 'morro', 'plaza'],
-      placeSlots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Luego' }, { en: 'Then', es: 'Después' }, { en: 'Last', es: 'Al final' }],
+      placeSlots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Después' }, { en: 'Then', es: 'Luego' }, { en: 'Last', es: 'Al final' }],
       modes: 'Point · use AAC · speak · sign · use eye gaze',
       frame: { en: ['The', 'helped the boy at', '.'] },
       followShort: 'who helped the boy at the mall',

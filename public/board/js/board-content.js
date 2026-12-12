@@ -320,7 +320,8 @@ window.WEHELP = {
   sequenceCount: { 1: 3, 2: 3, 3: 3 },
   comp: {
     title: 'Put the story in order.', titleEs: 'Pon el cuento en orden.', story: 'The Lost Phone',
-    slots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Luego' }, { en: 'Last', es: 'Al final' }],
+    // Dec 12: Next is Después on the board (was Luego)
+    slots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Después' }, { en: 'Last', es: 'Al final' }],
     // in story order (the right answer); the board lays them out A, B, C
     cards: [
       { id: 'B', en: 'No phone.', es: 'No hay celular.', img: 'img/comp/card-b.jpg' },
@@ -340,7 +341,7 @@ window.WEHELP = {
     ],
     where: 'busstop',
     placeOrder: ['clinic', 'supermarket', 'busstop'],
-    placeSlots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Luego' }, { en: 'Last', es: 'Por último' }],
+    placeSlots: [{ en: 'First', es: 'Primero' }, { en: 'Next', es: 'Después' }, { en: 'Last', es: 'Por último' }],
     modes: 'Point · use AAC · speak · sign · use eye gaze',
     levels: {
       1: { tag: 'Level 1 · Ready', tagEs: 'Nivel 1', title: 'Who found Lily’s phone?', titleEs: '¿Quién encontró el celular de Lily?' },

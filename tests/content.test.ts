@@ -44,3 +44,11 @@ test('kindergarten: the comprehension check questions are about the mall story, 
   }
   assert.match(W.comp.asks.C1, /looking for/);
 });
+
+test('Box 8: "Next" is Después on the board in both grades (Dec 12)', () => {
+  for (const g of ['k', '8']) {
+    const W = load(g);
+    assert.equal(W.comp.slots.find((s: any) => s.en === 'Next').es, 'Después', g);
+    assert.equal(W.comp.placeSlots.find((s: any) => s.en === 'Next').es, 'Después', g);
+  }
+});
