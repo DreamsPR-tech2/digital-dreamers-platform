@@ -46,7 +46,7 @@ function Results() {
       <div className="g2">
         <div className="card pad stack sm"><h3>What to do tomorrow · initial screen flags</h3>
           {sm.recommendations.length ? <div className="reco">{sm.recommendations.map(r => <div key={r.flag}>{flagText(r.flag)}{r.students ? <small> ({r.students} of {sm.screened} children)</small> : null}</div>)}</div> : <p className="muted small">No flags yet.</p>}
-          {re.length ? <p className="small muted">Recheck (same screen again, bottom {window.WeHelpScoring.RECHECK_N}): {re.map(r => { const k = sm.students.indexOf(r); return `${list[k].name} ${r.start_total ?? '–'} → ${r.re_total ?? r.re_partial_total}`; }).join(' · ')}.</p> : null}
+          {re.length ? <p className="small muted">Recheck (same screen again, {window.WeHelpScoring.RECHECK_WHO}): {re.map(r => { const k = sm.students.indexOf(r); return `${list[k].name} ${r.start_total ?? '–'} → ${r.re_total ?? r.re_partial_total}`; }).join(' · ')}.</p> : null}
           <Link href="/tomorrow/" className="small">See tomorrow’s plan, part by part →</Link></div>
         <div className="card pad stack sm"><h3>Big 5 · evidence from today’s lesson</h3>
           {dom.map(({ b, n, a }) => <div key={b.id} className="bar" style={{ gridTemplateColumns: '1fr 120px 92px' }}>

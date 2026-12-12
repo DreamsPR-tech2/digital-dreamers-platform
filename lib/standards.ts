@@ -141,7 +141,7 @@ export const SOURCE_DEPR: Record<string, string[]> = {
   'obs:read': ['K.R.3.1L'],                // who helps, where they meet, what happens
   'obs:comp': ['K.LS.7.1a'],               // puts the story pictures in order
   'comp:C0': ['K.R.3.1L'],                 // identifies a story character
-  'comp:C1': ['K.R.3.1L'],                 // identifies the lost object
+  'comp:C1': ['K.R.3.1L'],                 // identifies who or what is missing (Dec 12: was "the lost object", The Lost Phone)
   'comp:C2': ['K.R.3.1L'],                 // recalls a story event
   'comp:C3': ['K.LS.7.1a'],                // sequences story pictures (first, next, last)
   'comp:C4': ['K.CC.3.1', 'K.LA.6.1'],     // communicates how someone helped (the work people do; a Power Word)
@@ -188,7 +188,7 @@ export const deprLabel = (source: string) => { const c = deprOf(source); return 
 export type DeprMark = 'met' | 'sup' | 'not';
 export interface DeprResult { mark: DeprMark; source: string; level?: number }
 const RANK: Record<DeprMark, number> = { not: 1, sup: 2, met: 3 };
-const COMP_NAME: Record<string, string> = { C0: 'story character', C1: 'lost object', C2: 'story event', C3: 'sequencing', C4: 'how someone helped' };
+const COMP_NAME: Record<string, string> = { C0: 'story character', C1: 'who or what is missing', C2: 'story event', C3: 'sequencing', C4: 'how someone helped' };
 export function deprStatus(s: { obs?: Record<string, string>; b8?: { level?: number | null; items?: Record<string, { score?: string; support?: string }> }; [k: string]: unknown },
   opt: { parts?: boolean } = {}): Record<string, DeprResult> {
   const out: Record<string, DeprResult> = {}, x = s as Record<string, unknown>;

@@ -79,7 +79,7 @@ function Roster() {
     <div className="stack">
       <AssessNav current="primary" />
       <div className="spread"><p className="muted small">One-to-one, 90 to 120 seconds per child, flexible for access needs. Items 3–7 = 0 to {TOT()} points (item 8 bonus is never added).
-        Reader level: understood fewer than {Sc().PLACEMENT.l1UnderstoodBelow} of 5 words → Level 1 · understood all 5, said {Sc().PLACEMENT.l3Said} or more, “We help.” on their own and the two-step direction → Level 3 · everyone else → Level 2. The bottom {Sc().RECHECK_N} then take the same screen again at the end (Recheck).</p>
+        Reader level: understood fewer than {Sc().PLACEMENT.l1UnderstoodBelow} of 5 words → Level 1 · understood all 5, said {Sc().PLACEMENT.l3Said} or more, “We help.” on their own and the two-step direction → Level 3 · everyone else → Level 2. The {Sc().RECHECK_WHO} then take the same screen again at the end (Recheck).</p>
         <div className="row"><span className="pill">{sm.screened} of {list.length} screened</span>{sm.class_level ? <><span className="pill">Class level so far</span><LevelPill L={sm.class_level} /></> : null}
           {d.demo && sampleReady(d) && !sm.screened ? <button type="button" className="btn ghost sm" onClick={() => { St().update(x => fillQuickCheck(x, St().now(), false)); toast('Sample screens for the 8 demo children'); }}>Fill sample screens</button> : null}</div></div>
       <div className="roster">{list.map(s => { const st = status(s); return (
@@ -286,20 +286,20 @@ function ScoringSummary({ s }: { s: Student }) {
 
 function Recheck({ s }: { s: Student }) {
   const router = useRouter(), sm = summary(), list = students(), ix = list.findIndex(x => x.id === s.id), r = sm.students[ix];
-  const N = Sc().RECHECK_N;
+  const N = Sc().RECHECK_WHO;
   const anyMark = Sc().ITEMS.some(n => Sc().rowsOf(St().toRec(s), n).marks.some(Boolean));
   const rank = !anyMark ? 'not scored yet'
     : (r.start_total === null ? 'incomplete record · ' : '') + `total ${r.start_total ?? r.partial_total} of ${TOT()} · independently correct ${r.independent} of ${TOT()} · receptive vocabulary ${r.receptive} of 5`;
   return (
     <section className="card pad stack sm p9-sec" id="recheck">
       <h2>Recheck</h2>
-      <p className="p9-note"><b>Who:</b> the bottom {N} children of the class with complete results{list.length ? ` (${N} of ${list.length})` : ''}. Ranked by lowest total, then fewer independently correct responses, then lower receptive vocabulary.
+      <p className="p9-note"><b>Who:</b> the {N} of the children screened today with complete results{sm.recheck_complete ? ` (${sm.recheck_count} of ${sm.recheck_complete} screened)` : ''}. Ranked by lowest total, then fewer independently correct responses, then lower receptive vocabulary.
         The teacher settles a tie at the cut-off and may add or remove a child with a reason. Incomplete records are never ranked as zero.</p>
       <p className="p9-note"><b>How:</b> at the end of the lesson, the child takes <b>this same screen again</b> (items 3–7, same cards, prompts and accommodations). It is recorded on its own and compared with the first screen.</p>
       <p className="p9-note"><b>This child, for ranking:</b> {rank}{r.recheck_rank ? ` · ranks ${r.recheck_rank} of ${sm.recheck_complete}` : ''}</p>
       {r.recheck_tie ? <span className="pill re">Tie at the cut-off: teacher decides</span> : null}
       <label className="p9-pick"><input type="checkbox" checked={r.recheck_selected} onChange={e => { const on = e.target.checked;
-        setField(s.id, x => { x.recheck_pick = on === r.recheck_auto ? null : on; }); }} /> Recheck this child{r.recheck_auto ? ` (in the bottom ${N})` : ''}
+        setField(s.id, x => { x.recheck_pick = on === r.recheck_auto ? null : on; }); }} /> Recheck this child{r.recheck_auto ? ` (in the ${N})` : ''}
         {s.recheck_pick === true || s.recheck_pick === false ? <span className="pill">{s.recheck_pick ? 'added' : 'removed'} by the teacher</span> : null}</label>
       <label className="p9-sel"><span>Reason, if added or removed by the teacher</span><input type="text" defaultValue={s.recheck_reason || ''} onChange={e => { const v = e.target.value; setField(s.id, x => { x.recheck_reason = v; }); }} /></label>
       {r.recheck_selected ? <div className="row">

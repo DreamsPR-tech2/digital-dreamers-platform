@@ -71,8 +71,8 @@ test('sample lesson scores follow the 13-point rules and the placement rule (Dec
   assert.deepEqual(sm.level_counts, { 1: 2, 2: 5, 3: 1 });   // Aurora (understood 2) → 1; Zoe (no "We help." yet) → 2
   const joaquin = S.student(rec(d.students[1]));
   assert.equal(joaquin.start_total, 7);
-  // recheck: the bottom three of 8 are Luna (3), Aurora (6) and Joaquín (7)
-  assert.deepEqual(sm.rescreen_list, [1, 4, 7]);
+  // recheck: the bottom half of 8 (Dec 12; was three) are Luna (3), Aurora (6), Joaquín (7) and the next lowest
+  assert.deepEqual(sm.rescreen_list, [1, 4, 5, 7]);
   const j = sm.students[1];
   assert.equal(j.re_total, 11); assert.equal(j.re_change, 4); assert.equal(j.rescreen_done, true);   // same screen again: 7 → 11
   assert.ok(sm.stop_percent! > 50);
@@ -128,6 +128,9 @@ test('live feed: each change becomes one event with its iPad and its DEPR alignm
   assert.ok(E.find(e => /^5 pep/.test(e.what))!.align.includes('DEPR K.LS.3.1'));
   assert.ok(E.find(e => /item 5/.test(e.what))!.align.includes('K.LS.1.1b'));
   assert.equal(E.find(e => /STOP 1/.test(e.what))!.dom, 'reg');
+  assert.ok(E.find(e => /STOP 1/.test(e.what))!.align.includes('K.CR1.1.E'));   // stops on cue, not "no standard"
+  const E4 = dataEvents(before, [{ ...before[0], a2: 3, a2_status: 'correct', recorded_by: 'Assistant' }, before[1]], C, '2026-12-01T15:01:00Z', dev);
+  assert.match(E4[0].what, /item 4, says Power Words: 3\/5$/);   // item 4 is 0–5 since Dec 10, not "3/1"
   assert.deepEqual(dataEvents(after, after, C, '', dev), []);   // no change, no event
   const B = boardEvents({ cur: 4, signal: 'go' }, { cur: 5, signal: 'stop' }, C, '2026-12-01T15:01:00Z');
   assert.ok(B.some(e => e.what === 'Board moved to 5 pep' && e.align.includes('K.LS.3.1')));

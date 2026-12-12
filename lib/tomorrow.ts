@@ -110,7 +110,7 @@ export function buildTomorrow(inp: TInput): TPlan {
     because: 'Executive function: missed more STOPs than they made', children: stopNo.map(s => s.id) });
   const away = students.filter(s => s.present === false), open = here.filter(s => res(s)?.rescreen_needed && !res(s)?.rescreen_done);
   if (away.length) line({ id: 'away', part: 'intro', scope: 'group', codes: [], text: `Catch-up first, then the initial screen: ${away.map(s => s.name).join(', ')}`, because: 'Not here today', children: away.map(s => s.id) });
-  if (open.length) line({ id: 'recheck', part: 'comp', scope: 'group', codes: [], text: `Finish the recheck at centers: ${open.map(s => s.name).join(', ')}`, because: 'In the bottom three, recheck not finished', children: open.map(s => s.id) });
+  if (open.length) line({ id: 'recheck', part: 'comp', scope: 'group', codes: [], text: `Finish the recheck at centers: ${open.map(s => s.name).join(', ')}`, because: 'In the bottom half, recheck not finished', children: open.map(s => s.id) });
 
   // Step 3 · each child
   for (const s of students) {

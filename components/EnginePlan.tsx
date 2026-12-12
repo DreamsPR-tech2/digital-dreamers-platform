@@ -185,11 +185,12 @@ const MEASURE: Record<string, string> = {
   'item:3': 'Initial screen · points to the action pictures', 'item:4': 'Initial screen · says words from pictures', 'item:5': 'Initial screen · touches HELP, then gives STOP',
   'item:6': 'Initial screen · first sound /h/ in “help”', 'item:7': 'Initial screen · says “We help.”', 'item:8': 'Initial screen · “I see a ___”',
   'obs:pep-words': 'Learn with Pep · Power Words', 'obs:pep-letters': 'Learn with Pep · letter sounds', 'obs:close': 'Closing · exit ticket',
-  'comp:C0': 'Comprehension check · names a story character', 'comp:C1': 'Comprehension check · names the lost object', 'comp:C2': 'Comprehension check · recalls a story event',
+  'comp:C0': 'Comprehension check · names a story character', 'comp:C1': 'Comprehension check · names who or what is missing', 'comp:C2': 'Comprehension check · recalls a story event',
   'comp:C3': 'Comprehension check · puts the story pictures in order', 'comp:C4': 'Comprehension check · tells how someone helped', reader: 'Reader level placement',
 };
 const OBS_ASK: Record<string, string> = { move: 'go to the place, then do its action', pep: 'say the Power Word', sent: 'make a sentence with the frame', read: 'who helps, where, what happens', comp: 'put the story pictures in order' };
-export const measureName = (m: string) => MEASURE[m] || (m.startsWith('obs:') ? `${partName(m.slice(4))} · class panel${OBS_ASK[m.slice(4)] ? ` (${OBS_ASK[m.slice(4)]})` : ''}` : m);
+// comprehension items in the active story's words (Dec 12: kindergarten C1 is who the boy is looking for)
+export const measureName = (m: string) => (m.startsWith('comp:') && C().comp?.itemLabels?.[m.slice(5)] ? `Comprehension check · ${C().comp.itemLabels[m.slice(5)].replace(/^./, (x: string) => x.toLowerCase())}` : '') || MEASURE[m] || (m.startsWith('obs:') ? `${partName(m.slice(4))} · class panel${OBS_ASK[m.slice(4)] ? ` (${OBS_ASK[m.slice(4)]})` : ''}` : m);
 /** One answer, as the Lesson page's class panel marks it (components/ClassPulse.tsx). */
 export const OUTCOME: Record<Outcome, string> = { Independent: 'On their own', 'With support': 'With help', Miss: 'Missed', 'No response': 'No response (never counted as a miss)',
   'Seen correct': 'Seen right (class scan)', 'Seen wrong': 'Seen wrong (class scan)', 'No card': 'No card (class scan)' };

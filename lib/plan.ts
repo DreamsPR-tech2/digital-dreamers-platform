@@ -231,9 +231,9 @@ export function generatePlan(inp: PlanInput): Plan {
     { saw: `${names(ordK, 8)} marked ◐ or ○ on “Did they put the story pictures in order?”`, means: alignText('cp4'), rule: 'Children who needed support go first, while the pictures are fresh, with First · Next cards.' });
     ordK.forEach(s => kid(s, 'Called first for sequencing, First · Next cards', 'Box 8: needed support ordering the pictures')); }
   const reOpen = students.filter(s => res(s)?.rescreen_needed && !res(s)?.rescreen_done);
-  if (reOpen.length) { add('comp', `Recheck still open: ${names(reOpen)} · finish at centers`, 'new', `${reOpen.length} of the bottom three not rechecked yet`,
-    { saw: `${names(reOpen, 8)} in the bottom three on the initial screen, recheck not finished`, means: 'The same screen given again shows whether today’s result holds before we decide what they need', rule: 'Open rechecks are finished the next day, at centers.' });
-    reOpen.forEach(s => kid(s, 'Recheck: the same screen again (items 3–7)', 'In the bottom three today, recheck not finished yet')); }
+  if (reOpen.length) { add('comp', `Recheck still open: ${names(reOpen)} · finish at centers`, 'new', `${reOpen.length} of the bottom half not rechecked yet`,
+    { saw: `${names(reOpen, 8)} in the bottom half on the initial screen, recheck not finished`, means: 'The same screen given again shows whether today’s result holds before we decide what they need', rule: 'Open rechecks are finished the next day, at centers.' });
+    reOpen.forEach(s => kid(s, 'Recheck: the same screen again (items 3–7)', 'In the bottom half today, recheck not finished yet')); }
 
   // Big 5 focus: the lowest domain in today's evidence gets a 5-minute small group in the box that teaches it
   if (P.focus) {

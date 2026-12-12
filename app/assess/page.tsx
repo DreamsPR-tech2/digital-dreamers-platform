@@ -45,9 +45,9 @@ function Overview() {
           <p>{stops ? `${stops} STOP${stops === 1 ? '' : 's'} called in the game · ${d.stop.turns} columns` : `No STOP called yet · ${d.stop.turns} stops ready`}</p>
           <p>{sm.stop_yes + sm.stop_no ? <>Stopped on cue: <b>{sm.stop_yes} of {sm.stop_yes + sm.stop_no}</b> marks ({sm.stop_percent}%)</> : <span className="muted">Nothing marked yet.</span>}</p>
         </Card>
-        <Card title="Recheck" href="/assess/second/" n={reDone} of={sel.length} unit="of the bottom three rechecked" live={cur > boxes.length && reDone < sel.length}>
+        <Card title="Recheck" href="/assess/second/" n={reDone} of={sel.length} unit="of the bottom half rechecked" live={cur > boxes.length && reDone < sel.length}>
           {sel.length ? <p>{sel.map(s => { const r = result(s); return <span key={s.id} style={{ marginRight: 12 }}><b>{s.name}</b> {r.start_total}/{TOT()}{r.re_total !== null ? ` → ${r.re_total}/${TOT()}` : r.rescreened ? ' · in progress' : ' · to do'}</span>; })}</p>
-            : <p className="muted">The bottom three appear once initial screens are saved.</p>}
+            : <p className="muted">The bottom half appear once initial screens are saved.</p>}
         </Card>
         <Card title="Comprehension check" href="/assess/board8/" n={ccDone} of={here.length} unit="children complete (5 items)" live={cur === boxes.length}>
           <p>Correct / scored so far: <b>{cc.reduce((a, c) => a + c.correct, 0)}/{cc.reduce((a, c) => a + c.scored, 0)}</b>

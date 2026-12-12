@@ -2,7 +2,7 @@
  * with who recorded it (which iPad) and the DEPR standards it gives evidence for (lib/standards.ts).
  * Pure functions: no window, so they run in tests.
  */
-import { BOX_OBS, COMP_B5, COMP_LABEL, DOMAIN, INDICATOR, QC_B5, QC_ITEM, domainOf, todayEvidence, type DomainId, type LiveStudent } from './big5.ts';
+import { BOX_OBS, COMP_B5, compLabel, DOMAIN, INDICATOR, QC_B5, QC_ITEM, domainOf, todayEvidence, type DomainId, type LiveStudent } from './big5.ts';
 import { REGULATION, elofOf } from './elof.ts';
 import { deprLabel } from './standards.ts';
 
@@ -44,7 +44,7 @@ export function dataEvents(prev: FeedStudent[], next: FeedStudent[], C: FeedCont
     for (const k of Object.keys(QC_B5)) for (const f of k === 'bonus' ? ['bonus'] : [k, 'r' + k.slice(1)]) {
       const a = x[f], b = y[f], st = x[f + '_status'], sb = y[f + '_status'];
       if (a === b && st === sb) continue;
-      const n = QC_ITEM[k], max = k === 'a1' ? 5 : 1, second = f.startsWith('r');
+      const n = QC_ITEM[k], max = k === 'a1' || k === 'a2' ? 5 : 1, second = f.startsWith('r');   // items 3 and 4 are 0–5 (item 4 since Dec 10)
       let res = given(a) ? (k === 'bonus' ? String(a) : `${a}/${max}`) : st === 'not_administered' ? 'not administered' : st === 'no_response' ? 'no response' : '';
       if (!res) continue;
       if (k === 'a1' && Array.isArray(x.a1_words) && given(a)) res += ` (${(x.a1_words as string[]).map(w => w.toUpperCase()).join(', ') || 'none'})`;
@@ -57,12 +57,12 @@ export function dataEvents(prev: FeedStudent[], next: FeedStudent[], C: FeedCont
       const m = ci[k], p = co[k];
       if (!m?.score || (m.score === p?.score && (m.support || '') === (p?.support || '') && (m.mode || '') === (p?.mode || ''))) continue;
       const res = m.score === '1' ? 'correct' : m.score === '0' ? 'not yet' : 'not scored';
-      push(`Comprehension check · ${COMP_LABEL[k]}: ${res}${m.score !== 'NS' && m.support ? `, ${m.support.toLowerCase()}` : ''}${m.mode ? ` (${m.mode.toLowerCase()})` : ''}`,
+      push(`Comprehension check · ${compLabel(k)}: ${res}${m.score !== 'NS' && m.support ? `, ${m.support.toLowerCase()}` : ''}${m.mode ? ` (${m.mode.toLowerCase()})` : ''}`,
         deprLabel('comp:' + k), domOf(COMP_B5[k]));
     }
     const sa = s.stop || [], so = o.stop || [];
     for (let i = 0; i < Math.max(sa.length, so.length); i++) if ((sa[i] || null) !== (so[i] || null) && sa[i])
-      push(`Executive function · STOP ${i + 1}: ${sa[i] === 'Y' ? 'stopped' : 'did not stop'}`, deprLabel(''), 'reg');
+      push(`Executive function · STOP ${i + 1}: ${sa[i] === 'Y' ? 'stopped' : 'did not stop'}`, deprLabel('stop'), 'reg');   // K.CR1.1.E, stops on cue
     if (s.level_override !== o.level_override && given(s.level_override)) push(`Reader level set to Level ${s.level_override} by the teacher`, 'Teacher judgement over the screen', null);
     const bb = s.b5 || {}, bo = o.b5 || {};
     for (const ind of Object.keys(bb)) if (bb[ind] !== bo[ind] && INDICATOR[ind]) push(`Checklist · ${INDICATOR[ind].text}: ${bb[ind]}`, alignShort(ind), domOf(ind));

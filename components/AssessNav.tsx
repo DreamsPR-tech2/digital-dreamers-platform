@@ -12,7 +12,7 @@ export type AssessView = 'overview' | 'parts' | 'primary' | 'stop' | 'second' | 
 /** Download everything recorded in this lesson, by student number (no names). */
 export function exportLesson(kind: 'csv' | 'detail' | 'json') {
   const S = window.WeHelpScoring, d = St().get(), list = students(), sm = summary(), date = d.session.date;
-  const rows = detailRows(list as never, sm.students as never, { boxes: C().boxes, compItems: S.COMP_ITEMS });
+  const rows = detailRows(list as never, sm.students as never, { boxes: C().boxes, compItems: S.COMP_ITEMS.map(it => ({ ...it, label: C().comp?.itemLabels?.[it.id] || it.label })) });
   if (kind === 'csv') { const name = S.csvFileName(date); download(name, S.toCSV(list.map(St().toRec), date), 'text/csv'); toast('Saved ' + name); return; }
   if (kind === 'detail') { const name = `DREAMS_${date}_detailed_responses.csv`; download(name, toCsv([DETAIL_HEAD, ...rows]), 'text/csv'); toast('Saved ' + name); return; }
   const name = `DREAMS_${date}_lesson_records.json`;

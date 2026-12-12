@@ -43,7 +43,7 @@ export interface CheckInput {
 }
 /** The assessment journey, in the order the repository runs it: the 1:1 initial screen runs alongside the lesson,
  * each part has its class-panel question, the executive function check sits in part 4 (the game), the comprehension check in part 8,
- * and the recheck (the bottom three, the same screen again) comes at the end. */
+ * and the recheck (the bottom half, the same screen again) comes at the end. */
 export function checkpoints(i: CheckInput): Checkpoint[] {
   const idx = i.students.map((s, k) => ({ s, k })).filter(x => x.s.present !== false);
   const here = idx.length, cur = i.cur;
@@ -69,7 +69,7 @@ export function checkpoints(i: CheckInput): Checkpoint[] {
   }
   const sel = idx.filter(x => i.results[x.k]?.recheck_selected), rn = sel.filter(x => i.results[x.k].re_complete).length;
   out.push({ id: 'recheck', label: 'Recheck', n: rn, of: sel.length, state: sel.length === 0 ? 'upcoming' : state(rn, sel.length, cur > i.boxes.length && rn < sel.length, rn > 0),
-    note: sel.length ? 'bottom three, same screen' : 'bottom three, at the end' });
+    note: sel.length ? 'bottom half, same screen' : 'bottom half, at the end' });
   return out;
 }
 

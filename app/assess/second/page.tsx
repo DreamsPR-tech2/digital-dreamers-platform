@@ -1,5 +1,5 @@
 'use client';
-/* Recheck (Nov 30 team decision): the bottom three children of the class with complete results take the exact same
+/* Recheck (Nov 30 team decision; Dec 12: the bottom half, was three): the bottom half of the children of the class with complete results take the exact same
  * screen again at the end of the lesson. Ranked by lowest total, then fewer independently correct responses,
  * then lower receptive vocabulary; the teacher settles a tie at the cut-off and may add or remove a child with a reason
  * (on the child's screen). Rules: scoring.js. The recheck is recorded on its own (r-fields) next to the first screen. */
@@ -12,7 +12,7 @@ import { Avatar, LevelPill } from '@/components/ui';
 export default function Page() { const rt = useRuntime(); return <Shell tab="assess">{rt.ready ? <Recheck /> : null}</Shell>; }
 
 function Recheck() {
-  const list = students(), sm = summary(), N = window.WeHelpScoring.RECHECK_N;
+  const list = students(), sm = summary(), N = window.WeHelpScoring.RECHECK_WHO;
   const rows = list.map((s, i) => ({ s, r: sm.students[i] }));
   const chosen = rows.filter(x => x.r.recheck_selected).sort((a, b) => (a.r.recheck_rank ?? 99) - (b.r.recheck_rank ?? 99));
   const others = rows.filter(x => !x.r.recheck_selected && x.r.recheck_rank !== null).sort((a, b) => a.r.recheck_rank! - b.r.recheck_rank!);
@@ -35,14 +35,14 @@ function Recheck() {
   return (
     <div className="stack">
       <AssessNav current="second" />
-      <p className="note"><b>Who:</b> the bottom {N} children of the class with complete results, ranked by lowest total, then fewer independently correct responses, then lower receptive vocabulary.
+      <p className="note"><b>Who:</b> the {N} of the children screened today with complete results{sm.recheck_complete ? ` (${sm.recheck_count} of ${sm.recheck_complete})` : ''}, ranked by lowest total, then fewer independently correct responses, then lower receptive vocabulary.
         The teacher settles a tie at the cut-off and can add or remove a child with a reason (open the child). <b>How:</b> at the end of the lesson, each takes <b>the same screen again</b>: items 3–7, same cards, prompts and accommodations.
         The recheck is recorded next to the first screen; the first screen does not change.</p>
       <div className="row"><span className="pill">{sm.recheck_complete} with complete results</span><span className="pill re">Recheck {chosen.length}</span>
         <span className="pill ok">{sm.rechecked} done</span></div>
-      {notYet ? <p className="small muted">{notYet} child{notYet === 1 ? ' has' : 'ren have'} no saved initial screen yet, so the bottom {N} can still change. <Link href="/assess/primary/">Go to Initial screen →</Link></p> : null}
+      {notYet ? <p className="small muted">{notYet} child{notYet === 1 ? ' has' : 'ren have'} no saved initial screen yet, so the {N} can still change. <Link href="/assess/primary/">Go to Initial screen →</Link></p> : null}
       <h3>Recheck at the end ({chosen.length})</h3>
-      {chosen.length ? <div className="stack sm">{chosen.map(x => row(x, true))}</div> : <p className="small muted">Nobody yet: the bottom {N} appear here once screens are saved.</p>}
+      {chosen.length ? <div className="stack sm">{chosen.map(x => row(x, true))}</div> : <p className="small muted">Nobody yet: the {N} appear here once screens are saved.</p>}
       {others.length ? <><h3>Rest of the class, by rank</h3><div className="stack sm">{others.map(x => row(x, false))}</div></> : null}
       {incomplete.length ? <><h3>Incomplete records: review separately ({incomplete.length})</h3>
         <p className="small muted">Never ranked as zero. {window.WeHelpScoring.TEACHER_FLAGS.set_level}</p><div className="stack sm">{incomplete.map(x => row(x, false))}</div></> : null}

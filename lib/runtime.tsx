@@ -102,7 +102,7 @@ export interface StudentResult {
   start_total: number | null; partial_total: number | null; target_met: boolean | null;
   auto_level: 1 | 2 | 3 | null; level_reason: string | null; level_override: 1 | 2 | 3 | null; start_level: 1 | 2 | 3 | null; needs_teacher_level: boolean;
   flags: string[]; teacher_flags: string[]; unscored: number[]; scored: number; independent: number; receptive: number;
-  /* recheck: the bottom three take the same screen again (classSummary fills selection; r-fields hold the recheck) */
+  /* recheck: the bottom half of those screened take the same screen again (classSummary fills selection; r-fields hold the recheck) */
   recheck_selected: boolean; recheck_auto: boolean; recheck_rank: number | null; recheck_tie: boolean;
   re_items: { n: number; score: number | null; status: ItemStatus | null; done: boolean }[]; re_complete: boolean;
   re_total: number | null; re_partial_total: number | null; re_level: number | null; re_level_reason: string | null; re_change: number | null; re_scored: number; re_independent: number;
@@ -134,7 +134,7 @@ export interface ScoringApi {
   missingItems(rec: Record<string, unknown>): number[]; pickerOrder(recs: Record<string, unknown>[]): number[];
   toCSV(recs: Record<string, unknown>[], date: string): string; csvFileName(date: string): string; level(t: number | null): number | null; stopPercent(yes: number, no: number): number | null;
   BONUS_LABEL: Record<string, string>; MARKS: Record<string, string>; COLLECTED: string[]; ROWS: Record<number, number>;
-  RECHECK_N: number;
+  RECHECK_SHARE: number; RECHECK_WHO: string;
   COMP_ITEMS: { id: string; label: string }[]; COMP_MODES: string[]; COMP_SUPPORTS: string[]; COMP_SEQUENCE: string[]; COMP_LEVELS: Record<number, string>;
   compMark(x: CompMark | undefined): Obs | null;
   comprehension(rec: Record<string, unknown>): Comprehension;

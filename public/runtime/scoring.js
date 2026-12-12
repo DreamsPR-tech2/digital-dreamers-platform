@@ -33,7 +33,8 @@
  * fully scored there is no total and no automatic level: the teacher sets the level (level_override).
  * A score of null/undefined with no status means "not given yet", which is NOT a zero either.
  *
- * Recheck (Nov 30 team decision; replaces the old second screen): the bottom three students with complete results,
+ * Recheck (Nov 30 team decision; Dec 12: the bottom half, was the bottom three): the bottom half of the students screened
+ * that day (complete results; 12 screened → 6),
  * ranked by lowest total, then fewer independently correct responses, then lower receptive vocabulary, take the
  * exact same screen again at the end of the lesson (rows rq3…rq7 → r1…r5, same rules). The teacher may add or remove
  * a student (recheck_pick true/false, recheck_reason).
@@ -256,11 +257,12 @@
   }
 
   // ---------- recheck (Nov 30 team decision) ----------
-  // The bottom three children of the class (8 on Dec 1) with complete results take the exact same screen
+  // Dec 12 (kindergarten demo): the bottom HALF of the children screened that day with complete results (12 → 6;
+  // an odd number rounds down: 13 → 6) take the exact same screen. It was the bottom three (8 children on Dec 1).
   // again at the end of the lesson: items 3–7, the same rows and the same scoring, recorded as rq3…rq7 → r1…r5.
   // The teacher may still add or remove a child with a reason (recheck_pick true/false, recheck_reason).
-  var RECHECK_N = 3;
-  function recheckCount(n){ n = +n || 0; return Math.max(0, Math.min(RECHECK_N, n)); }
+  var RECHECK_SHARE = 0.5, RECHECK_WHO = 'bottom half';
+  function recheckCount(n){ n = +n || 0; return Math.max(0, Math.floor(n * RECHECK_SHARE)); }
   // Ranking key: lowest total, then fewer independently correct responses, then lower receptive vocabulary.
   function rankCmp(x, y){ return x.total - y.total || x.independent - y.independent || x.receptive - y.receptive; }
   // Selection for a class. recs: student records. Returns per record { auto, selected, rank, tie } plus counts.
@@ -408,7 +410,7 @@
   // Speech, pointing, eye gaze, gesture, sign and AAC all count. Mode and support are recorded, not scored.
   var COMP_ITEMS = [
     { id: 'C0', label: 'Identifies a story character' },
-    { id: 'C1', label: 'Identifies the lost object' },
+    { id: 'C1', label: 'Identifies who or what is missing' },
     { id: 'C2', label: 'Recalls a story event' },
     { id: 'C3', label: 'Sequences story pictures' },
     { id: 'C4', label: 'Communicates how someone helped' }
@@ -508,7 +510,7 @@
     scoreItem: scoreItem, itemOf: itemOf, missingItems: missingItems, notAdministered: notAdministered, isComplete: isComplete,
     total: total, partialTotal: partialTotal, targetMet: targetMet, level: level, startLevel: startLevel,
     flags: flags, teacherFlags: teacherFlags,
-    BONUS_LABEL: BONUS_LABEL, MARKS: MARKS, COLLECTED: COLLECTED, ROWS: ROWS, RECHECK_N: RECHECK_N,
+    BONUS_LABEL: BONUS_LABEL, MARKS: MARKS, COLLECTED: COLLECTED, ROWS: ROWS, RECHECK_SHARE: RECHECK_SHARE, RECHECK_WHO: RECHECK_WHO,
     COMP_ITEMS: COMP_ITEMS, COMP_MODES: COMP_MODES, COMP_SUPPORTS: COMP_SUPPORTS, COMP_SEQUENCE: COMP_SEQUENCE, COMP_LEVELS: COMP_LEVELS, compMark: compMark, comprehension: comprehension,
     unscored: unscored, rowsOf: rowsOf, rowState: rowState, scoreRows: scoreRows, applyRows: applyRows, rowSummary: rowSummary,
     recheckCount: recheckCount, recheckSelection: recheckSelection,

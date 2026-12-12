@@ -19,7 +19,7 @@
 export const POWER_WORDS = ['help', 'do', 'see', 'go', 'stop'] as const;
 /** Comprehension check items, easiest first (C1 lost object … C4 how someone helped). */
 export const COMP_BY_DIFFICULTY: { id: string; label: string }[] = [
-  { id: 'C1', label: 'What was lost?' },   // each story names it: comp.asks in the content (Dec 11)
+  { id: 'C1', label: 'Who or what is missing?' },   // each story names it: comp.asks in the content (Dec 11)
   { id: 'C0', label: 'Who is in the story?' },
   { id: 'C2', label: 'What happened?' },
   { id: 'C3', label: 'What happened first, next, last?' },

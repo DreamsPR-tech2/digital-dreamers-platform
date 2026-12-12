@@ -179,17 +179,17 @@ test('rows are derived from stored scores for older records', () => {
 
 // ---- targeted recheck ----
 const full = (no, a) => ({ student_no: no, a1: a[0], a2: a[1], a3: a[2], a4: a[3], a5: a[4] });
-test('recheck: the bottom three of the class with complete results', () => {
-  assert.deepEqual([0, 1, 3, 4, 7, 8].map(S.recheckCount), [0, 1, 3, 3, 3, 3]);
+test('recheck: the bottom half of the children screened with complete results (Dec 12; was the bottom three)', () => {
+  assert.deepEqual([0, 1, 3, 4, 7, 8, 12, 13].map(S.recheckCount), [0, 0, 1, 2, 3, 4, 6, 6]);   // kindergarten demo: 12 screened → 6
   const c = S.classSummary([full(1, [5, 1, 1, 1, 1]), full(2, [2, 0, 0, 0, 0]), full(3, [4, 1, 1, 0, 1]), full(4, [3, 1, 0, 0, 0])]);
-  assert.equal(c.recheck_count, 3);
-  assert.deepEqual(c.students.map(r => r.recheck_selected), [false, true, true, true]);
+  assert.equal(c.recheck_count, 2);
+  assert.deepEqual(c.students.map(r => r.recheck_selected), [false, true, false, true]);
   assert.deepEqual(c.students.map(r => r.recheck_rank), [4, 1, 3, 2]);
 });
 test('recheck: ties at the cut broken by fewer independent responses, then receptive vocabulary', () => {
   const a = full(1, [3, 1, 1, 0, 0]), b = { ...full(2, [3, 1, 1, 0, 0]), a3_support: 'prompt' }, c = full(3, [5, 1, 1, 1, 1]), d = full(4, [1, 0, 1, 0, 0]), e = full(5, [2, 0, 1, 0, 0]);
-  const s = S.classSummary([a, b, c, d, e]);
-  assert.deepEqual(s.students.map(r => r.recheck_selected), [false, true, false, true, true]);
+  const s = S.classSummary([a, b, c, d, e, full(6, [5, 1, 1, 1, 1]), full(7, [5, 1, 1, 1, 1])]);   // 7 screened → 3
+  assert.deepEqual(s.students.map(r => r.recheck_selected), [false, true, false, true, true, false, false]);
 });
 test('recheck: incomplete records are never ranked; the teacher may add or remove', () => {
   const s = S.classSummary([full(1, [5, 1, 1, 1, 1]), { student_no: 2, a1: 0, a2: 0, a3: 0, a4: 0, a5_status: 'no_response' },
@@ -199,7 +199,7 @@ test('recheck: incomplete records are never ranked; the teacher may add or remov
   assert.equal(s.students[3].recheck_selected, true);
 });
 test('recheck: the same screen again, recorded on its own (rq rows → r-fields)', () => {
-  const rec = { ...full(1, [2, 0, 0, 0, 0]), a1_status: 'attempted', a2_status: 'attempted', a3_status: 'attempted', a4_status: 'attempted', a5_status: 'attempted' };
+  const rec = { ...full(1, [2, 0, 0, 0, 0]), a1_status: 'attempted', a2_status: 'attempted', a3_status: 'attempted', a4_status: 'attempted', a5_status: 'attempted', recheck_pick: true };   // a class of one: the teacher adds the child
   rec.rq3 = ['C', 'C', 'C', 'I', 'C']; rec.rq4 = ['C', 'C', 'C', 'I', 'I']; rec.rq5 = ['C']; rec.rq6 = ['I'];
   S.applyRows(rec, false, true);
   let r = S.classSummary([rec]).students[0];
@@ -277,19 +277,19 @@ test('class summary', () => {
   assert.deepEqual(c.level_counts, { 1: 1, 2: 3, 3: 0 });   // #1 no direction, #3 said 1 word, #5 direction not given
   assert.equal(c.needs_teacher_level, 0);
   assert.equal(c.class_level, 2);
-  assert.equal(c.recheck_complete, 3); assert.equal(c.recheck_count, 3);
-  assert.deepEqual(c.rescreen_list, [0, 1, 2]);  // the bottom three of the three with complete results
+  assert.equal(c.recheck_complete, 3); assert.equal(c.recheck_count, 1);
+  assert.deepEqual(c.rescreen_list, [1]);  // the bottom half of the three with complete results: #2 (total 0)
   assert.equal(c.stop_percent, 57.1);            // 4 of 7
   assert.deepEqual(c.flag_counts, { preteach_words: 1, sound_game: 2, needs_model: 1 });   // #2 (0 words); #5 now shows all 5
   assert.deepEqual(c.teacher_flag_counts, { zero_total: 1, set_level: 1 });
   assert.equal(c.students[3].complete, false);
   assert.deepEqual(c.students[3].missing, [5, 6, 7]);
-  assert.equal(c.students[0].recheck_selected, true);
+  assert.equal(c.students[0].recheck_selected, false); assert.equal(c.students[1].recheck_selected, true);
   assert.equal(c.students[1].rescreen_done, false);
 });
 
 test('sequencing picker calls recheck students first', () => {
-  assert.deepEqual(S.pickerOrder([roster[2], roster[0], roster[3], roster[1]]), [0, 1, 3, 2]);
+  assert.deepEqual(S.pickerOrder([roster[2], roster[0], roster[3], roster[1]]), [3, 0, 1, 2]);
 });
 
 test('CSV: column order, no names, statuses, blanks for not scored, recheck and comprehension check', () => {
@@ -306,7 +306,7 @@ test('CSV: column order, no names, statuses, blanks for not scored, recheck and 
   assert.equal(r1.item5_steps, '1'); assert.equal(r1.item5_status, 'Attempted-incorrect'); assert.equal(r1.item5_assistance, 'Prompt');
   assert.equal(r1.total, '10'); assert.equal(r1.start_level, '2'); assert.equal(r1.level_reason, 'two-step direction not yet');   // 5 + 4 words + 0 + 0 + 1; no two-step direction
   assert.equal(r1.collected, 'Live demonstration'); assert.equal(r1.screener, 'Assistant');
-  assert.equal(r1.recheck_selected, 'yes');
+  assert.equal(r1.recheck_selected, 'no');   // bottom half of 3 screened = 1: only #2
   const r2 = row(2);
   assert.equal(r2.engagement_note, '"tired, said ""later"""');
   assert.equal(r2.notes, 'item 3: distracted; item 6: did not want to take part');
@@ -329,4 +329,19 @@ test('old 0–3 scores on a device do not break the class summary', () => {
   assert.equal(c.students[0].complete, false);
   assert.equal(c.screened, 1);
   assert.ok(S.toCSV([{ student_no: 1, a1: 3, a2: 2 }]).startsWith('student_no,'));
+});
+
+// Dec 12 kindergarten demo: 12 children screened that day → the 6 lowest are rechecked; absent or unfinished ones never count
+test('recheck: 12 screened on the day → the bottom 6; children not screened are left out', () => {
+  const totals = [[5, 1, 1, 1, 1], [1, 0, 0, 0, 0], [4, 1, 1, 1, 1], [0, 0, 0, 0, 0], [3, 1, 1, 0, 1], [2, 0, 1, 0, 0],
+    [5, 1, 1, 1, 0], [2, 1, 0, 0, 0], [4, 1, 0, 1, 1], [3, 0, 0, 0, 0], [5, 0, 1, 1, 1], [1, 1, 0, 0, 0]];
+  const recs = [...totals.map((a, i) => full(i + 1, a)), { student_no: 13 }, { student_no: 14, a1: 2, a2: 0 }];   // #13 absent, #14 not finished
+  const c = S.classSummary(recs);
+  assert.equal(c.recheck_complete, 12); assert.equal(c.recheck_count, 6);
+  const picked = c.students.map((r, i) => r.recheck_selected ? i + 1 : null).filter(Boolean);
+  assert.equal(picked.length, 6);
+  const tot = recs.map(r => S.student(r).start_total);
+  const worstUnpicked = Math.min(...c.students.map((r, i) => !r.recheck_selected && tot[i] !== null ? tot[i] : 99));
+  for (const n of picked) assert.ok(tot[n - 1] <= worstUnpicked, `#${n} picked with ${tot[n - 1]}, someone lower (${worstUnpicked}) left out`);
+  assert.ok(!picked.includes(13) && !picked.includes(14));
 });

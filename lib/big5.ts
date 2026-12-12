@@ -72,8 +72,14 @@ export const QC_B5: Record<string, string> = { a1: 'ol3', a2: 'ol2', a3: 'ol1', 
 export const QC_ITEM: Record<string, number> = { a1: 3, a2: 4, a3: 5, a4: 6, a5: 7, bonus: 8 };
 /** Comprehension check items (Dec 1 Assessment Center) → Big 5 indicators. */
 export const COMP_B5: Record<string, string> = { C0: 'cp3', C1: 'cp3', C2: 'cp4', C3: 'cp4', C4: 'ol4' };
-export const COMP_LABEL: Record<string, string> = { C0: 'identifies a story character', C1: 'identifies the lost object', C2: 'recalls a story event',
+export const COMP_LABEL: Record<string, string> = { C0: 'identifies a story character', C1: 'identifies who or what is missing', C2: 'recalls a story event',
   C3: 'sequences story pictures', C4: 'communicates how someone helped' };
+/** A comprehension item in the active story's words (comp.itemLabels in the board content, e.g. kindergarten C1 "who the
+ * boy is looking for"); the story-neutral label where no content is loaded. Dec 12: C1 said "lost object" (The Lost Phone). */
+export function compLabel(k: string): string {
+  const l = (globalThis as { WEHELP?: { comp?: { itemLabels?: Record<string, string> } } }).WEHELP?.comp?.itemLabels?.[k];
+  return l ? l.charAt(0).toLowerCase() + l.slice(1) : COMP_LABEL[k];
+}
 export const OBS_TO_B5: Record<string, B5Status> = { ok: 'obs', sup: 'emg', no: 'not' };
 /** One initial-screen score → Big 5 status. Item 3: all 5 words observed, 3–4 emerging. Items 4–7: 1 point is
  * observed, or emerging when the screener recorded that it needed a prompt or a model. */
@@ -114,7 +120,7 @@ export function todayEvidence(s: LiveStudent): Record<string, Evidence> {
   if (b8?.items) for (const [k, ind] of Object.entries(COMP_B5)) {
     const m = b8.items[k]; if (!m || (m.score !== '1' && m.score !== '0')) continue;
     const st: B5Status = m.score === '0' ? 'not' : !m.support || m.support === 'Independent' || m.support === 'Not applicable' ? 'obs' : 'emg';
-    add(ind, st, `Comprehension check · ${COMP_LABEL[k]}`);
+    add(ind, st, `Comprehension check · ${compLabel(k)}`);
   }
   // the teacher's own checklist mark (child record → Big 5) always wins over automatic evidence
   for (const [ind, st] of Object.entries(s.b5 || {})) if (INDICATOR[ind] && st) out[ind] = { ind, status: st, source: 'Teacher observation' };

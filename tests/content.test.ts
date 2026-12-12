@@ -36,3 +36,11 @@ test('kindergarten: the Today note has no 8th grade line and a live date', () =>
   assert.match(W.notes.intro[1], /\{date\}/);
   assert.doesNotMatch(W.notes.comp[1], /Lily|phone/);
 });
+
+test('kindergarten: the comprehension check questions are about the mall story, not the lost phone', () => {
+  const W = load('k');
+  for (const k of ['C0', 'C1', 'C2', 'C3', 'C4']) {
+    assert.doesNotMatch(W.comp.asks[k] + ' ' + W.comp.itemLabels[k], /lost|phone|Lily/i, k);
+  }
+  assert.match(W.comp.asks.C1, /looking for/);
+});
