@@ -154,7 +154,6 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
       <section className={'xd-std with-use' + (showPre ? ' with-pre' : '')} aria-label="Standards in this part">
         <div className="xd-std-h">
           <h2>Department of Education standards in this part</h2>
-          <p>Puerto Rico Department of Education (DEPR) kindergarten standards: English Program, Español and Social Studies. SEL and executive function are recorded separately. Each card counts the children with a record for it today.</p>
         </div>
         <div className="xd-std-cards">
           {stdCards.length ? stdCards.slice(0, showPre ? 2 : 4).map(s => <StdCardView key={s.code + s.role} s={s} here={here.length}
@@ -206,7 +205,8 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
             </dl> : <>   {/* a record stored before Dec 12: no parts */}
               {latest.child ? <b className="xd-l-kid">{childLabel(latest.child)}</b> : null}
               <p className="xd-l-what">{latest.what}</p>
-              <span className="xd-l-goal">{latest.align}</span></>}
+              {(() => { const codes = (latest.align.match(/K\.[A-Z0-9.]+[a-zA-Z]?/g) || []).map(c => c.replace(/\.$/, '')).filter(c => DEPR[c]);   // older records: the codes in the text, hoverable too
+                return codes.length ? <span className="xd-l-goal xd-l-codes">{codes.map(code => <StdTip key={code} code={code} />)}</span> : <span className="xd-l-goal">{latest.align}</span>; })()}</>}
           </div> : <p className="xd-empty">Each record an adult makes on an iPad or phone appears here.</p>}
         </aside>
       </section>
