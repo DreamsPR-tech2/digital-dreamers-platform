@@ -1639,3 +1639,17 @@ header{grid-template-columns:auto auto minmax(0,1fr);gap:36px}
 .panel .head{position:relative}
 .panel.active .head::after{content:"NOW";position:absolute;right:12px;bottom:-12px;z-index:100;background:var(--yellow);color:var(--charcoal);font-weight:800;font-size:15px;padding:4px 13px;border-radius:999px;letter-spacing:.06em;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap;pointer-events:none;animation:badgeIn .45s ease .3s both,pulse 1.6s ease-in-out .75s infinite}
 @media (prefers-reduced-motion: reduce){.panel.active .head::after{animation:none}}
+
+/* Brain Break "How do you feel now?", open (Dec 12): laid out like Today's feelings check-in. No answered total; the
+   friends centred across the box; each face is the picture on top, then the key number, the name (English over
+   Spanish) and its own answer counter in one row. */
+.panel.big .bb-check .ftotal{display:none}
+.panel.big .bb-check .faces{gap:10px;justify-content:center;max-width:1100px}
+.panel.big .bb-check .face{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:8px;padding-left:0;padding-right:0}
+.panel.big .bb-check .face .fig{grid-column:1 / -1;grid-row:1;justify-self:center}
+.panel.big .bb-check .face img.fig.art{height:min(230px,42cqh)}
+.panel.big .bb-check .face .bi{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center}
+.panel.big .bb-check .face .bi>b,.panel.big .bb-check .face .bi>i{display:block;height:26px;line-height:26px}
+.panel.big .bb-check .face .bi>i{font-size:.78em}
+.panel.big .bb-check .face .k{position:static;grid-column:1;grid-row:2;justify-self:end;align-self:center}
+.panel.big .bb-check .face .cnt{position:static;grid-column:3;grid-row:2;justify-self:start;align-self:center;min-width:40px;height:40px;padding:0 10px;font-size:22px;line-height:40px;border-radius:999px}
