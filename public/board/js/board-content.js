@@ -36,8 +36,8 @@ window.WEHELP = {
     // order (Dec 11): happy, sad, calm, excited, mad, so the feelings are mixed up rather than grouped (keys 1–5 follow it)
     { id: 'happy',   en: 'Happy',   es: 'Feliz',      img: 'img/feel-happy.png', art: 'img/emo-happy.png' },
     { id: 'sad',     en: 'Sad',     es: 'Triste',     img: 'img/feel-sad.png', art: 'img/emo-sad.png' },
-    { id: 'calm',    en: 'Calm',    es: 'Tranquilo',  img: 'img/feel-calm.png', art: 'img/emo-calm.png' },
-    { id: 'excited', en: 'Excited', es: 'Emocionado', img: 'img/feel-excited.png', art: 'img/emo-excited.png' },
+    { id: 'calm',    en: 'Calm',    es: 'Tranquila',  img: 'img/feel-calm.png', art: 'img/emo-calm.png' },
+    { id: 'excited', en: 'Excited', es: 'Emocionada', img: 'img/feel-excited.png', art: 'img/emo-excited.png' },
     { id: 'mad',     en: 'Mad',     es: 'Enojado',    img: 'img/feel-mad.png', art: 'img/emo-mad.png' }
   ],
   weekdays: [
@@ -75,19 +75,19 @@ window.WEHELP = {
   ],
   bbCheck: [
     { id: 'happy', en: 'Happy', es: 'Feliz' }, { id: 'sad', en: 'Sad', es: 'Triste' },
-    { id: 'mad', en: 'Mad', es: 'Enojado' }, { id: 'calm', en: 'Calm', es: 'Tranquilo' }
+    { id: 'mad', en: 'Mad', es: 'Enojado' }, { id: 'calm', en: 'Calm', es: 'Tranquila' }
   ],
   bbReady: { en: 'Congratulations! You are ready to learn!', es: '¡Felicidades! ¡Están listos para aprender!', img: 'img/illo-ready-trio.png' },
   brainBreaks: [
     { id: 'simon',     en: 'Simon Says',          es: 'Simón dice',              art: 'img/bb-simon.png', wide: true,   // the three friends listening (Dec 11); a wide picture
-      how: 'Move only when Simon says!', howEs: '¡Muévete solo cuando Simón lo dice!',
+      how: 'Move only when Simon says!', howEs: '¡Muévete sólo cuando Simón lo dice!',
       when: 'When the class is calm', time: 'Until the teacher taps Finish', timeEs: 'Hasta que la maestra termine' },
     { id: 'fivefinger', en: 'Finger Breathing',   es: 'Respiración con los dedos', art: 'img/bb-fivefinger.png',   // Lily and Pep tracing their fingers (Dec 11)
       how: 'Up: breathe in. Down: out.', howEs: 'Sube: inhala. Baja: exhala.',
       when: 'When the class is excited', time: '5 fingers', timeEs: '5 dedos' },
     { id: 'march',     en: 'Marching in Place',  es: 'Marchar en el lugar',     img: 'img/bb-march-v2.jpg', art: 'img/ov-bella-march.png',
       frames: [['img/illo-march-st-1.png', 'img/illo-march-st-2.png', 'img/illo-march-st-3.png'], ['img/illo-march-se-1.png', 'img/illo-march-se-2.png', 'img/illo-march-se-3.png']],
-      how: 'Lift one knee, then switch.', howEs: 'Levanta una rodilla y cambia.',
+      how: 'Lift one knee, then lift the other knee.', howEs: 'Levanta una rodilla y después levanta la otra.',
       when: 'When the class is tired', time: '1 minute', timeEs: '1 minuto' }
   ],
 

@@ -26,7 +26,7 @@ test('the board uses the same rule (bbFirst in board.js)', () => {
 test('each activity tap is evidence for its standard', () => {
   for (const o of Object.values(BB_OBS)) assert.ok(DEPR[o.code], o.code);
   const r = deprStatus({ obs: { 'bb-march': 'ok', 'bb-simon': 'sup', ready: 'ok' } });
-  assert.equal(r['K.LS.1.1b'].mark, 'met');           // marching: both steps, "Lift one knee, then switch"
+  assert.equal(r['K.LS.1.1b'].mark, 'met');           // marching: both steps, "Lift one knee, then lift the other knee"
   assert.equal(r['K.LS.4.1'].mark, 'sup');            // Simon Says: the action for the English word
   assert.equal(r['K.CR1.1.E'], undefined);            // inhibitory control comes from STOP in Move together, not Simon Says
 });

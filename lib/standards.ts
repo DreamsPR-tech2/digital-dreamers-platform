@@ -136,7 +136,7 @@ export const SOURCE_DEPR: Record<string, string[]> = {
   // Brain Break (Dec 11, lib/brainbreak.ts): one mark per child during each activity
   'obs:bb-simon': ['K.LS.4.1'],            // Simon Says: does the right action for the English word (understands spoken language)
   'obs:bb-fivefinger': ['K.P.1'],          // finger breathing: uses a calming strategy (self-management), an observation
-  'obs:bb-march': ['K.LS.1.1b'],           // marching: follows both steps, "Lift one knee, then switch" (a two-step direction)
+  'obs:bb-march': ['K.LS.1.1b'],           // marching: follows both steps, "Lift one knee, then lift the other knee" (a two-step direction)
   // The Closing exit ticket gives evidence on the day's main standard (Unit_Map), passed in by fromRecords.
   'obs:close': [],
   'obs:read': ['K.R.3.1L'],                // who helps, where they meet, what happens
