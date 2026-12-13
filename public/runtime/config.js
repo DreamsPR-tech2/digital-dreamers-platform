@@ -5,9 +5,13 @@
  * A device can also be connected from Portal → Setup without editing this file.
  */
 window.WEHELP_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
-  sessionDate: '2026-12-01'
+  // Team project dreams-team, hard-coded (Dec 13): every device that opens the site is connected, no Setup → Sync or #setup link needed.
+  supabaseUrl: 'https://ozlysudtjslyozldfujp.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96bHlzdWR0anNseW96bGRmdWpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDEzMTcsImV4cCI6MjExMjc3NzMxN30.mGLJrFKGg-GbkllfYQNL5BRkphbtsowNeA8a3H80Yz0',
+  sessionDate: '2026-12-01',
+  // Pinned class (Dec 13): every device works in this one room, whatever room it had saved before. Set to null to
+  // go back to choosing rooms on /start/.
+  pinnedClass: { site: 'San Agustín', date: '2026-12-14', className: 'Kindergarten' }
 };
 (function(){ // a class link from "Set up a class" (/start/): #setup=<base64url JSON { sb: { url, key }, bp: 0|1 }>
   // Applies the team database connection (if this device has none yet) and the class settings, then drops the hash.
@@ -24,7 +28,8 @@ window.WEHELP_CONFIG = {
 })();
 (function(){ // the room (class) this device works in: one saved session per school/site and date (Set up a class).
   // None chosen: the session for the configured date, exactly as before.
-  try{ var c = JSON.parse(localStorage.getItem('dreams-platform:class:v1') || 'null');
+  try{ var c = window.WEHELP_CONFIG.pinnedClass || JSON.parse(localStorage.getItem('dreams-platform:class:v1') || 'null');
+    if(window.WEHELP_CONFIG.pinnedClass) localStorage.setItem('dreams-platform:class:v1', JSON.stringify(c));
     if(c && c.site && /^\d{4}-\d{2}-\d{2}$/.test(c.date) && !window.WEHELP_CONFIG.demo){
       window.WEHELP_CONFIG.classRoom = { site: String(c.site), date: c.date, className: c.className || '' };
       window.WEHELP_CONFIG.sessionDate = c.date;
