@@ -69,7 +69,7 @@ window.WEHELP = {
   // breathing, Tired → marching in place. `obs` is the one thing the teacher marks per child during that activity.
   // MEDIA: Simon Says uses the three friends listening; finger breathing uses Lily and Pep tracing their fingers.
   bbMoods: [
-    { id: 'calm',    en: 'Calm',    es: 'Tranquilos', bb: 'simon',      img: 'img/bb-mood-calm.png' },      // Bella meditating
+    { id: 'calm',    en: 'Calm',    es: 'Tranquila',  bb: 'simon',      img: 'img/bb-mood-calm.png' },      // Bella meditating
     { id: 'excited', en: 'Excited', es: 'Emocionados', bb: 'fivefinger', img: 'img/bb-mood-excited.png' },   // Lily jumping
     { id: 'tired',   en: 'Tired',   es: 'Cansados',   bb: 'march',      img: 'img/bb-mood-tired.png' }      // Pep yawning
   ],

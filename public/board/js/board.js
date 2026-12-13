@@ -904,7 +904,7 @@
     if(id==='intro'){
       if(kl==='d'){ nextDatePiece(); return true; }
       if(k==='ArrowRight'){ stepIntroPart(1); return true; } if(k==='ArrowLeft'){ stepIntroPart(-1); return true; } }
-    if(id==='ready'){   // Dec 11: grid 1-3 picks a mood (P = the data's pick); in the activity F finishes; in the check 1-4 counts a face
+    if(id==='ready'){   // Dec 11: grid 1-3 picks a mood (P = the data's pick; S, Space or Enter starts it); in the activity F finishes; in the check 1-4 counts a face
       var ph = state.bbf.phase;
       if(ph==='check'){ if(num && num<=C.bbCheck.length){ bbFeel(C.bbCheck[num-1].id, 1); return true; } if(kl==='a'){ bbAgain(); return true; } if(kl==='f'){ bbFinish(); return true; } }
       else if(ph==='act'){ if(kl==='f'){ bbDone(); return true; } }
@@ -944,7 +944,10 @@
     if(MIRROR) return;
     if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || e.metaKey || e.ctrlKey) return;
     var k = e.key, kl = k.toLowerCase();
-    if(k==='Enter'){ e.preventDefault(); if(!e.repeat) expand(); return; }
+    if(k==='Enter'){ e.preventDefault(); if(e.repeat) return;
+      // Brain Break (Dec 13): once the pick has landed on a mood, Enter opens that activity (as S / Space do)
+      if(pres.mode==='expanded' && boxAt(state.cur).id==='ready' && state.bbf.phase==='chosen'){ bbGo(); return; }
+      expand(); return; }
     if(kl==='b'){ e.preventDefault(); if(!e.repeat) collapse(); return; }
     if(kl==='n' && !e.repeat){ state.notes = !state.notes; render(); return; }
     if(kl==='l' && !e.shiftKey && !e.repeat){ setFlow(); return; }
