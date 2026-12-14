@@ -5,7 +5,7 @@
  *  Tomorrow's board settings still come from lib/tomorrow.ts (reader level, Brain Break, where Learn with Pep starts). */
 import Link from 'next/link';
 import Shell, { isObserver, leadOnly } from '@/components/Shell';
-import { C, comp, St, students, summary, useRuntime } from '@/lib/runtime';
+import { C, comp, isScreened, St, students, summary, useRuntime } from '@/lib/runtime';
 import { useTomorrow } from '@/lib/useTomorrow';
 import { Ico, toast } from '@/components/ui';
 import EnginePlan from '@/components/EnginePlan';
@@ -31,7 +31,7 @@ function Tomorrow() {
     s.send('setWord', B.word); s.send('setLetter', B.letter); s.send('goto', 1); toast('Board set up for tomorrow');
   };
   const collected: [string, string][] = [
-    ['Children here', `${here.length} of ${list.length}`], ['Initial screens', `${sm.screened} of ${here.length}`],
+    ['Children here', `${here.length} of ${list.length}`], ['Initial screens', `${sm.screened} of ${here.filter(isScreened).length}`],
     ['Comprehension checks', `${here.filter(s => comp(s).complete).length} of ${here.length}`],
     ['STOPs marked', `${here.reduce((a, s) => a + (s.stop || []).filter(Boolean).length, 0)}`], ['Rechecks', `${sm.rechecked} of ${sm.recheck_count}`],
   ];

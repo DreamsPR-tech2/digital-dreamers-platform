@@ -11,7 +11,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import AssessNav from '@/components/AssessNav';
-import { given, meName, result, setField, St, students, summary, teacherFlagText, useRuntime, type RowMark, type ScreenItem, type Student, TOT, profile } from '@/lib/runtime';
+import { given, meName, result, screenList, setField, St, students, summary, teacherFlagText, useRuntime, type RowMark, type ScreenItem, type Student, TOT, profile } from '@/lib/runtime';
 import { flagText } from '@/lib/runtime';
 import { INDICATOR, QC_B5, STATUS_ICON, todayEvidence, domainOf } from '@/lib/big5';
 import { fillQuickCheck, sampleReady } from '@/lib/sample';
@@ -74,7 +74,7 @@ function status(s: Student) {
 }
 
 function Roster() {
-  const router = useRouter(), sm = summary(), list = students(), d = St().get();
+  const router = useRouter(), sm = summary(), list = screenList(), d = St().get();   // Dec 14: only the children who take the screen
   return (
     <div className="stack">
       <AssessNav current="primary" />

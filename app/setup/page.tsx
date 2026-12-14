@@ -42,7 +42,7 @@ function TeamSetup() {
     const { rows, bad } = parseRoster(roster);   // a * after a name = assessed (Dec 12); no * anywhere = everyone
     if (bad.length) { toast(`Check line ${bad.join(', ')} (number, name; numbers can’t repeat)`); return; }
     St().replaceRoster(rows.map(r => [r.no, r.name, r.assess])); setRoster(rosterText(classList()));
-    toast(`Roster saved: ${rows.length} children, ${rows.filter(r => r.assess).length} assessed`);
+    toast(`Roster saved: ${rows.length} children, ${rows.filter(r => r.assess).length} take the initial screen`);
   };
   return (
     <div className="stack" style={{ maxWidth: 860 }}>
@@ -53,7 +53,7 @@ function TeamSetup() {
       <div className="card pad stack sm"><h3>Session</h3><div className="g2">
         <label className="f">Date<input type="date" defaultValue={d.session.date} onChange={e => { const v = e.target.value; St().update(x => { x.session.date = v; }); toast('Date saved'); }} /></label>
         <label className="f">Classroom teacher<input type="text" defaultValue={d.session.teacher} onBlur={e => { const v = e.target.value.trim(); St().update(x => { x.session.teacher = v; }); toast('Saved'); }} /></label></div></div>
-      <div className="card pad stack sm"><h3>Roster</h3><p className="small muted">One child per line: number, then first name. Put a * after the name of each child to assess (no * anywhere = everyone is assessed), or use the switches below. Scores stay with a child as long as the number and name don’t change. Children whose names match a platform profile show their history; anyone else starts fresh from today.</p>
+      <div className="card pad stack sm"><h3>Roster</h3><p className="small muted">One child per line: number, then first name. Put a * after the name of each child who takes the initial screen (no * anywhere = everyone does), or use the switches below. Scores stay with a child as long as the number and name don’t change. Children whose names match a platform profile show their history; anyone else starts fresh from today.</p>
         <textarea rows={10} value={roster} onChange={e => setRoster(e.target.value)} />
         <div className="row"><button type="button" className="btn pri" onClick={save}>Save roster</button></div>
         <AssessRoster onChange={() => setTimeout(() => setRoster(rosterText(classList())), 0)} /></div>

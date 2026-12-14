@@ -1663,3 +1663,41 @@ header{grid-template-columns:auto auto minmax(0,1fr);gap:36px}
 .panel:not(.big) .bb-check .face img.fig.art{height:clamp(30px,42cqh,140px)}
 .panel:not(.big) .bb-check .face .bi{font-size:clamp(9px,5.5cqh,16px)}
 .panel:not(.big) .bb-check .face .bi>i{font-size:.8em}
+
+/* Today's feelings, open on their own (Dec 14): everything sized to the box's height, so on a wide, short screen the
+   question, all five friends, their names and counters stay inside the box (they were cut off top and bottom). */
+.panel.big .intro[data-part="feel"] .ifeel{container-type:size;justify-content:space-evenly;gap:2cqh;padding-top:1.5cqh;padding-bottom:1.5cqh}
+.panel.big .intro[data-part="feel"] .ifeel .ititle{font-size:clamp(16px,6.2cqh,34px);padding:.8cqh 40px}
+.panel.big .intro[data-part="feel"] .feel-ray{height:clamp(20px,7cqh,40px)}
+.panel.big .intro[data-part="feel"] .faces{flex:0 1 auto;min-height:0;align-items:end}
+.panel.big .intro[data-part="feel"] .face img.fig.art{height:min(230px,50cqh)}
+.panel.big .intro[data-part="feel"] .face .bi{font-size:clamp(13px,3.7cqh,20px)}
+.panel.big .intro[data-part="feel"] .face .bi>b,.panel.big .intro[data-part="feel"] .face .bi>i{height:clamp(16px,4.8cqh,26px);line-height:clamp(16px,4.8cqh,26px)}
+.panel.big .intro[data-part="feel"] .face .cnt{min-width:clamp(28px,7.5cqh,40px);height:clamp(28px,7.5cqh,40px);line-height:clamp(28px,7.5cqh,40px);font-size:clamp(15px,4cqh,22px)}
+.panel.big .intro[data-part="feel"] .face{row-gap:1cqh}
+
+/* Who is here? with a whole class (Dec 14): the names fill the space in as many columns as makes them biggest
+   (fitNames in board.js sets the rows); no person icons, no picture under the list */
+.alist{grid-auto-columns:minmax(0,1fr)}
+.intro.named .alist{flex:1 1 0}
+.panel:not(.big) .intro.named .attn .bi{display:none}
+.panel:not(.big) .intro.named .iatt .ititle .bi>i{display:none}
+
+/* Today's calendar on the whole board (Dec 14): the month shrinks to the box, so every week shows (the last weeks
+   were cut off) */
+.panel:not(.big) .ical .mgrid{flex:1 1 0;min-height:0}
+.panel:not(.big) .ical .mhead{padding:0 6px;font-size:10px;line-height:1.25}
+.panel:not(.big) .ical .mhead .bi i{display:none}
+.panel:not(.big) .ical .days{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr);align-items:center}
+.panel:not(.big) .ical .d{width:auto;height:100%;max-height:17px;min-height:0;font-size:min(11px,1.6vh)}
+/* the same when the box is open (Dec 14): Today's two parts side by side, or the date on its own, on a short screen */
+.panel.big .ical .mgrid{flex:1 1 0;min-height:0}
+.panel.big .ical .days{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr);align-content:stretch;align-items:center}
+.panel.big .ical .d{width:auto;height:100%;max-height:30px;min-height:0;font-size:min(15px,2.2vh)}
+.panel.big .ical .rows6 .d{max-height:26px}
+.panel.big .intro[data-part="all"] .date-girl{height:min(128px,11vh)}
+.panel.big .intro[data-part="all"] .mhead{padding:2px 8px;line-height:1.15}
+.panel.big .intro[data-part="all"] .wk{padding:1px 0;line-height:1.1}
+
+/* Comprehension, Who helped? (Dec 14): the police officer's photo is a tall portrait; show the top so her face is in the card */
+.pk img.media[src*="helper-police"]{object-position:50% 12%}

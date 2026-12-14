@@ -76,7 +76,7 @@ function Start() {
     if (bad.length) { toast(`Check line ${bad.join(', ')} (number, name; numbers can’t repeat)`); return; }
     if (!rows.length) { toast('Add at least one child'); return; }
     St().replaceRoster(rows.map(r => [r.no, r.name, r.assess])); setRoster(rosterText(classList()));
-    toast(`Roster saved: ${rows.length} children, ${rows.filter(r => r.assess).length} assessed`);
+    toast(`Roster saved: ${rows.length} children, ${rows.filter(r => r.assess).length} take the initial screen`);
   };
   // Done with the class: everything is already saved as it is recorded (in the team database, or on this device). This
   // also downloads a copy of the lesson records (student numbers only, no names), marks the room saved in Your rooms,
@@ -137,7 +137,7 @@ function Start() {
       </div></section>
 
       <section className="card pad stack sm"><h2 className="stepttl"><i>2</i>Roster <span className="muted small">{kids.length} saved</span></h2>
-        <p className="small muted">One child per line: number, then first name. Put a * after the name of each child to assess (no * anywhere = everyone is assessed), or use the switches below. Scores stay with a child as long as the number and name don’t change.</p>
+        <p className="small muted">One child per line: number, then first name. Put a * after the name of each child who takes the initial screen (no * anywhere = everyone does), or use the switches below. Scores stay with a child as long as the number and name don’t change.</p>
         <textarea rows={9} value={roster} onChange={e => setRoster(e.target.value)} placeholder={'1, Name\n2, Name'} />
         <div className="row"><button type="button" className="btn pri" onClick={saveRoster}>Save roster</button>
           {kids.length ? <span className="small muted">Saved: {kids.map(s => s.name).join(', ')}</span> : null}</div>

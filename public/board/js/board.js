@@ -164,7 +164,7 @@
     // the part chosen on the iPad (attend, date) fills the box, or 'all' shows both.
     intro: function(){
       return '<div class="intro" id="intro">'
-        + '<section class="isec iatt"><h4 class="ititle">'+bi(C.attendance.en, C.attendance.es)+'</h4><ol class="alist" id="alist"></ol><div class="att" id="att"></div><div class="attn" id="attN"></div><img class="i-ready" src="img/illo-ready-trio.png" alt=""></section>'
+        + '<section class="isec iatt"><h4 class="ititle">'+bi(C.attendance.en, C.attendance.es)+'</h4><ol class="alist" id="alist"></ol><div class="att" id="att"></div><div class="attn" id="attN"></div></section>'
         + '<section class="isec ifeel"><div class="feel-q"><img class="feel-ray" src="img/rays-left-yellow.svg" alt=""><h4 class="ititle">'+bi(C.feelAsk.en, C.feelAsk.es)+'</h4><img class="feel-ray" src="img/rays-right-yellow.svg" alt=""></div>'+feelFaces('start')+'</section>'
         + '<section class="isec ical" id="iDate" data-act="date"><div class="qrow"><div class="date-ask"><img class="date-girl" src="img/illo-date-girl.png" alt=""><span class="date-bub">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</span></div><h4 class="ititle date-txt">'+bi('What is the date?', '¿Cuál es la fecha de hoy?')+'</h4>'
         +   '<div class="dval"><b><span class="f f1" data-s="1">'+esc(D.weekday)+',</span><span class="f2"><span class="f" data-s="2">'+esc(D.month)+'</span> <span class="f" data-s="3">'+D.day+',</span> <span class="f" data-s="4">'+D.year+'</span></span></b>'
@@ -335,19 +335,28 @@
     var grew = lastAtt && here > +lastAtt.split('/')[0];
     // Names (sent by the iPad as each child is marked here) are written onto the list; with no names, person icons.
     $('#intro').classList.toggle('named', names.length > 0);
-    var list = $('#alist'), rows = names.length > 8 ? Math.ceil(names.length/2) : Math.max(names.length, 8);
-    list.style.gridTemplateRows = 'repeat('+rows+', minmax(0, 1fr))';
-    list.classList.toggle('two', names.length > 8);
+    // Dec 14: every name is drawn in a box only as wide as the longest name, and fitNames picks the number of columns
+    // that makes the names biggest in the space the list has (22 children: 4 columns on the open box).
+    var list = $('#alist'), vw = Math.min(300, 10 + 21*names.reduce(function(m, n){ return Math.max(m, n.length); }, 3));
+    list.dataset.n = names.length; list.dataset.vw = vw;
     list.innerHTML = names.map(function(n){
-      var isNew = lastAtt !== '' && lastNames.indexOf(n) < 0, long = n.length > 11;
-      return '<li'+(isNew?' class="draw"':'')+'><svg viewBox="0 0 300 46" preserveAspectRatio="xMinYMid meet" aria-label="'+esc(n)+'"><text x="4" y="35"'+(long?' textLength="290" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(n)+'</text></svg></li>';
+      var isNew = lastAtt !== '' && lastNames.indexOf(n) < 0, long = n.length > 13;
+      return '<li'+(isNew?' class="draw"':'')+'><svg viewBox="0 0 '+vw+' 46" preserveAspectRatio="xMinYMid meet" aria-label="'+esc(n)+'"><text x="4" y="35"'+(long?' textLength="'+(vw-10)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(n)+'</text></svg></li>';
     }).join('');
     lastNames = names.slice();
-    var icons = ''; for(var i=0;i<Math.min(total, 30);i++) icons += '<span class="p'+(i<here?' in':'')+(grew && i===here-1?' pop':'')+'">'+PERSON+'</span>';
-    $('#att').innerHTML = icons;
+    fitNames();
+    $('#att').innerHTML = '';   // Dec 14: no person icons (22 grey figures crowded the box before anyone was marked)
     $('#attN').innerHTML = '<span class="big'+(grew?' pop':'')+'">'+here+'</span>'+bi(here===1?'student is here':'students are here', here===1?'el estudiante que está aquí':'los estudiantes que están aquí');
     lastAtt = key;
   }
+  function fitNames(){ var list = $('#alist'); if(!list) return;
+    if(!list._ro && window.ResizeObserver){ list._ro = new ResizeObserver(fitNames); list._ro.observe(list); }   // refit when the box opens or closes
+    var n = +list.dataset.n || 0, vw = +list.dataset.vw || 300;
+    if(!n){ list.style.gridTemplateRows = ''; return; }
+    var W = list.clientWidth, H = list.clientHeight, gap = 14, best = 1, bs = 0;
+    if(!W || !H) return;
+    for(var c = 1; c <= 6; c++){ var rows = Math.ceil(n/c), sc = Math.min((W - gap*(c-1))/c/vw, H/rows/46); if(sc > bs*1.02){ bs = sc; best = c; } }
+    list.style.gridTemplateRows = 'repeat('+Math.ceil(n/best)+', minmax(0, 1fr))'; }
   function renderToday(){
     $$('.prow').forEach(function(r){ var n = boxById(r.dataset.box).n; r.classList.toggle('done', n<=2 || n<=state.cur); r.classList.toggle('now', n===state.cur); });
   }

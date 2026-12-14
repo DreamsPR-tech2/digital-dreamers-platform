@@ -12,7 +12,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Shell from '@/components/Shell';
-import { BASE, C, demoRoom, isDemo, result, St, students, summary, useRuntime, withRoom, type BoardState, type Student, TOT } from '@/lib/runtime';
+import { BASE, C, demoRoom, isDemo, isScreened, result, St, students, summary, useRuntime, withRoom, type BoardState, type Student, TOT } from '@/lib/runtime';
 import { BIG5, BOX_OBS, DOMAIN, INDICATOR, STATUS_LABEL, domainOf, todayEvidence } from '@/lib/big5';
 import { DEPR, DEPR_CODES, PART_DEPR } from '@/lib/standards';
 import { goalEvidence, type ExecStudent } from '@/lib/exec';
@@ -174,7 +174,7 @@ function Live() {
           <div className="qb">
             <div className="minis">
               {obsQ ? <span><b>{points}</b> things recorded today</span> : null}
-              <span><b>{sm.screened}/{here.length}</b> initial screens</span>
+              <span><b>{sm.screened}/{here.filter(isScreened).length}</b> initial screens</span>
               <span><b>{sm.stop_percent === null ? '–' : sm.stop_percent + '%'}</b> stopped on the STOP signal</span>
             </div>
             <div className="assess">

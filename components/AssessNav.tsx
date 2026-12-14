@@ -2,7 +2,7 @@
 /* Assess: everything recorded during the lesson. Overview (progress of each) · Initial · Executive function · Recheck ·
  * Comprehension check, plus By part when it is switched on in Setup. Export is on every Assess page. */
 import Link from 'next/link';
-import { C, comp, St, students, summary } from '@/lib/runtime';
+import { C, comp, isScreened, St, students, summary } from '@/lib/runtime';
 import { useSettings } from '@/lib/settings';
 import { DETAIL_HEAD, detailRows, download, toCsv } from '@/lib/export';
 import { toast } from '@/components/ui';
@@ -36,7 +36,7 @@ export default function AssessNav({ current }: { current: AssessView }) {
   const tabs: [AssessView, string, string, string][] = [
     ['overview', '/assess/', 'Overview', 'progress so far'],
     ...(set.byPart ? [['parts', '/assess/parts/', 'By part', `${Math.round((obs / max) * 100)}% recorded`] as [AssessView, string, string, string]] : []),
-    ['primary', '/assess/primary/', 'Initial', `${sm.screened} of ${here.length} done`],
+    ['primary', '/assess/primary/', 'Initial', `${sm.screened} of ${here.filter(isScreened).length} done`],
     ['stop', '/assess/stop/', 'Executive function', d.activity.stops.length ? `${d.activity.stops.length} STOP${d.activity.stops.length === 1 ? '' : 's'} · ${stopMarked} children` : 'no STOPs yet'],
     ['second', '/assess/second/', 'Recheck', pending ? `${pending} waiting` : sm.rescreen_list.length ? 'all done' : 'none yet'],
     ['board8', '/assess/board8/', 'Comprehension check', `${here.filter(s => comp(s).complete).length} of ${here.length} done`],

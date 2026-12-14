@@ -6,7 +6,7 @@ import { Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import B5Chart from '@/components/B5Chart';
-import { C, result, setField, St, students, summary, useRuntime, type Student, TOT } from '@/lib/runtime';
+import { C, isScreened, result, setField, St, students, summary, useRuntime, type Student, TOT } from '@/lib/runtime';
 import { flagText } from '@/lib/runtime';
 import { childByName, PAST_LESSONS } from '@/lib/children';
 import { BIG5, BOX_OBS, currentStatus, domainScore, groupOf, lastFour, levelOf, LEVELS, readiness, series, STATUS_ICON, STATUS_LABEL, todayEvidence, type B5Status, type DomainId } from '@/lib/big5';
@@ -69,7 +69,7 @@ function Record({ s, focus }: { s: Student; focus: KidLine[] }) {
             {r.needs_teacher_level ? <span className="pill re">Teacher sets level</span> : <LevelPill L={r.start_level} />}
             {r.start_total === null ? null : r.target_met ? <span className="pill ok">Target met</span> : <span className="pill no">Target not yet</span>}
             {r.rescreen_needed ? (r.rescreen_done ? <span className="pill ok">Recheck done</span> : <span className="pill re">Recheck at the end</span>) : null}</>
-            : <span className="pill wait">{r.scored ? `In progress · ${r.scored} of ${TOT()} scored` : 'Not screened'}</span>}
+            : <span className="pill wait">{r.scored ? `In progress · ${r.scored} of ${TOT()} scored` : isScreened(s) ? 'Not screened' : 'No screen today'}</span>}
           <Link href={`/assess/primary/?id=${s.id}`} className="small">Open the screen →</Link>
           {st.length ? <span className="small" style={{ marginLeft: 'auto' }}><b>Executive function:</b> Yes on {st.filter(v => v === 'Y').length} of {st.length}</span> : null}
         </div>

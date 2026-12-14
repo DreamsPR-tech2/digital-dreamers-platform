@@ -6,7 +6,7 @@
 import Link from 'next/link';
 import Shell from '@/components/Shell';
 import AssessNav from '@/components/AssessNav';
-import { students, summary, useRuntime, TOT } from '@/lib/runtime';
+import { isScreened, students, summary, useRuntime, TOT } from '@/lib/runtime';
 import { Avatar, LevelPill } from '@/components/ui';
 
 export default function Page() { const rt = useRuntime(); return <Shell tab="assess">{rt.ready ? <Recheck /> : null}</Shell>; }
@@ -17,7 +17,7 @@ function Recheck() {
   const chosen = rows.filter(x => x.r.recheck_selected).sort((a, b) => (a.r.recheck_rank ?? 99) - (b.r.recheck_rank ?? 99));
   const others = rows.filter(x => !x.r.recheck_selected && x.r.recheck_rank !== null).sort((a, b) => a.r.recheck_rank! - b.r.recheck_rank!);
   const incomplete = rows.filter(x => x.r.complete && x.r.start_total === null && !x.r.recheck_selected);
-  const notYet = list.filter((s, i) => !sm.students[i].complete).length;
+  const notYet = list.filter((s, i) => isScreened(s) && !sm.students[i].complete).length;
   const row = ({ s, r }: (typeof rows)[number], live: boolean) =>
     <div key={s.id} className="card pad row" style={{ flexWrap: 'nowrap', gap: 12, opacity: live ? 1 : .7 }}>
       <span className="pill" title="Rank">{r.recheck_rank ?? '–'}</span><Avatar name={s.name} />

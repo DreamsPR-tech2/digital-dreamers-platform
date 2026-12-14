@@ -175,9 +175,15 @@ export function profile(items: { n: number; score: number | null; done: boolean 
 
 /** Everyone on the roster: Setup, Rooms and the attendance ("Who is here?" and the board's list). */
 export function classList(): Student[] { return St().get().students.slice().sort((a, b) => a.no - b.no); }
-/** The children being assessed (Dec 12): every assessment queue, score, summary, recheck, result and plan uses this list.
- * A child switched off in Setup → Assessed today stays on the roster and the attendance list only. */
-export function students(): Student[] { return classList().filter(s => s.assess !== false); }
+/** The whole class (Dec 14): By part, executive function, the comprehension check, Results, Tomorrow and the Live view
+ * record and show every child. Only the initial screen and its recheck are limited to the children switched on in
+ * Setup → Assessed today (screenList). Children never screened have no screen result, so they never enter the recheck
+ * ranking or the screen-based class numbers. */
+export function students(): Student[] { return classList(); }
+/** A child who takes the 1:1 initial screen (and can be picked for its recheck). */
+export const isScreened = (s: { assess?: boolean }) => s.assess !== false;
+/** The children who take the initial screen and its recheck (Dec 12: the starred children on the roster). */
+export function screenList(): Student[] { return classList().filter(isScreened); }
 /** One child's result. Recheck selection depends on the whole class, so it is read from the class summary. */
 export function result(s: Student): StudentResult {
   const list = students(), i = list.findIndex(x => x.id === s.id);

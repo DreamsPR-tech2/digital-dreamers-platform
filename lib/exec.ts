@@ -132,7 +132,7 @@ export interface PrecheckInput {
   results: { complete: boolean; start_total: number | null; start_level: number | null; partial_total: number | null; items: { done: boolean }[] }[];
 }
 export function precheck({ students, results }: PrecheckInput) {
-  const rows = students.map((s, k) => ({ s, r: results[k] })).filter(x => x.s.present !== false && x.r);
+  const rows = students.map((s, k) => ({ s, r: results[k] })).filter(x => x.s.present !== false && (x.s as { assess?: boolean }).assess !== false && x.r);   // Dec 14: only the children who take the screen
   const done = rows.filter(x => x.r.complete);
   const levels: Record<1 | 2 | 3, number> = { 1: 0, 2: 0, 3: 0 };
   done.forEach(x => { const L = x.r.start_level as 1 | 2 | 3 | null; if (L) levels[L]++; });

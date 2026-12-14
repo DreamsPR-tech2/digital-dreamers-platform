@@ -39,3 +39,12 @@ test('the store keeps who is assessed through a roster save and a score reset', 
   S.reset(true);
   assert.deepEqual(off(), ['Beto']);
 });
+
+test('Dec 14: the initial screen counts only the children who take it; everyone else is still in the class', async () => {
+  const { precheck } = await import('../lib/exec.ts');
+  const kids = [{ no: 1, name: 'Ana' }, { no: 2, name: 'Beto', assess: false }, { no: 3, name: 'Carla', assess: false }];
+  const r = (complete: boolean) => ({ complete, start_total: complete ? 9 : null, start_level: complete ? 2 : null, partial_total: null, items: [] });
+  const p = precheck({ students: kids as never, results: [r(true), r(false), r(false)] });
+  assert.equal(p.of, 1);
+  assert.equal(p.done, 1);
+});
