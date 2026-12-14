@@ -52,8 +52,10 @@ export function checkpoints(i: CheckInput): Checkpoint[] {
   const state = (n: number, of: number, live: boolean, any: boolean): CpState =>
     of > 0 && n >= of ? 'done' : live ? 'active' : any ? 'partial' : 'upcoming';
   const out: Checkpoint[] = [];
-  const scrN = idx.filter(x => i.results[x.k]?.complete).length, scrAny = idx.some(x => started(x.s));
-  out.push({ id: 'screen', label: 'Initial screen', n: scrN, of: here, state: state(scrN, here, scrAny && scrN < here && cur > 0 && cur <= i.boxes.length, scrAny), note: '1:1, during the lesson' });
+  // Dec 14: the initial screen counts only the children who take it (the starred children on the roster), not the class
+  const scr = idx.filter(x => (x.s as { assess?: boolean }).assess !== false), scrOf = scr.length;
+  const scrN = scr.filter(x => i.results[x.k]?.complete).length, scrAny = scr.some(x => started(x.s));
+  out.push({ id: 'screen', label: 'Initial screen', n: scrN, of: scrOf, state: state(scrN, scrOf, scrAny && scrN < scrOf && cur > 0 && cur <= i.boxes.length, scrAny), note: '1:1, during the lesson' });
   for (const b of i.boxes) {
     const subs = Object.keys(BOX_OBS).filter(k => BOX_OBS[k].part === b.id);   // marks inside the part (Dec 12: Pep letters, Today feelings)
     const n = idx.filter(x => x.s.obs?.[b.id] || subs.some(k => x.s.obs?.[k])).length;

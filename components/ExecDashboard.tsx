@@ -156,7 +156,7 @@ export default function ExecDashboard({ feed, lastAt, present, dataLive, synced,
           <h2>Department of Education standards in this part</h2>
         </div>
         <div className="xd-std-cards">
-          {stdCards.length ? stdCards.slice(0, showPre ? 2 : 4).map(s => <StdCardView key={s.code + s.role} s={s} here={here.length}
+          {stdCards.length ? stdCards.slice(0, showPre ? 2 : 4).map(s => <StdCardView key={s.code + s.role} s={s} here={s.role === 'screen' ? here.filter(x => (x as { assess?: boolean }).assess !== false).length : here.length}
             flash={<Flash on={pulse.goals.includes(s.code)} id={pulse.id} delay={STEP.std} />} />)
             : box ? <p className="xd-empty">{box.title} builds routine and self-regulation: the pilot standards assign it no literacy standard.{showPre ? ' The initial screen running alongside is assessed against DEPR standards.' : ''}</p>
             : <p className="xd-empty">The standards for each part appear here as the teacher moves the board.</p>}
@@ -314,7 +314,7 @@ function Timeline({ cps, cur, pulse, byPart, stds, here }: { cps: Checkpoint[]; 
             <i className="xd-scr-brk" aria-hidden="true" />
             <div className="xd-scr-body">
               <Node cp={{ ...screen, note: `1:1, alongside parts 1–${nScr}` }} now={cur >= 1 && cur <= nScr} pulse={pulse} sub />
-              <Stds list={stds.screen} of={here} />
+              <Stds list={stds.screen} of={screen.of} />
             </div>
           </div>
         </div>
